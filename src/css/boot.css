@@ -200,6 +200,7 @@
   position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;justify-content:space-between;
   opacity:0;visibility:hidden;transition:opacity .8s var(--ease),visibility .8s;overflow:hidden;
   background:#050914;
+  padding:var(--sa-top,0px) var(--sa-right,0px) var(--sa-bottom,0px) var(--sa-left,0px);
 }
 .lock.is-on{opacity:1;visibility:visible}
 .lock__bg{
@@ -265,8 +266,8 @@
 .gameview__shade{position:absolute;inset:0;background:
   linear-gradient(to top,rgba(2,4,10,.94),rgba(2,4,10,.25) 45%,rgba(2,4,10,.55)),
   radial-gradient(80% 80% at 50% 50%,transparent 30%,rgba(0,0,0,.6))}
-.gameview__top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:2rem 2.6rem;z-index:3}
-.gameview__badge{display:flex;align-items:center;gap:.6rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);background:rgba(8,14,28,.5);border:1px solid rgba(255,255,255,.12);padding:.5rem .9rem;border-radius:999px;backdrop-filter:blur(12px)}
+.gameview__top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(2rem + var(--sa-top,0px)) calc(2.6rem + var(--sa-right,0px)) 2rem calc(2.6rem + var(--sa-left,0px));z-index:3}
+.gameview__badge{display:flex;align-items:center;gap:.6rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);background:rgba(8,14,28,.5);border:1px solid rgba(255,255,255,.12);padding:.5rem .9rem;border-radius:999px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .gameview__clock{display:flex;flex-direction:column;align-items:flex-end;color:rgba(255,255,255,.65);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
 .gameview__clock time{font-size:1.5rem;font-weight:300;letter-spacing:.04em;color:#fff}
 .gameview__center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.7rem;padding:0 2rem;z-index:2}
@@ -274,10 +275,11 @@
 .gameview__center p{color:rgba(255,255,255,.6);font-size:.92rem}
 .gameview__loader{width:16rem;height:.22rem;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:1.2rem}
 .gameview__loader i{display:block;height:100%;width:0;background:linear-gradient(90deg,#dceaff,#5aa2ff);border-radius:99px;transition:width 2.8s cubic-bezier(.3,.7,.2,1)}
-.gameview__hud{position:absolute;left:0;right:0;bottom:0;display:flex;gap:2rem;justify-content:center;padding:1.6rem;color:rgba(255,255,255,.4);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;z-index:3;border-top:1px solid rgba(255,255,255,.07);background:linear-gradient(to top,rgba(2,4,10,.7),transparent)}
+.gameview__hud{position:absolute;left:0;right:0;bottom:0;display:flex;gap:2rem;justify-content:center;padding:calc(1.6rem + var(--sa-bottom,0px)) calc(1.6rem + var(--sa-right,0px)) calc(1.6rem + var(--sa-bottom,0px)) calc(1.6rem + var(--sa-left,0px));color:rgba(255,255,255,.4);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;z-index:3;border-top:1px solid rgba(255,255,255,.07);background:linear-gradient(to top,rgba(2,4,10,.7),transparent)}
 .gameview__hud b{color:rgba(255,255,255,.85);font-weight:600}
 .pause{
   position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(3,6,14,.6);
+  -webkit-backdrop-filter:blur(18px);
   backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;
 }
 .pause.is-on{opacity:1;visibility:visible}

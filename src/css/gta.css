@@ -84,7 +84,7 @@
 #gb .gta-menu[data-theme="boulevard"],#gb .gta-menu[data-theme="waterway"]{background:linear-gradient(32.495deg,#33213c 0%,#33213c 11.54%,#372440 23.08%,#3f2948 30.77%,#472d4e 38.46%,#4f3356 46.15%,#5a375e 53.85%,#653d66 61.54%,#734370 69.23%,#80497a 76.92%,#8b4d81 84.62%,#8b4d81 100%)}
 #gb .gta-menu[data-theme="pool"]{background:linear-gradient(33.69deg,#233558 0%,#233558 34.62%,#233659 38.46%,#233a5b 46.15%,#233f61 50%,#234666 61.54%,#224b6a 65.38%,#225572 73.08%,#215f79 80.77%,#20677d 88.46%,#1f6d82 100%)}
 #gb .gta-menu[data-page="brightness"]{background:#404040;filter:none}
-#gb .menu-layout{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gta-scale,1));transform-origin:center}
+#gb .menu-layout{position:absolute;left:calc(50% + var(--gta-dx,0px));top:calc(50% + var(--gta-dy,0px));width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gta-scale,1));transform-origin:center}
 #gb .gta-rotate{display:none;position:absolute;inset:0;z-index:5;place-items:center;text-align:center;background:#503457;color:#fff8f5;font:500 clamp(27px,7.5vw,44px)/1.15 var(--gta-cond);letter-spacing:.035em;text-transform:uppercase;padding:12px 20px}
 @media (orientation:portrait) and (pointer:coarse){#gb .gta-menu:not(.is-rotate-ok) .gta-rotate{display:grid}}
 /* экраны опций */

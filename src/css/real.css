@@ -152,7 +152,7 @@
 .mediahub{display:flex;flex-direction:column;gap:.3rem}
 .mediahero{position:relative;display:flex;align-items:center;gap:2rem;padding:2rem;border-radius:1.3rem;overflow:hidden;background:linear-gradient(120deg,var(--c1),var(--c2));min-height:15rem;margin-bottom:.8rem}
 .mediahero__glow{position:absolute;inset:-30%;background:radial-gradient(closest-side at 72% 12%,rgba(255,255,255,.35),transparent 62%);mix-blend-mode:screen;opacity:.5}
-.mediahero__logo{position:relative;width:10rem;height:10rem;flex:0 0 auto;border-radius:1.2rem;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;backdrop-filter:blur(6px)}
+.mediahero__logo{position:relative;width:10rem;height:10rem;flex:0 0 auto;border-radius:1.2rem;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mediahero__logo img{max-width:68%;max-height:58%;object-fit:contain;filter:drop-shadow(0 .5rem 1rem rgba(0,0,0,.35))}
 .mediahero__info{position:relative;max-width:38rem}
 .mediahero__info h2{font-size:2.2rem;letter-spacing:-.03em;line-height:1}
@@ -168,7 +168,7 @@
 .media-card2__body b{font-size:.95rem}
 .media-card2__body small{font-size:.64rem;color:rgba(255,255,255,.62);text-transform:uppercase;letter-spacing:.08em}
 .media-card2__body p{font-size:.72rem;color:var(--muted);line-height:1.4;margin-top:.2rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.media-card2__fav{position:absolute;top:.5rem;right:.5rem;z-index:3;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:rgba(4,8,16,.55);border:1px solid rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(8px)}
+.media-card2__fav{position:absolute;top:.5rem;right:.5rem;z-index:3;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:rgba(4,8,16,.55);border:1px solid rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .media-card2__fav .ico{width:.9rem;height:.9rem}
 .media-card2__fav.is-on{color:#ff8fa3}
 .media-card2__fav.is-on .ico svg{fill:currentColor}

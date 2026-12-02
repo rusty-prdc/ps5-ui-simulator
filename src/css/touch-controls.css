@@ -198,3 +198,21 @@
   from { opacity: 0; scale: .88; }
   to { opacity: 1; scale: 1; }
 }
+/* запасной вариант для движков без единиц dvh (iOS Safari < 15.4) */
+@supports not (height: 1dvh) {
+  #touch-pad {
+    --pad-bottom: max(4vh, calc(env(safe-area-inset-bottom, 0px) + 4px));
+    --shoulder-top: max(4.8vh, calc(env(safe-area-inset-top, 0px) + 2px));
+    --shoulder-width: clamp(64px, 17vh, 84px);
+    --stick: clamp(72px, 23vh, 114px);
+    --face: clamp(32px, 9vh, 43px);
+    --step: clamp(32px, 8.8vh, 44px);
+  }
+  #touch-pad .face > span { font-size: clamp(17px, 5vh, 24px); }
+  @media (max-height: 340px) {
+    #touch-pad {
+      --stick: clamp(56px, 23vh, 76px);
+      --shoulder-top: max(2.5vh, calc(env(safe-area-inset-top, 0px) + 2px));
+    }
+  }
+}

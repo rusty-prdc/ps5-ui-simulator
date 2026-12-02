@@ -552,10 +552,39 @@
     menu.classList.toggle('is-rotate-ok', landscape);
   }
 
+  /* safe-area (notch / home indicator / панели Safari) — проба env() через элемент */
+  let saProbe = null;
+  function gtaSafeInsets() {
+    if (!saProbe) {
+      saProbe = document.createElement('div');
+      saProbe.setAttribute('aria-hidden', 'true');
+      saProbe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;' +
+        'padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);' +
+        'padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px)';
+      document.body.appendChild(saProbe);
+    }
+    const cs = getComputedStyle(saProbe);
+    const v = p => parseFloat(cs[p]) || 0;
+    return { top: v('paddingTop'), right: v('paddingRight'), bottom: v('paddingBottom'), left: v('paddingLeft') };
+  }
+
   function gtaUpdateScale() {
     const menu = document.getElementById('gtaMenu');
     if (!menu) return;
-    menu.style.setProperty('--gta-scale', Math.min(window.innerWidth / 1920, window.innerHeight / 1080));
+    const sa = gtaSafeInsets();
+    const W = window.innerWidth, H = window.innerHeight;
+    const vv = window.visualViewport;
+    const visW = vv ? vv.width : W;
+    const visH = vv ? vv.height : H;
+    const x0 = sa.left;
+    const x1 = Math.min(W - sa.right, visW);
+    const y0 = sa.top;
+    const y1 = Math.min(H - sa.bottom, visH);
+    const availW = Math.max(320, x1 - x0);
+    const availH = Math.max(240, y1 - y0);
+    menu.style.setProperty('--gta-scale', Math.min(availW / 1920, availH / 1080));
+    menu.style.setProperty('--gta-dx', ((x0 + x1) - W) / 2 + 'px');
+    menu.style.setProperty('--gta-dy', ((y0 + y1) - H) / 2 + 'px');
   }
 
   function syncGtaBrightness() {

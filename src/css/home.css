@@ -29,7 +29,7 @@
 
 .modeswitch{
   position:relative;display:flex;align-items:center;width:15.5rem;height:2.35rem;padding:.2rem;
-  background:rgba(8,14,28,.5);border:1px solid rgba(255,255,255,.13);border-radius:999px;backdrop-filter:blur(14px);
+  background:rgba(8,14,28,.5);border:1px solid rgba(255,255,255,.13);border-radius:999px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
 }
 .modeswitch__pill{
   position:absolute;left:.2rem;top:.2rem;bottom:.2rem;width:calc(50% - .2rem);border-radius:999px;
@@ -176,7 +176,7 @@
 @keyframes tileIn{from{opacity:0;transform:translateY(1.8rem) scale(.9)}}
 @keyframes tilePop{from{transform:scale(.93);opacity:.55}to{transform:none;opacity:1}}
 .tile__badge{position:absolute;top:.55rem;right:.55rem;z-index:4;display:flex;gap:.3rem}
-.tile__tag{width:1.5rem;height:1.5rem;display:grid;place-items:center;border-radius:50%;background:rgba(6,12,24,.65);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);color:#fff}
+.tile__tag{width:1.5rem;height:1.5rem;display:grid;place-items:center;border-radius:50%;background:rgba(6,12,24,.65);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff}
 .tile__tag .ico{width:.8rem;height:.8rem}
 .tile__tag--fav{color:#ff8fa3}
 .tile__tag--fav .ico svg{fill:currentColor}
