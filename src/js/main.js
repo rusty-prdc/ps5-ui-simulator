@@ -1,5 +1,4 @@
 (function () {
-  const bootEl = document.getElementById('boot');
 
   function applyPrefs() {
     const os = document.getElementById('os');
@@ -13,13 +12,7 @@
     document.getElementById('lockLogin')?.addEventListener('click', (e) => { e.stopPropagation(); Lock.hide(); });
     document.getElementById('lock')?.addEventListener('click', () => Lock.hide());
     document.getElementById('powerOnBtn')?.addEventListener('click', () => { SESSION.name = state.user.name; Boot.start(); });
-    document.getElementById('bootSkip')?.addEventListener('click', (e) => { e.stopPropagation(); Boot.skip(); });
     document.getElementById('screensaver')?.addEventListener('click', () => Saver.hide());
-
-    bootEl?.addEventListener('click', (e) => {
-      if (e.target.closest('[data-boot-user]') || e.target.closest('#bootSkip')) return;
-      Boot.skip();
-    });
 
     document.getElementById('resumeBtn')?.addEventListener('click', () => Launch.resume());
     document.getElementById('closeGameBtn')?.addEventListener('click', () => Launch.close());
@@ -104,7 +97,6 @@
       if (document.getElementById('pauseMenu')?.classList.contains('is-on')) { Launch.resume(); return; }
       if (Layer.isOpen) { Layer.close(); return; }
       if (Launch.active) { Launch.togglePause(true); return; }
-      if (Boot.active) { Boot.skip(); return; }
       if (Lock.on) { Lock.hide(); return; }
       if (AppHost.current) { AppHost.close(); return; }
       if (Router.stack.length) { Router.back(); return; }
@@ -112,7 +104,7 @@
     }
 
     if (Boot.active) {
-      if (e.key === 'Enter') { e.preventDefault(); Boot.skip(); }
+      if (e.key === 'Enter' && Boot.stage === 'user') { e.preventDefault(); Boot.skip(); }
       return;
     }
     if (Lock.on) {

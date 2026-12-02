@@ -79,6 +79,13 @@
   max-width:44rem;transition:opacity .32s,transform .4s var(--ease);
 }
 .hero__content.is-swapping{opacity:0;transform:translateY(.6rem)}
+/* каскад появления строк героя при входе на домашний экран */
+.screen--home.is-active .hero__content > *{animation:fadeUp .6s var(--ease-out) backwards}
+.screen--home.is-active .hero__content > *:nth-child(1){animation-delay:.06s}
+.screen--home.is-active .hero__content > *:nth-child(2){animation-delay:.13s}
+.screen--home.is-active .hero__content > *:nth-child(3){animation-delay:.2s}
+.screen--home.is-active .hero__content > *:nth-child(4){animation-delay:.27s}
+.screen--home.is-active .hero__content > *:nth-child(5){animation-delay:.34s}
 .hero__kicker{
   display:flex;align-items:center;gap:.6rem;font-size:.7rem;font-weight:600;letter-spacing:.2em;
   text-transform:uppercase;color:rgba(255,255,255,.55);
@@ -136,7 +143,7 @@
 
 .tile{
   position:relative;flex:0 0 auto;width:11.2rem;height:14.9rem;border-radius:.95rem;
-  transition:width .45s var(--ease),height .45s var(--ease),transform .35s var(--ease);
+  transition:width .45s var(--ease-out),height .45s var(--ease-out),transform .35s var(--ease),filter .3s;
   outline:none;
 }
 .tile__frame{position:absolute;inset:0;border-radius:inherit;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 1.1rem 2.4rem rgba(0,0,0,.45);transition:box-shadow .3s,border-color .3s}
@@ -146,9 +153,28 @@
 .tile.is-active .tile__frame{
   border-color:transparent;
   box-shadow:0 0 0 2px rgba(255,255,255,.94),0 1.8rem 3.6rem rgba(0,0,0,.62),0 0 3.2rem color-mix(in srgb,var(--accent-live,#2f7df6) 42%,transparent);
+  animation:tilePop .5s var(--ease-out);
 }
 .tile:focus-visible .tile__frame{box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(90,162,255,.4)}
 .tile.is-active.hide-anim{opacity:0;transform:scale(.9)}
+/* фокус: соседние плитки притухают, выделение читается мгновенно */
+.rail:has(.tile.is-active) .tile:not(.is-active){filter:brightness(.86) saturate(.92)}
+/* вход ленты: каскад по ширине */
+.rail .tile{animation:tileIn .55s var(--ease-out) backwards}
+.rail .tile:nth-child(1){animation-delay:0ms}
+.rail .tile:nth-child(2){animation-delay:40ms}
+.rail .tile:nth-child(3){animation-delay:80ms}
+.rail .tile:nth-child(4){animation-delay:120ms}
+.rail .tile:nth-child(5){animation-delay:160ms}
+.rail .tile:nth-child(6){animation-delay:200ms}
+.rail .tile:nth-child(7){animation-delay:240ms}
+.rail .tile:nth-child(8){animation-delay:280ms}
+.rail .tile:nth-child(9){animation-delay:320ms}
+.rail .tile:nth-child(10){animation-delay:360ms}
+.rail .tile:nth-child(11){animation-delay:400ms}
+.rail .tile:nth-child(12){animation-delay:440ms}
+@keyframes tileIn{from{opacity:0;transform:translateY(1.8rem) scale(.9)}}
+@keyframes tilePop{from{transform:scale(.93);opacity:.55}to{transform:none;opacity:1}}
 .tile__badge{position:absolute;top:.55rem;right:.55rem;z-index:4;display:flex;gap:.3rem}
 .tile__tag{width:1.5rem;height:1.5rem;display:grid;place-items:center;border-radius:50%;background:rgba(6,12,24,.65);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);color:#fff}
 .tile__tag .ico{width:.8rem;height:.8rem}

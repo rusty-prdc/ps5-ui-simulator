@@ -21,6 +21,8 @@
   --amb-c:#2f7df6;
   --amb-d:#0a1024;
   --shadow:0 2.4rem 6rem rgba(0,0,0,.55);
+  --spring:cubic-bezier(.34,1.32,.44,1);
+  --dur-fast:.18s;--dur-mid:.34s;--dur-slow:.55s;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -56,8 +58,11 @@ img,svg{display:block}
 .ico--fill svg{fill:currentColor;stroke:none}
 
 .os{position:fixed;inset:0;overflow:hidden;isolation:isolate}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ease),visibility .45s}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ease),visibility .45s,transform .6s var(--ease-out)}
 .screen.is-active{opacity:1;visibility:visible;pointer-events:auto}
+/* направленные переходы: раздел въезжает справа, дом уходит вглубь */
+.screen--view:not(.is-active),.screen--app:not(.is-active){transform:translate3d(2.6rem,0,0) scale(.985)}
+.os.has-view .screen--home,.os.has-app .screen--home{transform:scale(.965)}
 
 .eyebrow{
   font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
@@ -111,6 +116,9 @@ img,svg{display:block}
 .btn--sm{height:2.2rem;padding:0 1rem;font-size:.82rem}
 .btn--wide{width:100%}
 .btn:disabled{opacity:.45;pointer-events:none}
+.btn:focus-visible,.iconbtn:focus-visible,.segchip:focus-visible,.view__back:focus-visible,.settings__item:focus-visible{
+  box-shadow:0 0 0 2px rgba(6,12,24,.9),0 0 0 4.5px rgba(120,170,255,.75)
+}
 
 .iconbtn{
   position:relative;display:inline-flex;align-items:center;justify-content:center;

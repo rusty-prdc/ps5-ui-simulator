@@ -1,0 +1,197 @@
+/* ===== GTA: перенос grandtheftgta.com (все экраны), область #gb ===== */
+@font-face{font-family:"Barlow Condensed";src:url(assets/fonts/barlow-condensed-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Kumbh Sans";src:url(assets/fonts/kumbh-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+#gb{
+  --sans-font:"Kumbh Sans",system-ui,sans-serif;
+  --gta-cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --keycap-weight:500;--press-scale:.96;--text:1;
+  --keyboard-hint:inline-flex;--pad-hint:none;
+  -webkit-user-select:none;user-select:none;
+}
+@media (pointer:coarse){#gb{--keyboard-hint:none;--pad-hint:inline-flex}}
+#gb .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#gb h1,#gb h2,#gb p{margin:0}
+#gb .pc-key{display:var(--keyboard-hint);align-items:center;justify-content:center;min-width:calc(31px * var(--text));height:calc(28px * var(--text));padding:0 6px;border:2px solid #000;border-radius:5px;background:#f6f4f5;color:#171719;font:var(--keycap-weight) calc(17px * var(--text))/1 var(--sans-font);flex:none}
+#gb .key{font:var(--keycap-weight) 19px/28px var(--sans-font);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:#302832;background:#fbf9fa;font-style:normal;flex:none}
+#gb .key.pad-key{display:var(--pad-hint);position:relative;width:calc(31px * var(--text));height:calc(31px * var(--text));border:2px solid #000;background:#fafbf7;color:#101010;font-size:calc(16px * var(--text));line-height:1}
+#gb .key.pad-key.pad-shoulder{width:calc(30px * var(--text));height:calc(24px * var(--text));border-radius:2px 2px 9px 9px}
+#gb .ps-symbol{fill:none;stroke:currentColor;stroke-width:2.4;display:block;width:100%;height:100%}
+#gb .dpad{position:relative;display:inline-block;width:31px;height:31px;flex:none}
+#gb .lobe{position:absolute;inset:0;transform:rotate(var(--turn,0deg))}
+#gb .lobe::before,#gb .lobe::after{content:"";position:absolute;inset:0;background:#141419;clip-path:polygon(32% 0,68% 0,68% 26%,50% 46%,32% 26%)}
+#gb .lobe::after{background:var(--lobe,#666366);clip-path:polygon(38% 6%,62% 6%,62% 24%,50% 37%,38% 24%)}
+#gb .lobe.lit{--lobe:#fafbf8}
+#gb .lobe-1{--turn:90deg}#gb .lobe-2{--turn:180deg}#gb .lobe-3{--turn:270deg}
+#gb .direction-pair{position:relative;display:flex;align-items:center;justify-content:center;min-height:31px;gap:4px}
+#gb .direction-pair button{display:grid;place-items:center;width:16px;height:31px;padding:0;cursor:pointer}
+#gb .direction-pair .dpad{position:absolute;inset:0;margin:auto;pointer-events:none}
+
+/* --- нижняя строка подсказок (prompt) --- */
+#gb .game-actions{display:flex;align-items:center;justify-content:flex-end;column-gap:17px;position:absolute;right:38px;bottom:23px;min-height:41px}
+#gb .game-actions.stack{flex-direction:column;align-items:flex-end;gap:11px}
+#gb .prompt{display:inline-flex;align-items:center;justify-content:center;gap:.4em;padding:5px 0;color:#f6f6f4;font:500 calc(22.5px * var(--text))/1 var(--gta-cond);letter-spacing:1.05px;text-transform:uppercase;white-space:nowrap;cursor:pointer;min-height:41px}
+#gb .button-label{display:block;text-align:center;-webkit-text-stroke:.15em #000;paint-order:stroke fill}
+#gb .prompt :is(.key,.pc-key){color:#000;transition:color .1s ease-out,scale .1s ease-out}
+#gb .prompt:enabled:active :is(.key,.pc-key),#gb .prompt.pressed :is(.key,.pc-key){color:#fff;scale:var(--press-scale);transition-duration:55ms}
+#gb .prompt:focus-visible{outline:0}
+#gb .prompt:focus-visible :is(.key,.pc-key){outline:2px solid #f5e9f3;outline-offset:2px}
+#gb .prompt:hover{color:#fff}
+#gb button:disabled{opacity:.32;cursor:default}
+
+/* ===== ЭКРАН ЗАГРУЗКИ (loading) ===== */
+#gb .gta-load{position:absolute;inset:0;overflow:hidden;background:#29273c}
+#gb .gta-load.is-fallback{background:#29273c url(assets/gta/downloading-still.webp) 65% 5%/cover no-repeat}
+#gb .loading-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 5%;pointer-events:none;background:#29273c}
+#gb .download-logo{position:absolute;top:max(clamp(16px,2.92vw,56px),env(safe-area-inset-top));left:max(clamp(16px,2.92vw,56px),env(safe-area-inset-left));width:clamp(86px,12vw,210px);height:auto;transform:translate(-.586%,-12.4%);pointer-events:none}
+#gb .loading-progress{position:absolute;z-index:2;inset:auto 0 0;--track-height:6px;--gutter:clamp(8px,1.46vw,28px);padding:clamp(28px,5vh,70px) max(var(--gutter),env(safe-area-inset-right)) calc(19px + env(safe-area-inset-bottom,0px)) max(var(--gutter),env(safe-area-inset-left));background:linear-gradient(transparent,rgba(16,14,25,.74));pointer-events:none}
+#gb .loading-caption{display:flex;align-items:center;gap:clamp(8px,.8vw,15px);font:500 clamp(19px,1.67vw,32px)/1 var(--gta-cond);text-transform:uppercase;letter-spacing:1px;color:#f4f2f7;-webkit-text-stroke:.12em #000;paint-order:stroke fill}
+#gb .loading-spinner{--diameter:1em;position:relative;display:block;flex:none;width:var(--diameter);aspect-ratio:1;-webkit-mask-image:conic-gradient(from 22deg,transparent,rgba(0,0,0,.6) 72deg,#000 158deg 260deg,transparent 261deg);mask-image:conic-gradient(from 22deg,transparent,rgba(0,0,0,.6) 72deg,#000 158deg 260deg,transparent 261deg);animation:gtaTurn .85s linear infinite}
+#gb .loading-spinner::before,#gb .loading-spinner::after{content:"";position:absolute;inset:0;background:conic-gradient(from 22deg,var(--ink) 0 var(--sweep),transparent var(--sweep));-webkit-mask-image:radial-gradient(closest-side,transparent calc(var(--inner) - 4%),#000 var(--inner) var(--outer),transparent calc(var(--outer) + 4%));mask-image:radial-gradient(closest-side,transparent calc(var(--inner) - 4%),#000 var(--inner) var(--outer),transparent calc(var(--outer) + 4%))}
+#gb .loading-spinner::before{--ink:#08070c;--inner:50%;--outer:97%;--sweep:227deg}
+#gb .loading-spinner::after{--ink:#e2e1e9;--inner:62%;--outer:86%;--sweep:220deg}
+@keyframes gtaTurn{to{transform:rotate(360deg)}}
+#gb .gta-percent{font-variant-numeric:tabular-nums}
+#gb .download-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:clamp(38px,2.8vw,54px)}
+#gb .gta-detail{font:400 clamp(14px,1.25vw,24px)/1.25 var(--sans-font);color:#eee9ef}
+#gb .download-mark{position:absolute;left:var(--ready-at,36%);bottom:var(--track-height);transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:2px;white-space:nowrap;color:rgba(213,205,216,.72);font:500 clamp(12px,1.05vw,20px)/1 var(--gta-cond);text-transform:uppercase;transition:color .3s}
+#gb .download-mark i{width:clamp(10px,.8vw,16px);height:clamp(7px,.55vw,11px);background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#gb .loading-progress.is-ready .download-mark{color:#fff}
+#gb .loading-track{position:absolute;inset:auto 0 0;height:var(--track-height);background:rgba(255,255,255,.19)}
+#gb .loading-track>div{height:100%;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .26s linear}
+#gb .download-start{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:clamp(7px,.6vw,12px);min-height:36px;padding:5px 12px;border:2px solid #f3eef1;background:#f3eef1;color:#241d2a;font:500 clamp(16px,1.18vw,22.5px)/1 var(--gta-cond);text-transform:uppercase;cursor:pointer;animation:gtaFade .3s ease}
+#gb .download-start:hover{background:#fff;color:#18131d}
+@media (pointer:coarse){#gb .download-start{min-height:44px}}
+
+/* ===== ЭКРАН ОБЛОЖКИ (cover + PLAY) ===== */
+#gb .gta-cover{position:absolute;inset:0;background:#000;overflow:hidden;animation:gtaFade .4s ease both}
+#gb .key-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+#gb .launch-strip{position:absolute;inset:0;height:auto;padding:0;pointer-events:none;background:linear-gradient(to top,rgba(18,10,25,.78),transparent 165px);font:500 23px var(--gta-cond);text-transform:uppercase;letter-spacing:1.3px;color:#f3edf4;animation:gtaFade .4s ease-out both}
+#gb .launch-strip>span{position:absolute;left:max(48px,env(safe-area-inset-left));bottom:max(43px,calc(26px + env(safe-area-inset-bottom,0px)));padding:0;-webkit-text-stroke:.12em #000}
+#gb .launch-play{position:absolute;left:47.6%;right:max(48px,env(safe-area-inset-right));bottom:max(43px,calc(26px + env(safe-area-inset-bottom,0px)));display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
+#gb .gta-play{flex:none;translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;gap:15px;padding:14px 24px;font:500 28px/1 var(--gta-cond);text-transform:uppercase;letter-spacing:.7px;border:2px solid rgba(255,255,255,.53);background:rgba(23,17,27,.85);color:#fff;cursor:pointer;transition:background .15s}
+#gb .gta-play:hover{background:#322334}
+#gb .gta-play:focus-visible{outline:3px solid #fff;outline-offset:6px}
+#gb .gta-affil{opacity:.8;min-width:0;text-align:right;font:500 clamp(11px,.8vw,14px)/1.3 var(--sans-font);letter-spacing:normal;text-transform:none;color:#fff;-webkit-text-stroke:.12em #17111b}
+
+/* ===== ФИЛЬМЫ ===== */
+#gb .gta-film{position:absolute;inset:0;background:#000;animation:gtaFade .3s ease both}
+#gb .gta-film video{width:100%;height:100%;object-fit:cover;filter:brightness(var(--gta-luma,1));background:#000}
+@keyframes gtaFade{from{opacity:0}to{opacity:1}}
+
+/* ===== МЕНЮ НАСТРОЙКИ (setup) ===== */
+#gb .gta-menu{position:absolute;inset:0;overflow:hidden;color:#f3edf4;filter:brightness(var(--gta-luma,1));background:#49314f;animation:gtaFade .3s ease both}
+#gb .gta-menu[data-theme="violet"]{background:linear-gradient(29.465deg,#3e294b 0%,#3e294b 11.54%,#432d4e 19.23%,#492f52 26.92%,#503457 34.62%,#56365e 42.31%,#5d3b65 50%,#683f6b 57.69%,#734473 65.38%,#7e4979 73.08%,#894d80 80.77%,#8c4f82 88.46%,#8b4e83 100%)}
+#gb .gta-menu[data-theme="boulevard"],#gb .gta-menu[data-theme="waterway"]{background:linear-gradient(32.495deg,#33213c 0%,#33213c 11.54%,#372440 23.08%,#3f2948 30.77%,#472d4e 38.46%,#4f3356 46.15%,#5a375e 53.85%,#653d66 61.54%,#734370 69.23%,#80497a 76.92%,#8b4d81 84.62%,#8b4d81 100%)}
+#gb .gta-menu[data-theme="pool"]{background:linear-gradient(33.69deg,#233558 0%,#233558 34.62%,#233659 38.46%,#233a5b 46.15%,#233f61 50%,#234666 61.54%,#224b6a 65.38%,#225572 73.08%,#215f79 80.77%,#20677d 88.46%,#1f6d82 100%)}
+#gb .gta-menu[data-page="brightness"]{background:#404040;filter:none}
+#gb .menu-layout{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gta-scale,1));transform-origin:center}
+#gb .gta-rotate{display:none;position:absolute;inset:0;z-index:5;place-items:center;text-align:center;background:#503457;color:#fff8f5;font:500 clamp(27px,7.5vw,44px)/1.15 var(--gta-cond);letter-spacing:.035em;text-transform:uppercase;padding:12px 20px}
+@media (orientation:portrait) and (pointer:coarse){#gb .gta-menu:not(.is-rotate-ok) .gta-rotate{display:grid}}
+/* экраны опций */
+#gb .gta-menu .title{position:absolute;top:444px;left:50%;width:max-content;letter-spacing:.24px;font:500 68px/80px var(--gta-cond);text-transform:uppercase;transform:translateX(-50%)}
+#gb .gta-menu .choices{position:absolute;top:539px;left:50%;width:612px;height:72px;padding-top:2px;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between}
+#gb .gta-menu .choices::before{content:"";position:absolute;top:0;left:-20px;right:-20px;height:2px;background:linear-gradient(90deg,transparent,rgba(234,219,224,.28),transparent)}
+#gb .gta-menu .arrow{height:70px;width:50px;display:grid;place-items:center;padding:0;cursor:pointer}
+#gb .gta-menu .arrow b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(48,32,53,.9);border:1px solid #251b29}
+#gb .gta-menu .arrow b::after{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(-45deg);margin-left:-4px}
+#gb .gta-menu .arrow.prev b::after{transform:rotate(135deg);margin-left:4px}
+#gb .gta-menu .arrow:focus-visible{outline:1px solid rgba(238,230,241,.53);outline-offset:-8px;border-radius:50%}
+#gb .gta-menu .choice-value{position:relative;top:-2px;font-size:calc(24.5px * var(--text));text-align:center;line-height:1.1}
+#gb .gta-menu[data-page="subtitles"] .choice-value{font-size:var(--gta-caption-size,22.5px)}
+#gb .gta-menu .dots{position:absolute;top:606px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
+#gb .gta-menu .dot{width:21px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer}
+#gb .gta-menu .dot::before{content:"";display:block;border-radius:50%;height:9px;width:9px;background:#b9aabd;box-shadow:0 0 0 2px #423247}
+#gb .gta-menu .dot[aria-pressed="true"]::before{height:13px;width:13px;background:#fff}
+#gb .gta-menu .minimap{position:absolute;left:30px;bottom:75px;width:344px;height:202px;border:2px solid rgba(221,204,223,.36);border-radius:25px;box-shadow:inset 0 1px 3px rgba(41,30,55,.38)}
+#gb .gta-menu .map-pin{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);width:27px;height:27px;border:2px solid #d9d3df;border-radius:50%;display:grid;place-items:center;font:16px/1 var(--sans-font)}
+#gb .gta-menu .compass{position:absolute;top:33.5px;left:50%;translate:-50% 0;width:574px;height:40px;pointer-events:none}
+#gb .gta-menu .compass-rail{position:absolute;top:9.25px;inset-inline:0;height:5.5px;border:1.5px solid rgba(247,233,246,.34);-webkit-mask-image:linear-gradient(to right,#000 calc(50% - 11px),transparent calc(50% - 11px) calc(50% + 11px),#000 calc(50% + 11px));mask-image:linear-gradient(to right,#000 calc(50% - 11px),transparent calc(50% - 11px) calc(50% + 11px),#000 calc(50% + 11px))}
+#gb .gta-menu .compass-heading{position:absolute;top:0;left:50%;translate:-50% 0;display:grid;place-items:center;width:24px;height:24px;border:2px solid #faf4f8;border-radius:50%}
+#gb .gta-menu .compass-heading::after{content:"";width:13px;height:13px;background:#faf6fa;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+#gb .gta-menu .compass span{position:absolute;top:19.5px;translate:-50% 0;font:750 15.5px/20px var(--sans-font);color:rgba(249,237,248,.67);-webkit-text-stroke:.25px #000}
+#gb .gta-menu .compass-south{left:17.45%}
+#gb .gta-menu .compass-west{left:92.5%}
+#gb .gta-menu .help{position:absolute;left:33px;top:1038px;transform:translateY(-50%);max-width:1150px;font-size:calc(25px * var(--text));line-height:1.25}
+/* юридические экраны */
+#gb .gta-menu .legal-heading{position:absolute;left:32px;top:48px;font:500 40px/1.12 var(--gta-cond);text-transform:uppercase;letter-spacing:-.6px}
+#gb .gta-menu .left-list{position:absolute;left:32px;top:174px;width:720px}
+#gb .gta-menu .control-row,#gb .gta-menu .next-row{width:100%;display:flex;align-items:center;gap:18px;text-align:left;min-height:68px;padding:12px 17px;border-bottom:1px solid rgba(231,214,228,.16);font-size:calc(24px * var(--text));line-height:1.42;cursor:pointer;color:inherit;background:none;border-left:0;border-right:0;border-top:0;font-family:inherit}
+#gb .gta-menu .control-row.is-active,#gb .gta-menu .control-row:enabled:active,#gb .gta-menu .next-row.is-active,#gb .gta-menu .next-row:enabled:active{color:#18151a;background:linear-gradient(122deg,#f5f9f4 0%,#f5f9f4 49%,rgba(225,220,225,.62) 84%,rgba(214,203,216,.38) 100%);border-bottom-color:transparent}
+#gb .gta-menu .control-row:focus-visible,#gb .gta-menu .next-row:focus-visible{outline:none}
+#gb .gta-menu .next-row{width:441px;min-height:66px;margin-top:61px;border:2px solid #e5dce6;justify-content:center;padding-inline:45px;text-align:center;font-weight:bold;position:relative;gap:0}
+#gb .gta-menu .next-row::after{content:"";position:absolute;right:25px;width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(-45deg);margin:0}
+#gb .gta-menu .next-row:disabled{opacity:.19}
+#gb .gta-menu .control-row:disabled{opacity:.55}
+#gb .gta-menu .section-title{margin:0;padding:13px 0 9px;border-top:1px solid rgba(217,194,213,.17);font:500 31px/1.12 var(--gta-cond);text-transform:uppercase;letter-spacing:1px}
+#gb .gta-menu .section-title:not(:first-child){margin-top:28px}
+#gb .gta-menu[data-page="terms"] .section-title{height:65px;display:flex;align-items:flex-end;padding:0 0 10px;border-top:0;font-size:29px;position:relative;margin:0}
+#gb .gta-menu[data-page="terms"] .section-title:not(:first-child){margin-top:28px}
+#gb .gta-menu[data-page="terms"] .section-title:first-child::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,rgba(231,214,228,.27),transparent)}
+#gb .gta-menu[data-page="terms"] .control-row[data-row="0"]{min-height:106px;align-items:flex-start;padding-top:16px;border-bottom:1px solid rgba(231,214,228,.23)}
+#gb .gta-menu[data-page="terms"] .next-row{margin-top:32px;justify-content:flex-start;text-align:left;padding-inline:16px 48px;font-weight:700;gap:18px}
+#gb .gta-menu[data-page="legal"] .next-row{min-height:64px;margin-top:64px;padding-inline:16px 48px;justify-content:flex-start;text-align:left;font-weight:700;gap:18px}
+#gb .gta-menu[data-page="legal"] .control-row{gap:7px}
+#gb .gta-menu .checkbox{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1.5px solid rgba(255,255,255,.28);background:rgba(21,18,34,.22)}
+#gb .gta-menu .control-row:is(.is-active,:active) .checkbox{border-color:#202226;background:transparent}
+#gb .gta-menu .control-row:is(.is-active,:active) .checkbox.checked{background:#3a3041}
+#gb .gta-menu .checkbox.checked::before{content:"";box-sizing:border-box;width:17px;height:10px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+#gb .gta-menu .notice-lock{display:none;position:relative;width:18px;height:15px;margin:6px 0 0 4px;flex:none;border-radius:2px;background:currentColor}
+#gb .gta-menu .notice-lock::before{content:"";position:absolute;left:3px;top:-8px;width:8px;height:10px;box-sizing:content-box;border:2px solid currentColor;border-radius:7px 7px 0 0}
+#gb .gta-menu .notice-lock::after{content:"";position:absolute;top:4px;left:8px;width:3px;height:6px;border-radius:2px;background:#422c49}
+#gb .gta-menu .control-row:disabled .notice-lock{display:block}
+#gb .gta-menu .reading{position:absolute;top:181px;left:980px;right:44px;max-height:744px;overflow:auto;scrollbar-width:thin;scrollbar-color:#aa8aa7 transparent}
+#gb .gta-menu .reading h2{position:relative;font:500 28px/1.12 var(--gta-cond);text-transform:uppercase;letter-spacing:.3px;padding:0 0 15px;margin-bottom:16px;min-height:51px;border:0}
+#gb .gta-menu .reading h2::before,#gb .gta-menu .reading h2::after{content:"";position:absolute;inset:auto 0 0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+#gb .gta-menu .reading h2::before{height:3px;bottom:-1px;background:rgba(211,154,182,.2);mix-blend-mode:multiply}
+#gb .gta-menu .reading h2::after{height:1.5px;background:#ff84b8}
+#gb .gta-menu .reading p{font-size:calc(24px * var(--text));line-height:1.58;margin-bottom:16px}
+#gb .gta-menu .small-title{font:500 31px/1.12 var(--gta-cond);text-transform:uppercase;letter-spacing:1px}
+#gb .gta-menu .notice-timer{display:flex;align-items:center;gap:12px;height:41px;font:500 23px/1 var(--gta-cond);font-variant-numeric:tabular-nums;-webkit-text-stroke:.12em #000}
+#gb .gta-menu .notice-timer .loading-spinner{--diameter:36px}
+#gb .gta-menu .notice-progress{position:absolute;inset:auto 0 0;height:2px;background:#e8d6e5;transform-origin:left;animation:noticeLoad .6s linear forwards}
+@keyframes noticeLoad{from{transform:scaleX(0)}85%{opacity:.8}to{transform:scaleX(1);opacity:0}}
+#gb .notice-transition{position:absolute;inset:0;z-index:4;background:#1c1e27;animation:gtaCurtain .2s ease-in-out both}
+@keyframes gtaCurtain{from{opacity:0}to{opacity:1}}
+/* яркость */
+#gb .gta-menu .calibration{position:absolute;left:756px;top:356px;width:408px;height:370px;pointer-events:none}
+#gb .gta-menu .brightness-box{position:absolute;left:30px;top:29px;width:521px;background:linear-gradient(120deg,rgba(32,32,44,.91),rgba(53,52,59,.9));padding:22px 16px}
+#gb .gta-menu .brightness-box .small-title{padding-bottom:13px}
+#gb .gta-menu .range-panel{padding:16px 16px 14px;position:relative;color:#1d1720;background:linear-gradient(110deg,#fff 5%,#fff 42%,rgba(255,255,255,.33))}
+#gb .gta-menu .range-caption{display:flex;justify-content:space-between;font:24px var(--sans-font)}
+#gb .gta-menu input[type="range"]{width:100%;height:14px;-webkit-appearance:none;appearance:none;margin:23px 0 6px;background:linear-gradient(to right,#d995ad 0 var(--fill,50%),#b7b4b7 var(--fill,50%) 100%);border:2px solid #716974;cursor:pointer}
+#gb .gta-menu input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:25px;background:#715868;border:0}
+#gb .gta-menu input[type="range"]::-moz-range-thumb{width:10px;height:25px;background:#715868;border:0;border-radius:0}
+#gb .gta-menu .brightness-box p{font-size:24px;line-height:1.55;padding:18px 16px 0}
+#gb .gta-menu .brightness-adjust{display:inline-flex;align-items:center;justify-content:center;gap:.4em;color:#f6f6f4;font:500 22.5px/1 var(--gta-cond);letter-spacing:1.05px;text-transform:uppercase}
+/* финал */
+#gb .gta-menu .finish-copy{position:absolute;left:481px;top:331px;width:718px}
+#gb .gta-menu .finish-copy h1{font:500 68px/80px var(--gta-cond);text-transform:uppercase}
+#gb .gta-menu .finish-copy h1::after{content:"";display:block;height:2px;margin:11px 0 25px;background:linear-gradient(90deg,rgba(220,234,255,.32),transparent)}
+#gb .gta-menu .finish-copy p{font-size:calc(24px * var(--text));line-height:1.58}
+#gb .gta-menu .finish-copy p+p{margin-top:1.4em}
+#gb .gta-menu .inline-settings{display:inline;padding:0;vertical-align:baseline;letter-spacing:inherit;color:inherit;white-space:nowrap;cursor:pointer;font:inherit;border:0;background:none}
+#gb .gta-menu .inline-hint{display:inline-flex;align-items:center;justify-content:center;height:1.3em;vertical-align:middle;margin:0 .2em}
+#gb .gta-menu .prompt-phrase{white-space:nowrap}
+
+/* экран настроек */
+#gb .gta-menu .set-tabs{position:absolute;left:32px;top:112px;display:flex;gap:9px}
+#gb .gta-menu .set-tab{padding:9px 22px;min-height:44px;border:1.5px solid rgba(231,214,228,.3);background:none;color:inherit;font:500 24px/1 var(--gta-cond);text-transform:uppercase;letter-spacing:1.2px;cursor:pointer}
+#gb .gta-menu .set-tab.is-active{color:#18151a;border-color:transparent;background:linear-gradient(122deg,#f5f9f4 0%,#f5f9f4 49%,rgba(225,220,225,.62) 84%,rgba(214,203,216,.38) 100%)}
+#gb .gta-menu .set-tab:focus-visible{outline:2px solid #ff84b8;outline-offset:3px}
+#gb .gta-menu .set-list{top:184px}
+#gb .gta-menu .set-list .row-label{flex:1}
+#gb .gta-menu .set-value{flex:none;min-width:170px;text-align:right;font-weight:700;letter-spacing:.5px;opacity:.92}
+#gb .gta-menu .control-row.is-active .set-value{opacity:1}
+
+/* загрузка GTA V */
+#gb .gta-load.is-v{background:#141019}
+#gb .gta-v-logo{position:absolute;left:max(clamp(24px,4vw,80px),env(safe-area-inset-left));top:max(clamp(24px,5vh,72px),env(safe-area-inset-top));z-index:2;font:500 clamp(34px,4.6vw,86px)/1 var(--gta-cond);text-transform:uppercase;letter-spacing:.04em;color:#fff;text-shadow:0 4px 34px rgba(0,0,0,.75);pointer-events:none;animation:gtaFade .6s ease both}
+#gb .gta-load.is-v .loading-art{object-position:center 30%;filter:saturate(1.05) contrast(1.03)}
+
+/* масштаб и reduced-motion */
+@media (prefers-reduced-motion:reduce){
+  #gb .loading-spinner{animation:none}
+  #gb .loading-track>div{transition:none}
+  #gb .launch-strip,#gb .gta-cover,#gb .gta-film,#gb .gta-menu,#gb .download-start{animation:none}
+  #gb .notice-progress{animation:none;display:none}
+}

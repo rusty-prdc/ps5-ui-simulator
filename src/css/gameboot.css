@@ -212,3 +212,5 @@
   display: block; height: 100%; width: 0; background: #5b9cff;
   animation-name: gbLoadBar; animation-timing-function: ease-out; animation-fill-mode: forwards;
 }
+
+/* GTA-экраны перенесены в gta.css (загрузка, обложка, фильмы, меню setup) */

@@ -104,7 +104,6 @@
     return `<div class="gb-splash">
       <div class="gb-splash__box">${inner}</div>
       <div class="gb-splash__bar"><i></i></div>
-      <div class="gb-splash__skip">Нажмите любую клавишу, чтобы пропустить</div>
     </div>`;
   }
 
@@ -184,13 +183,741 @@
     [92, 'Подготовка интерфейса']
   ];
 
+  function isGtaStyle(g) {
+    return /^gta/i.test((g && g.id) || '');
+  }
+
+  /* ======================================================================
+     GTA-флоу: полный перенос grandtheftgta.com
+     gta-loading → gta-cover (PLAY) → gta-studio (фильм) → gta-setup (7 шагов)
+     → gta-prologue (opening) → gta-end (wasted) → showMenu
+     ====================================================================== */
+  const GTA_CDN = 'https://media.grandtheftgta.com/video';
+  const GTA_VIDEO = {
+    downloading: GTA_CDN + '/a317a0825c534e78/downloading-720.mp4',
+    studio: GTA_CDN + '/e72d46765bb7b65c/studio-720.mp4',
+    opening: GTA_CDN + '/d776c9efb94adcc6/opening-720.mp4',
+    wasted: 'assets/gta/wasted-720.mp4'
+  };
+  const GTA_STEPS = ['navigation', 'type', 'subtitles', 'brightness', 'finish', 'legal', 'terms'];
+  const GTA_OPTIONS = {
+    navigation: {
+      title: 'Navigation Experience',
+      items: ['Minimap (Dynamic)', 'Minimap & Compass (Dynamic)', 'Minimap Always On'],
+      help: ['Minimap displays dynamically or on demand.', 'Compass and minimap display dynamically or on demand.', 'Minimap remains visible at all times.']
+    },
+    type: {
+      title: 'UI Text Size', items: ['Small (Default)', 'Medium', 'Large', 'Largest'],
+      help: ['Text and icons are balanced in size.', 'Text and icons are medium in size.', 'Some text is larger in size.', 'Some text is shown at its largest size.']
+    },
+    subtitles: {
+      title: 'Subtitles', items: ['Off', 'Small (Default)', 'Medium', 'Large'],
+      help: ['More options available in the Settings menu.', 'More options available in the Settings menu.', 'More options available in the Settings menu.', 'More options available in the Settings menu.']
+    }
+  };
+  const GTA_DEFAULTS = { navigation: 0, type: 0, subtitles: 1, brightness: 15 };
+  const GTA_SUB_SIZES = [23.5, 22.5, 32.5, 52];
+  const GTA_STORAGE = 'ps5os_gta_setup_v1';
+  const GTA_LEGAL_ROWS = ['Copyright', 'Photosensitivity Health Warning', 'Next'];
+  const GTA_TERMS_ROWS = ['Privacy Policy', 'Terms of Use', 'Confirm'];
+  const GTA_LEGAL_COPY = [
+    'The Grand Theft Auto names and logos, characters, artwork and game footage are the property of Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All rights reserved.\n\nGrand Theft GTA is an independent browser port. It is unaffiliated with Rockstar Games and Take-Two Interactive.',
+    'IMPORTANT HEALTH WARNING: READ BEFORE PLAYING\n\nA very small percentage of individuals may experience epileptic seizures when exposed to certain light patterns or flashing lights, including some of the visual effects that appear in certain video games. Symptoms may even be experienced by individuals with no history of epilepsy or photosensitivity.\n\nIf you or anyone in your family have an epileptic or photosensitivity condition, please consult your physician before playing.\n\nIf you experience any of the following symptoms while playing, immediately discontinue use and consult your physician before resuming play: dizziness, altered vision, eye or muscle twitches, loss of awareness, disorientation, any involuntary movement, or convulsions.',
+    'Continue to the next screen.'
+  ];
+  const GTA_TERMS_COPY = [
+    '<p>Last updated November 28, 2026</p><p>This policy describes how Grand Theft GTA handles information when you use this site. Your browser stores your preferred input method and any custom key bindings on this device.</p><p>Each visit receives a new random identifier. The site uses it to count page loads and to recognize repeated requests from the same visit.</p><p>Cloudflare delivers the site and its media. Your browser may cache these files for playback.</p>',
+    '<p>Grand Theft GTA is an independent browser port. The Grand Theft Auto VI artwork, characters, logos and game footage shown here belong to Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All other trademarks and media belong to their respective owners.</p><p>The browser version may contain bugs. By selecting Confirm, you certify that you lawfully own a copy of Grand Theft Auto VI and agree to these Terms of Use.</p>',
+    '<p>Confirm your selections to begin.</p>'
+  ];
+  // [elapsed seconds, completed percent] — кривая скачивания с сайта (60 с)
+  const GTA_MILESTONES = [
+    [0, 0], [3.4, 1], [7, 3], [10.5, 6], [13.3, 12], [15.8, 13],
+    [19, 18], [22.3, 26], [24.8, 27], [29, 36], [32, 45], [34.6, 46],
+    [39, 59], [42, 69], [44.4, 70], [49.2, 81], [52.1, 90], [55, 94],
+    [57.3, 95], [59.1, 99], [60, 100]
+  ];
+  const GTA_DOWNLOAD_ASSETS = [
+    'Compiled world shaders (.fxc)', 'Street collision bounds (.ybn)', 'Vehicle physics fragments (.yft)',
+    'Engine audio wave packs (.awc)', 'Footstep and impact sounds (.awc)', 'Downtown map placements (.ymap)',
+    'Building models and LODs (.ydr)', 'Road texture dictionaries (.ytd)', 'Vehicle handling data (handling.meta)',
+    'Traffic paths (.ynd)', 'Pedestrian navigation meshes (.ynv)', 'Pedestrian animation clips (.ycd)',
+    'Interior ambience wave packs (.awc)', 'Dialogue wave packs (.awc)', 'Distant skyline models (.ydr)'
+  ];
+  const GTA_READY_AT = 36;
+
+  let gtaPrefs = Object.assign({}, GTA_DEFAULTS);
+  let gtaStep = 0;
+  let gtaRowActive = 0;
+  let gtaWarnDeadline = 0;
+  let gtaWarnRead = false;
+  let gtaWarnTimer = null;
+  let gtaPrivacyRead = false;
+  let gtaTermsAccepted = false;
+  let gtaPressPending = false;
+  let gtaReady = false;
+  let gtaFilmEl = null;
+  let gtaFilmNext = null;
+  let gtaIsV = false;
+  let gtaSetOpen = false;
+  let gtaSetTab = 0;
+  let gtaSetRow = 0;
+  let gtaSetVals = {};
+  const GTA_SET_STORAGE = 'ps5os_gta_settings_v1';
+  const GTA_SET_TABS = [
+    { name: 'Game', rows: [
+      { id: 'input', label: 'Input Method', items: ['Keyboard', 'Controller'], def: 0, help: 'Choose how you navigate menus and play the game.' },
+      { id: 'aim', label: 'Aim Assist', items: ['Off', 'Weak', 'Strong'], def: 1, help: 'How much the game helps you stay on target.' },
+      { id: 'camera', label: 'Camera Sensitivity', items: ['Low', 'Medium', 'High'], def: 1, help: 'How fast the camera moves when you look around.' }
+    ] },
+    { name: 'Display', rows: [
+      { id: 'hud', label: 'HUD', items: ['Full', 'Minimal', 'Off'], def: 0, help: 'Amount of on-screen information during gameplay.' },
+      { id: 'motion', label: 'Motion Blur', items: ['Off', 'On'], def: 1, help: 'Blur effect applied during fast camera movement.' },
+      { id: 'grain', label: 'Film Grain', items: ['Off', 'On'], def: 0, help: 'Adds a cinematic grain overlay to cutscenes.' }
+    ] },
+    { name: 'Audio', rows: [
+      { id: 'master', label: 'Master Volume', items: ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'], def: 10, help: 'The overall volume of all audio.' },
+      { id: 'music', label: 'Music Volume', items: ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'], def: 8, help: 'Volume of licensed music and radio stations.' },
+      { id: 'sfx', label: 'SFX Volume', items: ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'], def: 10, help: 'Volume of effects, weapons and vehicles.' }
+    ] },
+    { name: 'Controls', rows: [
+      { id: 'vibration', label: 'Vibration', items: ['Off', 'On'], def: 1, help: 'Controller vibration feedback.' },
+      { id: 'invertY', label: 'Invert Vertical', items: ['Off', 'On'], def: 0, help: 'Invert the vertical camera look direction.' },
+      { id: 'layout', label: 'Button Layout', items: ['Default', 'Alternate', 'Southpaw'], def: 0, help: 'Mapping of face buttons and triggers.' }
+    ] }
+  ];
+
+  function gtaPctTimes() {
+    const at = [0];
+    for (let i = 1; i < GTA_MILESTONES.length; i++) {
+      const s0 = GTA_MILESTONES[i - 1][0], prev = GTA_MILESTONES[i - 1][1];
+      const s1 = GTA_MILESTONES[i][0], tgt = GTA_MILESTONES[i][1];
+      for (let p = prev + 1; p <= tgt; p++) {
+        at.push(1000 * (s0 + ((p - prev) / (tgt - prev)) * (s1 - s0)));
+      }
+    }
+    return at;
+  }
+
+  function gtaLoadSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(GTA_STORAGE));
+      if (s && typeof s === 'object') {
+        for (const k in GTA_DEFAULTS) {
+          const max = k === 'brightness' ? 30 : GTA_OPTIONS[k].items.length - 1;
+          if (Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= max) gtaPrefs[k] = s[k];
+        }
+      }
+    } catch (e) {}
+  }
+
+  function gtaStoreSettings() {
+    try { localStorage.setItem(GTA_STORAGE, JSON.stringify(gtaPrefs)); } catch (e) {}
+  }
+
+  function applyGtaPrefs() {
+    if (!root) return;
+    root.style.setProperty('--text', [1, 7 / 6, 4 / 3, 5 / 3][gtaPrefs.type] || 1);
+    root.style.setProperty('--gta-luma', (0.82 + 0.012 * gtaPrefs.brightness).toFixed(3));
+    root.style.setProperty('--gta-caption-size', GTA_SUB_SIZES[gtaPrefs.subtitles] + 'px');
+  }
+
+  function clearGtaVideo() {
+    if (gtaFilmEl) {
+      try { gtaFilmEl.pause(); } catch (e) {}
+      try { gtaFilmEl.removeAttribute('src'); gtaFilmEl.load(); } catch (e) {}
+      gtaFilmEl = null;
+    }
+    gtaFilmNext = null;
+    if (gtaWarnTimer) { clearTimeout(gtaWarnTimer); gtaWarnTimer = null; }
+  }
+
+  function gtaExit() {
+    clearGtaVideo();
+    showMenu(Launch.game);
+  }
+
+  /* ---------- стадия 1: загрузка ---------- */
+  function startGtaLoading(g) {
+    clearGtaVideo();
+    phase = 'gta-loading';
+    gtaReady = false;
+    gtaIsV = g.id === 'gta';
+    const artHtml = gtaIsV
+      ? `<img class="loading-art" src="assets/heroes/gta.jpg" alt=""><div class="gta-v-logo">Grand Theft Auto V</div>`
+      : `<video class="loading-art" src="${GTA_VIDEO.downloading}" poster="assets/gta/downloading-still.webp" autoplay muted loop playsinline preload="auto"></video>
+      <img class="download-logo" src="assets/gta/download-logo.png" alt="${g.title}">`;
+    stage.innerHTML = `<div class="gta-load${gtaIsV ? ' is-v' : ''}" id="gtaLoad">
+      ${artHtml}
+      <div class="loading-progress" id="gtaHud">
+        <div class="loading-caption"><i class="loading-spinner" aria-hidden="true"></i><span>Loading <span class="gta-percent" id="gtaPct">(0%)</span></span></div>
+        <div class="download-actions">
+          <p class="gta-detail" id="gtaDetail"></p>
+          <button type="button" class="download-start" id="gtaStart" data-gta="start" hidden><span class="button-label">Start</span><kbd class="pc-key"><span>Enter ↵</span></kbd></button>
+        </div>
+        <span class="download-mark" id="gtaMark"><i aria-hidden="true"></i>Ready to start</span>
+        <div class="loading-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gtaTrack"><div id="gtaBar"></div></div>
+      </div>
+    </div>`;
+    const loadBox = stage.querySelector('#gtaLoad');
+    const art = stage.querySelector('video.loading-art');
+    if (art) {
+      gtaFilmEl = art;
+      art.addEventListener('error', () => {
+        if (loadBox) loadBox.classList.add('is-fallback');
+        if (art.parentNode) art.remove();
+        if (gtaFilmEl === art) gtaFilmEl = null;
+      });
+      const p = art.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+    const pctEl = stage.querySelector('#gtaPct');
+    const bar = stage.querySelector('#gtaBar');
+    const detail = stage.querySelector('#gtaDetail');
+    const startBtn = stage.querySelector('#gtaStart');
+    const hud = stage.querySelector('#gtaHud');
+    const track = stage.querySelector('#gtaTrack');
+    const at = gtaPctTimes();
+    const started = Date.now();
+    const len = GTA_DOWNLOAD_ASSETS.length;
+    const iv = setInterval(() => {
+      if (phase !== 'gta-loading') { clearInterval(iv); return; }
+      const elapsed = Date.now() - started;
+      let p = 0;
+      while (p < 100 && at[p + 1] <= elapsed) p++;
+      if (pctEl) pctEl.textContent = '(' + p + '%)';
+      if (bar) bar.style.transform = 'scaleX(' + (p / 100) + ')';
+      if (track) track.setAttribute('aria-valuenow', String(p));
+      if (detail) detail.textContent = 'Downloading ' + GTA_DOWNLOAD_ASSETS[Math.min(len - 1, Math.floor((p / 100) * len))];
+      if (p >= GTA_READY_AT && !gtaReady) {
+        gtaReady = true;
+        if (hud) hud.classList.add('is-ready');
+        if (startBtn) startBtn.hidden = false;
+      }
+      if (p >= 100) {
+        clearInterval(iv);
+        timers.push(setTimeout(() => { if (phase === 'gta-loading') toGtaCover(); }, 900));
+      }
+    }, 100);
+  }
+
+  /* ---------- стадия 2: обложка + PLAY ---------- */
+  function toGtaCover() {
+    clearGtaVideo();
+    phase = 'gta-cover';
+    const coverSrc = gtaIsV ? 'assets/covers/gta.jpg' : 'assets/gta/cover.webp';
+    const playLabel = gtaIsV ? 'PLAY GTA V' : 'PLAY GTGTA';
+    stage.innerHTML = `<div class="gta-cover">
+      <img class="key-art" src="${coverSrc}" alt="">
+      <div class="launch-strip">
+        <span>${gtaIsV ? 'PlayStation 5 Edition' : 'Reverse-engineered browser port'}</span>
+        <div class="launch-play">
+          <button type="button" class="gta-play" data-gta="start"><span class="button-label">${playLabel}</span><kbd class="pc-key"><span>Enter ↵</span></kbd></button>
+          <small class="gta-affil">Unaffiliated with Rockstar Games</small>
+        </div>
+      </div>
+    </div>`;
+    const b = stage.querySelector('.gta-play');
+    if (b) b.focus({ preventScroll: true });
+  }
+
+  /* ---------- фильмы ---------- */
+  function gtaPlayFilm(src, next) {
+    clearGtaVideo();
+    phase = 'gta-film';
+    gtaFilmNext = next;
+    stage.innerHTML = `<div class="gta-film"><video playsinline preload="auto" src="${src}"></video></div>`;
+    const v = stage.querySelector('video');
+    gtaFilmEl = v;
+    const done = () => { const n = gtaFilmNext; gtaFilmNext = null; if (n) n(); };
+    v.addEventListener('ended', done);
+    v.addEventListener('error', done);
+    const p = v.play();
+    if (p && p.catch) p.catch(() => { try { v.muted = true; v.play().catch(() => {}); } catch (e) {} });
+  }
+
+  function toGtaStudio() {
+    if (gtaIsV) { setupGta(0); return; }
+    gtaPlayFilm(GTA_VIDEO.studio, () => setupGta(0));
+  }
+
+  /* ---------- стадия 4: меню setup ---------- */
+  function gtaDpad(active) {
+    const dirs = ['↑', '→', '↓', '←'];
+    return '<i class="dpad" aria-hidden="true">' + dirs.map((d, i) =>
+      '<b class="lobe lobe-' + i + (active.includes(d) ? ' lit' : '') + '"></b>').join('') + '</i>';
+  }
+
+  function gtaPrompt(name, label, hint) {
+    return `<button type="button" class="prompt" data-gta="${name}"><span class="button-label">${label}</span><kbd class="pc-key"><span>${hint}</span></kbd></button>`;
+  }
+
+  function gtaRowDisabled(i) {
+    const key = GTA_STEPS[gtaStep];
+    if (key === 'legal') {
+      if (i === 2) return !gtaWarnRead;
+      return !!gtaWarnDeadline && i !== 1;
+    }
+    return key === 'terms' && i === 2 && !(gtaPrivacyRead && gtaTermsAccepted);
+  }
+
+  function gtaRowHtml(i, label, next, checked) {
+    const dis = gtaRowDisabled(i);
+    const cls = next ? 'next-row' : 'control-row';
+    const active = gtaRowActive === i ? ' is-active' : '';
+    const lock = (GTA_STEPS[gtaStep] === 'legal' && i === 0) ? '<i class="notice-lock" aria-hidden="true"></i>' : '';
+    const press = checked === undefined ? '' : ` aria-pressed="${checked}"`;
+    const box = checked === undefined ? '' : `<span aria-hidden="true" class="checkbox${checked ? ' checked' : ''}"></span>`;
+    return `<button type="button" class="${cls}${active}" data-gta="row" data-i="${i}"${dis ? ' disabled' : ''}${press}${gtaRowActive === i ? ' aria-current="true"' : ''}>${box}${lock}<span class="row-label">${label}</span></button>`;
+  }
+
+  function gtaOptionScreen(key) {
+    const d = GTA_OPTIONS[key];
+    const v = gtaPrefs[key];
+    const minimap = key === 'navigation' ? '<div class="minimap"><span class="map-pin">▲</span></div>' : '';
+    const compass = (key === 'navigation' && v === 1)
+      ? '<div class="compass" aria-hidden="true"><i class="compass-rail"></i><i class="compass-heading"></i><span class="compass-south">S</span><span class="compass-west">W</span></div>' : '';
+    return compass +
+      `<h1 class="title">${d.title}</h1><div class="choices">` +
+      `<button type="button" class="arrow prev" data-gta="decrease" aria-label="Previous option"><b aria-hidden="true"></b></button>` +
+      `<span class="choice-value">${d.items[v]}</span>` +
+      `<button type="button" class="arrow" data-gta="increase" aria-label="Next option"><b aria-hidden="true"></b></button></div>` +
+      `<div class="dots">${d.items.map((item, i) =>
+        `<button type="button" class="dot" data-gta="option" data-i="${i}" aria-label="${item}" aria-pressed="${v === i}"></button>`).join('')}</div>` +
+      minimap + `<p class="help">${d.help[v]}</p>`;
+  }
+
+  function gtaBrightnessScreen() {
+    return `<img class="calibration" alt="Brightness calibration" draggable="false" src="assets/gta/calibration.svg">
+      <section class="brightness-box"><h1 class="small-title">Brightness</h1><div class="range-panel">
+      <label for="gtaBrightness" class="range-caption">Brightness Level <output id="gtaLevel">${gtaPrefs.brightness}</output></label>
+      <input id="gtaBrightness" type="range" min="0" max="30" value="${gtaPrefs.brightness}"></div>
+      <p>Adjust the value until the symbol is barely visible.</p></section>`;
+  }
+
+  function gtaFinishScreen() {
+    return `<div class="finish-copy"><h1>FINISH SETUP?</h1>
+      <p>The <strong>controls</strong> use the arrow keys to navigate and Enter to select.</p>
+      <p>The UI and subtitles are <strong>customizable</strong> to suit your preferences.</p>
+      <p>Explore <button type="button" class="inline-settings" data-gta="settings">settings <span class="inline-hint"><kbd class="pc-key"><span>F</span></kbd></span></button> before you begin, or <span class="prompt-phrase">press <span class="inline-hint"><kbd class="pc-key"><span>Enter ↵</span></kbd></span></span> to continue.</p></div>`;
+  }
+
+  function gtaReadingInner() {
+    const key = GTA_STEPS[gtaStep];
+    const isTerms = key === 'terms';
+    const labels = isTerms ? GTA_TERMS_ROWS : GTA_LEGAL_ROWS;
+    const copy = isTerms
+      ? GTA_TERMS_COPY[gtaRowActive]
+      : GTA_LEGAL_COPY[gtaRowActive].split('\n\n').map(p => `<p>${p}</p>`).join('');
+    return `<h2 class="small-title">${labels[gtaRowActive]}</h2>${copy}`;
+  }
+
+  function gtaNoticeScreen() {
+    const isTerms = GTA_STEPS[gtaStep] === 'terms';
+    const labels = isTerms ? GTA_TERMS_ROWS : GTA_LEGAL_ROWS;
+    const list = isTerms
+      ? `<h2 class="section-title">Privacy policy</h2>${gtaRowHtml(0, 'I acknowledge that I have read and understand the Privacy Policy.', false, gtaPrivacyRead)}` +
+        `<h2 class="section-title">Terms of use</h2>${gtaRowHtml(1, 'I have read and agree to the Terms of Use.', false, gtaTermsAccepted)}`
+      : gtaRowHtml(0, labels[0]) + gtaRowHtml(1, labels[1]);
+    return `<h1 class="legal-heading">${isTerms ? 'Terms & Policies' : 'Legal Notices'}</h1>` +
+      `<div class="left-list">${list}${gtaRowHtml(2, labels[2], true)}</div>` +
+      `<section class="reading"><h2 class="small-title">${labels[gtaRowActive]}</h2>${
+        isTerms ? GTA_TERMS_COPY[gtaRowActive] : GTA_LEGAL_COPY[gtaRowActive].split('\n\n').map(p => `<p>${p}</p>`).join('')
+      }</section>`;
+  }
+
+  function gtaActionBar(key) {
+    const notice = key === 'legal' || key === 'terms';
+    const confirm = gtaPrompt('continue', notice ? 'Select' : 'Continue', 'Enter ↵');
+    const back = gtaStep ? gtaPrompt('back', 'Back', 'Esc') : '';
+    const settings = key === 'finish' ? gtaPrompt('settings', 'Settings', 'F') : '';
+    const calib = key === 'brightness'
+      ? `<span class="brightness-adjust"><span class="button-label">Adjust</span><span class="direction-pair">${gtaDpad('←→')}` +
+        `<button type="button" data-gta="decrease" aria-label="Decrease brightness"><kbd class="pc-key"><span>←</span></kbd></button>` +
+        `<button type="button" data-gta="increase" aria-label="Increase brightness"><kbd class="pc-key"><span>→</span></kbd></button></span></span>` +
+        gtaPrompt('reset', 'Restore default', 'R') : '';
+    const timer = key === 'legal'
+      ? `<span class="notice-timer"${gtaWarnDeadline ? '' : ' hidden'} role="timer"><span class="notice-seconds"></span><i class="loading-spinner" aria-hidden="true"></i></span>` : '';
+    return `<div class="game-actions${key === 'brightness' ? ' stack' : ''}">${calib}${settings}${confirm}${back}${timer}</div>`;
+  }
+
+  function gtaRotateHtml() {
+    return '<div class="gta-rotate">Поверните устройство горизонтально</div>';
+  }
+
+  function gtaSyncRotate() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    const landscape = window.matchMedia('(orientation: landscape)').matches;
+    menu.classList.toggle('is-rotate-ok', landscape);
+  }
+
+  function gtaUpdateScale() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    menu.style.setProperty('--gta-scale', Math.min(window.innerWidth / 1920, window.innerHeight / 1080));
+  }
+
+  function syncGtaBrightness() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    const r = menu.querySelector('#gtaBrightness');
+    if (!r) return;
+    r.value = gtaPrefs.brightness;
+    r.style.setProperty('--fill', (gtaPrefs.brightness / 30 * 100) + '%');
+    const out = menu.querySelector('#gtaLevel');
+    if (out) out.textContent = gtaPrefs.brightness;
+    const cal = menu.querySelector('.calibration');
+    if (cal) cal.style.filter = 'brightness(' + Math.pow(2, (gtaPrefs.brightness - 15) / 4) + ')';
+    const reset = menu.querySelector('[data-gta="reset"]');
+    if (reset) reset.disabled = gtaPrefs.brightness === GTA_DEFAULTS.brightness;
+  }
+
+  function syncGtaNotice() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    menu.querySelectorAll('[data-gta="row"]').forEach(b => {
+      b.disabled = gtaRowDisabled(Number(b.dataset.i));
+    });
+    const t = menu.querySelector('.notice-timer');
+    if (t) t.hidden = !gtaWarnDeadline;
+  }
+
+  function renderGtaMenu() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    const key = GTA_STEPS[gtaStep];
+    menu.dataset.page = key;
+    menu.dataset.theme = ({ finish: 'pool', legal: 'boulevard', terms: 'waterway' })[key] || 'violet';
+    const content = GTA_OPTIONS[key] ? gtaOptionScreen(key)
+      : key === 'brightness' ? gtaBrightnessScreen()
+      : key === 'finish' ? gtaFinishScreen()
+      : gtaNoticeScreen();
+    const progress = (key === 'legal' && !gtaWarnRead && !gtaWarnDeadline) ? '<i class="notice-progress" aria-hidden="true"></i>' : '';
+    menu.innerHTML = gtaRotateHtml() + `<div class="menu-layout">${content}${gtaActionBar(key)}</div>` + progress;
+    gtaUpdateScale();
+    gtaSyncRotate();
+    if (key === 'brightness') {
+      syncGtaBrightness();
+      const r = menu.querySelector('#gtaBrightness');
+      if (r) r.addEventListener('input', e => {
+        gtaPrefs.brightness = Number(e.target.value);
+        applyGtaPrefs();
+        syncGtaBrightness();
+      });
+    }
+    const focusEl = menu.querySelector('.prompt[data-gta="continue"]') || menu.querySelector('[data-gta="row"]');
+    if (focusEl) focusEl.focus({ preventScroll: true });
+  }
+
+  function setupGta(index) {
+    clearGtaVideo();
+    phase = 'gta-setup';
+    gtaStep = index;
+    gtaRowActive = 0;
+    gtaPressPending = false;
+    if (!document.getElementById('gtaMenu')) {
+      stage.innerHTML = '<div class="gta-menu" id="gtaMenu"></div>';
+    }
+    renderGtaMenu();
+  }
+
+  function gtaFocusRow(i) {
+    if (gtaRowDisabled(i) || gtaPressPending) return;
+    gtaRowActive = i;
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    menu.querySelectorAll('[data-gta="row"]').forEach(b => {
+      const idx = Number(b.dataset.i);
+      b.classList.toggle('is-active', idx === i);
+      if (idx === i) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    const reading = menu.querySelector('.reading');
+    if (reading) reading.innerHTML = gtaReadingInner();
+  }
+
+  function gtaTickWarning() {
+    if (!gtaWarnDeadline || phase !== 'gta-setup' || GTA_STEPS[gtaStep] !== 'legal') return;
+    const rem = gtaWarnDeadline - performance.now();
+    const s = Math.ceil(rem / 1000);
+    if (s > 0) {
+      const el = document.querySelector('#gtaMenu .notice-seconds');
+      if (el) el.textContent = s;
+      gtaWarnTimer = setTimeout(gtaTickWarning, Math.ceil(rem - (s - 1) * 1000));
+    } else {
+      gtaWarnDeadline = 0;
+      gtaWarnRead = true;
+      syncGtaNotice();
+      gtaFocusRow(2);
+    }
+  }
+
+  function gtaCommit(next) {
+    if (gtaPressPending) return;
+    gtaPressPending = true;
+    timers.push(setTimeout(() => { gtaPressPending = false; next(); }, 140));
+  }
+
+  function gtaTransitionTo(index) {
+    if (gtaPressPending) return;
+    gtaPressPending = true;
+    const menu = document.getElementById('gtaMenu');
+    const curtain = document.createElement('div');
+    curtain.className = 'notice-transition';
+    curtain.setAttribute('aria-hidden', 'true');
+    stage.appendChild(curtain);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    timers.push(setTimeout(() => {
+      setupGta(index);
+      gtaPressPending = false;
+      curtain.style.transition = 'opacity .25s ease';
+      curtain.style.opacity = '0';
+      timers.push(setTimeout(() => { if (curtain.parentNode) curtain.remove(); }, 300));
+    }, reduce ? 0 : 280));
+  }
+
+  function gtaSelectRow(i) {
+    const key = GTA_STEPS[gtaStep];
+    if (gtaRowDisabled(i) || gtaPressPending || gtaWarnDeadline) return;
+    if (i === 2) {
+      gtaFocusRow(i);
+      if (key === 'legal') gtaTransitionTo(gtaStep + 1);
+      else gtaCommit(gtaStartPrologue);
+      return;
+    }
+    if (key === 'legal') {
+      if (gtaWarnRead) { gtaFocusRow(Math.min(i + 1, 2)); return; }
+      gtaFocusRow(1);
+      gtaWarnDeadline = performance.now() + 5000;
+      const menu = document.getElementById('gtaMenu');
+      const prog = menu && menu.querySelector('.notice-progress');
+      if (prog) prog.remove();
+      syncGtaNotice();
+      gtaTickWarning();
+      return;
+    }
+    const checked = i === 0 ? !gtaPrivacyRead : !gtaTermsAccepted;
+    if (i === 0) gtaPrivacyRead = checked;
+    else gtaTermsAccepted = checked;
+    const menu = document.getElementById('gtaMenu');
+    const btn = menu && menu.querySelector('[data-gta="row"][data-i="' + i + '"]');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(checked));
+      const box = btn.querySelector('.checkbox');
+      if (box) box.classList.toggle('checked', checked);
+    }
+    syncGtaNotice();
+    let next = i;
+    if (checked) next = (gtaPrivacyRead && gtaTermsAccepted) ? 2 : 1 - i;
+    gtaFocusRow(next);
+  }
+
+  function gtaChangeValue(dir) {
+    const key = GTA_STEPS[gtaStep];
+    if (GTA_OPTIONS[key]) {
+      const n = GTA_OPTIONS[key].items.length;
+      gtaPrefs[key] = (gtaPrefs[key] + dir + n) % n;
+      renderGtaMenu();
+    } else if (key === 'brightness') {
+      const next = Math.max(0, Math.min(30, gtaPrefs.brightness + dir));
+      if (next === gtaPrefs.brightness) return;
+      gtaPrefs.brightness = next;
+      applyGtaPrefs();
+      syncGtaBrightness();
+    } else if (key === 'legal' || key === 'terms') {
+      let next = (gtaRowActive + dir + 3) % 3;
+      while (gtaRowDisabled(next)) next = (next + dir + 3) % 3;
+      gtaFocusRow(next);
+    }
+  }
+
+  function gtaAdvance() {
+    if (gtaPressPending) return;
+    const key = GTA_STEPS[gtaStep];
+    if (key === 'legal' || key === 'terms') { gtaSelectRow(gtaRowActive); return; }
+    if (gtaStep < GTA_STEPS.length - 1) setupGta(gtaStep + 1);
+  }
+
+  function gtaBack() {
+    if (GTA_STEPS[gtaStep] === 'legal' && gtaWarnDeadline) return;
+    if (gtaStep > 0) setupGta(gtaStep - 1);
+    else gtaExit();
+  }
+
+  function gtaStartPrologue() {
+    gtaStoreSettings();
+    if (gtaIsV) { showMenu(Launch.game); return; }
+    gtaPlayFilm(GTA_VIDEO.opening, () => {
+      gtaPlayFilm(GTA_VIDEO.wasted, () => showMenu(Launch.game));
+    });
+  }
+
+  /* ---------- экран настроек (Settings, кнопка F на finish) ---------- */
+  function gtaSetLoad() {
+    gtaSetVals = {};
+    try {
+      const s = JSON.parse(localStorage.getItem(GTA_SET_STORAGE));
+      if (s && typeof s === 'object') gtaSetVals = s;
+    } catch (e) {}
+  }
+
+  function gtaSetSave() {
+    try { localStorage.setItem(GTA_SET_STORAGE, JSON.stringify(gtaSetVals)); } catch (e) {}
+  }
+
+  function gtaSetVal(tab, row) {
+    const r = GTA_SET_TABS[tab].rows[row];
+    const v = gtaSetVals[r.id];
+    return Number.isInteger(v) && v >= 0 && v < r.items.length ? v : r.def;
+  }
+
+  function renderGtaSettings() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    menu.dataset.page = 'settings';
+    menu.dataset.theme = 'violet';
+    const tabs = GTA_SET_TABS.map((t, i) =>
+      `<button type="button" class="set-tab${i === gtaSetTab ? ' is-active' : ''}" data-gta="settab" data-i="${i}"${i === gtaSetTab ? ' aria-current="true"' : ''}>${t.name}</button>`).join('');
+    const rows = GTA_SET_TABS[gtaSetTab].rows.map((r, i) => {
+      const active = i === gtaSetRow ? ' is-active' : '';
+      return `<button type="button" class="control-row${active}" data-gta="setrow" data-i="${i}"${gtaSetRow === i ? ' aria-current="true"' : ''}>` +
+        `<span class="row-label">${r.label}</span><span class="set-value">${r.items[gtaSetVal(gtaSetTab, i)]}</span></button>`;
+    }).join('');
+    const cur = GTA_SET_TABS[gtaSetTab].rows[gtaSetRow];
+    menu.innerHTML = gtaRotateHtml() +
+      `<div class="menu-layout">
+        <h1 class="legal-heading">Settings</h1>
+        <div class="set-tabs">${tabs}</div>
+        <div class="left-list set-list">${rows}</div>
+        <section class="reading"><h2 class="small-title">${cur.label}</h2><p>${cur.help}</p></section>
+        <div class="game-actions">${gtaPrompt('setback', 'Back', 'Esc')}</div>
+      </div>`;
+    gtaUpdateScale();
+    gtaSyncRotate();
+    const focusEl = menu.querySelector('.control-row.is-active');
+    if (focusEl) focusEl.focus({ preventScroll: true });
+  }
+
+  function gtaSetChange(dir) {
+    const r = GTA_SET_TABS[gtaSetTab].rows[gtaSetRow];
+    const n = r.items.length;
+    const cur = gtaSetVal(gtaSetTab, gtaSetRow);
+    gtaSetVals[r.id] = (cur + dir + n) % n;
+    gtaSetSave();
+    renderGtaSettings();
+  }
+
+  function gtaSettingsKey(k) {
+    const rows = GTA_SET_TABS[gtaSetTab].rows;
+    if (k === 'Escape' || k === 'f' || k === 'F') { closeGtaSettings(); return; }
+    if (k === 'ArrowUp' || k === 'ArrowLeft') {
+      if (k === 'ArrowUp') { gtaSetRow = (gtaSetRow - 1 + rows.length) % rows.length; renderGtaSettings(); }
+      else gtaSetChange(-1);
+    } else if (k === 'ArrowDown' || k === 'ArrowRight') {
+      if (k === 'ArrowDown') { gtaSetRow = (gtaSetRow + 1) % rows.length; renderGtaSettings(); }
+      else gtaSetChange(1);
+    } else if (k === 'Enter' || k === ' ') gtaSetChange(1);
+    else if (k === 'q' || k === 'Q') { gtaSetTab = (gtaSetTab - 1 + GTA_SET_TABS.length) % GTA_SET_TABS.length; gtaSetRow = 0; renderGtaSettings(); }
+    else if (k === 'e' || k === 'E') { gtaSetTab = (gtaSetTab + 1) % GTA_SET_TABS.length; gtaSetRow = 0; renderGtaSettings(); }
+    else if (k === 'r' || k === 'R') {
+      const r = GTA_SET_TABS[gtaSetTab].rows[gtaSetRow];
+      gtaSetVals[r.id] = r.def;
+      gtaSetSave();
+      renderGtaSettings();
+    }
+  }
+
+  function openGtaSettings() {
+    gtaSetOpen = true;
+    gtaSetLoad();
+    gtaSetTab = 0;
+    gtaSetRow = 0;
+    renderGtaSettings();
+  }
+
+  function closeGtaSettings() {
+    gtaSetOpen = false;
+    renderGtaMenu();
+  }
+
+  function gtaAction(name, el) {
+    if (phase === 'gta-loading' || phase === 'gta-cover') {
+      if (name === 'start') {
+        if (phase === 'gta-loading') { if (gtaReady) toGtaCover(); }
+        else toGtaStudio();
+      }
+      return;
+    }
+    if (phase !== 'gta-setup') return;
+    if (gtaSetOpen) {
+      if (name === 'setback') closeGtaSettings();
+      else if (name === 'settab') { gtaSetTab = Number(el.dataset.i); gtaSetRow = 0; renderGtaSettings(); }
+      else if (name === 'setrow') { gtaSetRow = Number(el.dataset.i); renderGtaSettings(); }
+      return;
+    }
+    const key = GTA_STEPS[gtaStep];
+    if (name === 'continue') gtaAdvance();
+    else if (name === 'back') gtaBack();
+    else if (name === 'settings') openGtaSettings();
+    else if (name === 'reset' && key === 'brightness') {
+      gtaPrefs.brightness = GTA_DEFAULTS.brightness;
+      applyGtaPrefs();
+      syncGtaBrightness();
+    }
+    else if (name === 'decrease') gtaChangeValue(-1);
+    else if (name === 'increase') gtaChangeValue(1);
+    else if (name === 'row') gtaSelectRow(Number(el.dataset.i));
+    else if (name === 'option') { gtaPrefs[key] = Number(el.dataset.i); renderGtaMenu(); }
+  }
+
+  function gtaKey(e) {
+    if (e.repeat && ['Enter', ' ', 'Escape', 'f', 'F', 'r', 'R'].includes(e.key)) return;
+    const k = e.key;
+    if (k === 'Escape') {
+      if (gtaSetOpen) { closeGtaSettings(); return; }
+      if (phase === 'gta-setup') gtaBack();
+      else gtaExit();
+      return;
+    }
+    if (phase === 'gta-loading') {
+      if ((k === 'Enter' || k === ' ') && gtaReady) toGtaCover();
+      return;
+    }
+    if (phase === 'gta-cover') {
+      if (k === 'Enter' || k === ' ') toGtaStudio();
+      return;
+    }
+    if (phase === 'gta-film') return;
+    if (phase === 'gta-setup') {
+      if (gtaSetOpen) { gtaSettingsKey(k); return; }
+      if (k === 'Enter' || k === ' ') gtaAction('continue');
+      else if (k === 'ArrowUp' || k === 'ArrowLeft') gtaAction('decrease');
+      else if (k === 'ArrowDown' || k === 'ArrowRight') gtaAction('increase');
+      else if (k === 'f' || k === 'F') gtaAction('settings');
+      else if (k === 'r' || k === 'R') gtaAction('reset');
+    }
+  }
+
+  function gtaClick(e) {
+    const el = e.target.closest('[data-gta]');
+    if (el) { gtaAction(el.dataset.gta, el); return; }
+  }
+
+  function startGtaFlow(g) {
+    gtaLoadSettings();
+    applyGtaPrefs();
+    startGtaLoading(g);
+  }
+
   function runLoading(g, overrideDur, next) {
     clearTimers();
+    if (!overrideDur && isGtaStyle(g)) { startGtaFlow(g); return; }
     phase = 'loading';
+    const dur = overrideDur || loadSeconds(g);
     const hero = assetUrl(g.hero || g.cover || '');
     let logo = assetUrl(g.logo || '');
     if (g.logo && g.logo === lastSplashSrc) logo = '';
-    const dur = overrideDur || loadSeconds(g);
     stage.innerHTML = `<div class="gb-load" id="gbLoad">
       ${hero ? `<div class="gb-load__bg" style="background-image:url('${hero}')"></div>` : ''}
       <div class="gb-load__scrim"></div>
@@ -202,7 +929,6 @@
           <span class="gb-load__stage">${STAGES[0][1]}</span>
         </div>
       </div>
-      <div class="gb-load__skip">Любая клавиша — пропустить</div>
     </div>`;
     const pct = stage.querySelector('.gb-load__pct');
     const label = stage.querySelector('.gb-load__stage');
@@ -219,12 +945,6 @@
       clearInterval(iv);
       if (phase === 'loading') { if (next) next(); else showMenu(g); }
     }, dur * 1000 + 200));
-  }
-
-  function skipSplash() {
-    if (phase !== 'oslaunch' && phase !== 'splash' && phase !== 'loading') return;
-    clearTimers();
-    showMenu(Launch.game);
   }
 
   function showMenu(g) {
@@ -375,7 +1095,8 @@
   }
 
   function onClick(e) {
-    if (phase === 'oslaunch' || phase === 'splash' || phase === 'loading') { skipSplash(); return; }
+    if (typeof phase === 'string' && phase.indexOf('gta-') === 0) { gtaClick(e); return; }
+    if (phase === 'oslaunch' || phase === 'splash' || phase === 'loading') return;
     const setEl = e.target.closest('[data-gb-set]');
     if (setEl) { toggleSetting(setEl.dataset.gbSet); return; }
     const el = e.target.closest('[data-gb]');
@@ -393,11 +1114,17 @@
 
   document.addEventListener('keydown', (e) => {
     if (!Launch.active) return;
+    if (typeof phase === 'string' && phase.indexOf('gta-') === 0) {
+      if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      gtaKey(e);
+      return;
+    }
     if (phase === 'oslaunch' || phase === 'splash' || phase === 'loading') {
       if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
       e.preventDefault();
       e.stopPropagation();
-      skipSplash();
       return;
     }
     if (e.key === 'Escape') {

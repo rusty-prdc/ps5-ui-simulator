@@ -70,11 +70,6 @@
 .bootload__bar{width:24rem;height:.28rem;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
 .bootload__bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#e8f2ff,#6aa9ff);transition:width .35s var(--ease);box-shadow:0 0 1rem rgba(120,180,255,.6)}
 .bootload__status{font-size:.8rem;color:var(--muted);letter-spacing:.02em;height:1.2rem}
-.boot__skip{
-  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);font-size:.72rem;color:rgba(255,255,255,.28);
-  letter-spacing:.14em;text-transform:uppercase;transition:opacity .5s;cursor:pointer;
-}
-.boot.is-user .boot__skip{opacity:0;pointer-events:none}
 
 .boot__reel {
   position: absolute;

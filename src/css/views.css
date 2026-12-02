@@ -6,14 +6,14 @@
 .layer.is-on{pointer-events:auto}
 .layer__scrim{position:absolute;inset:0;background:rgba(2,5,12,.6);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s var(--ease)}
 .layer.is-in .layer__scrim{opacity:1}
-.layer__panel{position:relative;z-index:2;transform:scale(.96) translateY(.6rem);transition:transform .34s var(--ease);opacity:0}
+.layer__panel{position:relative;z-index:2;transform:scale(.96) translateY(.6rem);transition:transform .42s var(--spring),opacity .3s;opacity:0}
 .layer.is-in .layer__panel{opacity:1;transform:none}
 
 .layer--center .layer__panel{width:min(26rem,92vw)}
 .layer--quick{place-items:end stretch}
 .layer--quick .layer__scrim{backdrop-filter:blur(3px)}
 .layer--quick .layer__panel{
-  margin:0 2.2rem 2.2rem;transition:transform .34s var(--ease),opacity .3s;transform:translateY(1rem);
+  margin:0 2.2rem 2.2rem;transition:transform .46s var(--spring),opacity .3s;transform:translateY(1.6rem);
 }
 .layer--full{place-items:stretch}
 .layer--full .layer__scrim{backdrop-filter:blur(30px) saturate(1.1)}
@@ -70,6 +70,16 @@
 .quickitem__ico{width:2.1rem;height:2.1rem;display:grid;place-items:center;border-radius:.6rem;background:rgba(90,162,255,.15);color:#9cc6ff}
 .quickitem__ico .ico{width:1.05rem;height:1.05rem}
 .quickitem span:last-child{font-size:.76rem;font-weight:600}
+/* каскад пунктов Control Center при открытии */
+.layer--quick .quickitem{animation:fadeUp .42s var(--ease-out) backwards}
+.layer--quick .quickmenu__grid .quickitem:nth-child(1){animation-delay:.05s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(2){animation-delay:.09s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(3){animation-delay:.13s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(4){animation-delay:.17s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(5){animation-delay:.21s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(6){animation-delay:.25s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(7){animation-delay:.29s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(8){animation-delay:.33s}
 .quickmenu__foot{display:flex;flex-direction:column;gap:.7rem;padding:.4rem .3rem 0;border-top:1px solid var(--line-2)}
 .quickmenu__row{display:flex;align-items:center;gap:.8rem;font-size:.78rem;color:var(--muted)}
 .quickmenu__row .ico{width:1rem;height:1rem}
@@ -127,6 +137,16 @@
 .view__scroll{position:relative;flex:1;overflow:auto;z-index:1}
 .view__inner{max-width:86rem;margin:0 auto;padding:1rem 2.6rem 4rem}
 .view__inner.wide{max-width:none}
+/* переход между разделами: шапка въезжает слева, секции каскадом снизу */
+.screen--view.is-active .view__bar{animation:viewBarIn .5s var(--ease-out) backwards}
+.screen--view.is-active .view__inner > *{animation:fadeUp .55s var(--ease-out) backwards}
+.screen--view.is-active .view__inner > *:nth-child(1){animation-delay:.06s}
+.screen--view.is-active .view__inner > *:nth-child(2){animation-delay:.12s}
+.screen--view.is-active .view__inner > *:nth-child(3){animation-delay:.18s}
+.screen--view.is-active .view__inner > *:nth-child(4){animation-delay:.24s}
+.screen--view.is-active .view__inner > *:nth-child(5){animation-delay:.3s}
+.screen--view.is-active .view__inner > *:nth-child(6){animation-delay:.36s}
+@keyframes viewBarIn{from{opacity:0;transform:translateX(-1.4rem)}to{opacity:1;transform:none}}
 
 /* toolbar */
 .toolbar{display:flex;align-items:center;gap:.7rem;margin:.5rem 0 1.4rem;flex-wrap:wrap}

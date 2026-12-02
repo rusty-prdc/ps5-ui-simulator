@@ -28,6 +28,8 @@
   --amb-c:#2f7df6;
   --amb-d:#0a1024;
   --shadow:0 2.4rem 6rem rgba(0,0,0,.55);
+  --spring:cubic-bezier(.34,1.32,.44,1);
+  --dur-fast:.18s;--dur-mid:.34s;--dur-slow:.55s;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -63,8 +65,11 @@ img,svg{display:block}
 .ico--fill svg{fill:currentColor;stroke:none}
 
 .os{position:fixed;inset:0;overflow:hidden;isolation:isolate}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ease),visibility .45s}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ease),visibility .45s,transform .6s var(--ease-out)}
 .screen.is-active{opacity:1;visibility:visible;pointer-events:auto}
+/* направленные переходы: раздел въезжает справа, дом уходит вглубь */
+.screen--view:not(.is-active),.screen--app:not(.is-active){transform:translate3d(2.6rem,0,0) scale(.985)}
+.os.has-view .screen--home,.os.has-app .screen--home{transform:scale(.965)}
 
 .eyebrow{
   font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
@@ -118,6 +123,9 @@ img,svg{display:block}
 .btn--sm{height:2.2rem;padding:0 1rem;font-size:.82rem}
 .btn--wide{width:100%}
 .btn:disabled{opacity:.45;pointer-events:none}
+.btn:focus-visible,.iconbtn:focus-visible,.segchip:focus-visible,.view__back:focus-visible,.settings__item:focus-visible{
+  box-shadow:0 0 0 2px rgba(6,12,24,.9),0 0 0 4.5px rgba(120,170,255,.75)
+}
 
 .iconbtn{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
@@ -280,11 +288,6 @@ kbd{
 .bootload__bar{width:24rem;height:.28rem;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
 .bootload__bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#e8f2ff,#6aa9ff);transition:width .35s var(--ease);box-shadow:0 0 1rem rgba(120,180,255,.6)}
 .bootload__status{font-size:.8rem;color:var(--muted);letter-spacing:.02em;height:1.2rem}
-.boot__skip{
-  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);font-size:.72rem;color:rgba(255,255,255,.28);
-  letter-spacing:.14em;text-transform:uppercase;transition:opacity .5s;cursor:pointer;
-}
-.boot.is-user .boot__skip{opacity:0;pointer-events:none}
 
 .boot__reel {
   position: absolute;
@@ -617,6 +620,13 @@ kbd{
   max-width:44rem;transition:opacity .32s,transform .4s var(--ease);
 }
 .hero__content.is-swapping{opacity:0;transform:translateY(.6rem)}
+/* каскад появления строк героя при входе на домашний экран */
+.screen--home.is-active .hero__content > *{animation:fadeUp .6s var(--ease-out) backwards}
+.screen--home.is-active .hero__content > *:nth-child(1){animation-delay:.06s}
+.screen--home.is-active .hero__content > *:nth-child(2){animation-delay:.13s}
+.screen--home.is-active .hero__content > *:nth-child(3){animation-delay:.2s}
+.screen--home.is-active .hero__content > *:nth-child(4){animation-delay:.27s}
+.screen--home.is-active .hero__content > *:nth-child(5){animation-delay:.34s}
 .hero__kicker{
   display:flex;align-items:center;gap:.6rem;font-size:.7rem;font-weight:600;letter-spacing:.2em;
   text-transform:uppercase;color:rgba(255,255,255,.55);
@@ -674,7 +684,7 @@ kbd{
 
 .tile{
   position:relative;flex:0 0 auto;width:11.2rem;height:14.9rem;border-radius:.95rem;
-  transition:width .45s var(--ease),height .45s var(--ease),transform .35s var(--ease);
+  transition:width .45s var(--ease-out),height .45s var(--ease-out),transform .35s var(--ease),filter .3s;
   outline:none;
 }
 .tile__frame{position:absolute;inset:0;border-radius:inherit;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 1.1rem 2.4rem rgba(0,0,0,.45);transition:box-shadow .3s,border-color .3s}
@@ -684,9 +694,28 @@ kbd{
 .tile.is-active .tile__frame{
   border-color:transparent;
   box-shadow:0 0 0 2px rgba(255,255,255,.94),0 1.8rem 3.6rem rgba(0,0,0,.62),0 0 3.2rem color-mix(in srgb,var(--accent-live,#2f7df6) 42%,transparent);
+  animation:tilePop .5s var(--ease-out);
 }
 .tile:focus-visible .tile__frame{box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(90,162,255,.4)}
 .tile.is-active.hide-anim{opacity:0;transform:scale(.9)}
+/* фокус: соседние плитки притухают, выделение читается мгновенно */
+.rail:has(.tile.is-active) .tile:not(.is-active){filter:brightness(.86) saturate(.92)}
+/* вход ленты: каскад по ширине */
+.rail .tile{animation:tileIn .55s var(--ease-out) backwards}
+.rail .tile:nth-child(1){animation-delay:0ms}
+.rail .tile:nth-child(2){animation-delay:40ms}
+.rail .tile:nth-child(3){animation-delay:80ms}
+.rail .tile:nth-child(4){animation-delay:120ms}
+.rail .tile:nth-child(5){animation-delay:160ms}
+.rail .tile:nth-child(6){animation-delay:200ms}
+.rail .tile:nth-child(7){animation-delay:240ms}
+.rail .tile:nth-child(8){animation-delay:280ms}
+.rail .tile:nth-child(9){animation-delay:320ms}
+.rail .tile:nth-child(10){animation-delay:360ms}
+.rail .tile:nth-child(11){animation-delay:400ms}
+.rail .tile:nth-child(12){animation-delay:440ms}
+@keyframes tileIn{from{opacity:0;transform:translateY(1.8rem) scale(.9)}}
+@keyframes tilePop{from{transform:scale(.93);opacity:.55}to{transform:none;opacity:1}}
 .tile__badge{position:absolute;top:.55rem;right:.55rem;z-index:4;display:flex;gap:.3rem}
 .tile__tag{width:1.5rem;height:1.5rem;display:grid;place-items:center;border-radius:50%;background:rgba(6,12,24,.65);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);color:#fff}
 .tile__tag .ico{width:.8rem;height:.8rem}
@@ -863,14 +892,14 @@ kbd{
 .layer.is-on{pointer-events:auto}
 .layer__scrim{position:absolute;inset:0;background:rgba(2,5,12,.6);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s var(--ease)}
 .layer.is-in .layer__scrim{opacity:1}
-.layer__panel{position:relative;z-index:2;transform:scale(.96) translateY(.6rem);transition:transform .34s var(--ease);opacity:0}
+.layer__panel{position:relative;z-index:2;transform:scale(.96) translateY(.6rem);transition:transform .42s var(--spring),opacity .3s;opacity:0}
 .layer.is-in .layer__panel{opacity:1;transform:none}
 
 .layer--center .layer__panel{width:min(26rem,92vw)}
 .layer--quick{place-items:end stretch}
 .layer--quick .layer__scrim{backdrop-filter:blur(3px)}
 .layer--quick .layer__panel{
-  margin:0 2.2rem 2.2rem;transition:transform .34s var(--ease),opacity .3s;transform:translateY(1rem);
+  margin:0 2.2rem 2.2rem;transition:transform .46s var(--spring),opacity .3s;transform:translateY(1.6rem);
 }
 .layer--full{place-items:stretch}
 .layer--full .layer__scrim{backdrop-filter:blur(30px) saturate(1.1)}
@@ -927,6 +956,16 @@ kbd{
 .quickitem__ico{width:2.1rem;height:2.1rem;display:grid;place-items:center;border-radius:.6rem;background:rgba(90,162,255,.15);color:#9cc6ff}
 .quickitem__ico .ico{width:1.05rem;height:1.05rem}
 .quickitem span:last-child{font-size:.76rem;font-weight:600}
+/* каскад пунктов Control Center при открытии */
+.layer--quick .quickitem{animation:fadeUp .42s var(--ease-out) backwards}
+.layer--quick .quickmenu__grid .quickitem:nth-child(1){animation-delay:.05s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(2){animation-delay:.09s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(3){animation-delay:.13s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(4){animation-delay:.17s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(5){animation-delay:.21s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(6){animation-delay:.25s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(7){animation-delay:.29s}
+.layer--quick .quickmenu__grid .quickitem:nth-child(8){animation-delay:.33s}
 .quickmenu__foot{display:flex;flex-direction:column;gap:.7rem;padding:.4rem .3rem 0;border-top:1px solid var(--line-2)}
 .quickmenu__row{display:flex;align-items:center;gap:.8rem;font-size:.78rem;color:var(--muted)}
 .quickmenu__row .ico{width:1rem;height:1rem}
@@ -984,6 +1023,16 @@ kbd{
 .view__scroll{position:relative;flex:1;overflow:auto;z-index:1}
 .view__inner{max-width:86rem;margin:0 auto;padding:1rem 2.6rem 4rem}
 .view__inner.wide{max-width:none}
+/* переход между разделами: шапка въезжает слева, секции каскадом снизу */
+.screen--view.is-active .view__bar{animation:viewBarIn .5s var(--ease-out) backwards}
+.screen--view.is-active .view__inner > *{animation:fadeUp .55s var(--ease-out) backwards}
+.screen--view.is-active .view__inner > *:nth-child(1){animation-delay:.06s}
+.screen--view.is-active .view__inner > *:nth-child(2){animation-delay:.12s}
+.screen--view.is-active .view__inner > *:nth-child(3){animation-delay:.18s}
+.screen--view.is-active .view__inner > *:nth-child(4){animation-delay:.24s}
+.screen--view.is-active .view__inner > *:nth-child(5){animation-delay:.3s}
+.screen--view.is-active .view__inner > *:nth-child(6){animation-delay:.36s}
+@keyframes viewBarIn{from{opacity:0;transform:translateX(-1.4rem)}to{opacity:1;transform:none}}
 
 /* toolbar */
 .toolbar{display:flex;align-items:center;gap:.7rem;margin:.5rem 0 1.4rem;flex-wrap:wrap}
@@ -2683,6 +2732,405 @@ body[data-wallpaper="mono"] #ambient {
   display: block; height: 100%; width: 0; background: #5b9cff;
   animation-name: gbLoadBar; animation-timing-function: ease-out; animation-fill-mode: forwards;
 }
+
+/* GTA-экраны перенесены в gta.css (загрузка, обложка, фильмы, меню setup) */
+</style><style>/* ===== GTA: перенос grandtheftgta.com (все экраны), область #gb ===== */
+@font-face{font-family:"Barlow Condensed";src:url(assets/fonts/barlow-condensed-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Kumbh Sans";src:url(assets/fonts/kumbh-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+#gb{
+  --sans-font:"Kumbh Sans",system-ui,sans-serif;
+  --gta-cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --keycap-weight:500;--press-scale:.96;--text:1;
+  --keyboard-hint:inline-flex;--pad-hint:none;
+  -webkit-user-select:none;user-select:none;
+}
+@media (pointer:coarse){#gb{--keyboard-hint:none;--pad-hint:inline-flex}}
+#gb .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#gb h1,#gb h2,#gb p{margin:0}
+#gb .pc-key{display:var(--keyboard-hint);align-items:center;justify-content:center;min-width:calc(31px * var(--text));height:calc(28px * var(--text));padding:0 6px;border:2px solid #000;border-radius:5px;background:#f6f4f5;color:#171719;font:var(--keycap-weight) calc(17px * var(--text))/1 var(--sans-font);flex:none}
+#gb .key{font:var(--keycap-weight) 19px/28px var(--sans-font);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:#302832;background:#fbf9fa;font-style:normal;flex:none}
+#gb .key.pad-key{display:var(--pad-hint);position:relative;width:calc(31px * var(--text));height:calc(31px * var(--text));border:2px solid #000;background:#fafbf7;color:#101010;font-size:calc(16px * var(--text));line-height:1}
+#gb .key.pad-key.pad-shoulder{width:calc(30px * var(--text));height:calc(24px * var(--text));border-radius:2px 2px 9px 9px}
+#gb .ps-symbol{fill:none;stroke:currentColor;stroke-width:2.4;display:block;width:100%;height:100%}
+#gb .dpad{position:relative;display:inline-block;width:31px;height:31px;flex:none}
+#gb .lobe{position:absolute;inset:0;transform:rotate(var(--turn,0deg))}
+#gb .lobe::before,#gb .lobe::after{content:"";position:absolute;inset:0;background:#141419;clip-path:polygon(32% 0,68% 0,68% 26%,50% 46%,32% 26%)}
+#gb .lobe::after{background:var(--lobe,#666366);clip-path:polygon(38% 6%,62% 6%,62% 24%,50% 37%,38% 24%)}
+#gb .lobe.lit{--lobe:#fafbf8}
+#gb .lobe-1{--turn:90deg}#gb .lobe-2{--turn:180deg}#gb .lobe-3{--turn:270deg}
+#gb .direction-pair{position:relative;display:flex;align-items:center;justify-content:center;min-height:31px;gap:4px}
+#gb .direction-pair button{display:grid;place-items:center;width:16px;height:31px;padding:0;cursor:pointer}
+#gb .direction-pair .dpad{position:absolute;inset:0;margin:auto;pointer-events:none}
+
+/* --- нижняя строка подсказок (prompt) --- */
+#gb .game-actions{display:flex;align-items:center;justify-content:flex-end;column-gap:17px;position:absolute;right:38px;bottom:23px;min-height:41px}
+#gb .game-actions.stack{flex-direction:column;align-items:flex-end;gap:11px}
+#gb .prompt{display:inline-flex;align-items:center;justify-content:center;gap:.4em;padding:5px 0;color:#f6f6f4;font:500 calc(22.5px * var(--text))/1 var(--gta-cond);letter-spacing:1.05px;text-transform:uppercase;white-space:nowrap;cursor:pointer;min-height:41px}
+#gb .button-label{display:block;text-align:center;-webkit-text-stroke:.15em #000;paint-order:stroke fill}
+#gb .prompt :is(.key,.pc-key){color:#000;transition:color .1s ease-out,scale .1s ease-out}
+#gb .prompt:enabled:active :is(.key,.pc-key),#gb .prompt.pressed :is(.key,.pc-key){color:#fff;scale:var(--press-scale);transition-duration:55ms}
+#gb .prompt:focus-visible{outline:0}
+#gb .prompt:focus-visible :is(.key,.pc-key){outline:2px solid #f5e9f3;outline-offset:2px}
+#gb .prompt:hover{color:#fff}
+#gb button:disabled{opacity:.32;cursor:default}
+
+/* ===== ЭКРАН ЗАГРУЗКИ (loading) ===== */
+#gb .gta-load{position:absolute;inset:0;overflow:hidden;background:#29273c}
+#gb .gta-load.is-fallback{background:#29273c url(assets/gta/downloading-still.webp) 65% 5%/cover no-repeat}
+#gb .loading-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 5%;pointer-events:none;background:#29273c}
+#gb .download-logo{position:absolute;top:max(clamp(16px,2.92vw,56px),env(safe-area-inset-top));left:max(clamp(16px,2.92vw,56px),env(safe-area-inset-left));width:clamp(86px,12vw,210px);height:auto;transform:translate(-.586%,-12.4%);pointer-events:none}
+#gb .loading-progress{position:absolute;z-index:2;inset:auto 0 0;--track-height:6px;--gutter:clamp(8px,1.46vw,28px);padding:clamp(28px,5vh,70px) max(var(--gutter),env(safe-area-inset-right)) calc(19px + env(safe-area-inset-bottom,0px)) max(var(--gutter),env(safe-area-inset-left));background:linear-gradient(transparent,rgba(16,14,25,.74));pointer-events:none}
+#gb .loading-caption{display:flex;align-items:center;gap:clamp(8px,.8vw,15px);font:500 clamp(19px,1.67vw,32px)/1 var(--gta-cond);text-transform:uppercase;letter-spacing:1px;color:#f4f2f7;-webkit-text-stroke:.12em #000;paint-order:stroke fill}
+#gb .loading-spinner{--diameter:1em;position:relative;display:block;flex:none;width:var(--diameter);aspect-ratio:1;-webkit-mask-image:conic-gradient(from 22deg,transparent,rgba(0,0,0,.6) 72deg,#000 158deg 260deg,transparent 261deg);mask-image:conic-gradient(from 22deg,transparent,rgba(0,0,0,.6) 72deg,#000 158deg 260deg,transparent 261deg);animation:gtaTurn .85s linear infinite}
+#gb .loading-spinner::before,#gb .loading-spinner::after{content:"";position:absolute;inset:0;background:conic-gradient(from 22deg,var(--ink) 0 var(--sweep),transparent var(--sweep));-webkit-mask-image:radial-gradient(closest-side,transparent calc(var(--inner) - 4%),#000 var(--inner) var(--outer),transparent calc(var(--outer) + 4%));mask-image:radial-gradient(closest-side,transparent calc(var(--inner) - 4%),#000 var(--inner) var(--outer),transparent calc(var(--outer) + 4%))}
+#gb .loading-spinner::before{--ink:#08070c;--inner:50%;--outer:97%;--sweep:227deg}
+#gb .loading-spinner::after{--ink:#e2e1e9;--inner:62%;--outer:86%;--sweep:220deg}
+@keyframes gtaTurn{to{transform:rotate(360deg)}}
+#gb .gta-percent{font-variant-numeric:tabular-nums}
+#gb .download-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:clamp(38px,2.8vw,54px)}
+#gb .gta-detail{font:400 clamp(14px,1.25vw,24px)/1.25 var(--sans-font);color:#eee9ef}
+#gb .download-mark{position:absolute;left:var(--ready-at,36%);bottom:var(--track-height);transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:2px;white-space:nowrap;color:rgba(213,205,216,.72);font:500 clamp(12px,1.05vw,20px)/1 var(--gta-cond);text-transform:uppercase;transition:color .3s}
+#gb .download-mark i{width:clamp(10px,.8vw,16px);height:clamp(7px,.55vw,11px);background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#gb .loading-progress.is-ready .download-mark{color:#fff}
+#gb .loading-track{position:absolute;inset:auto 0 0;height:var(--track-height);background:rgba(255,255,255,.19)}
+#gb .loading-track>div{height:100%;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .26s linear}
+#gb .download-start{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:clamp(7px,.6vw,12px);min-height:36px;padding:5px 12px;border:2px solid #f3eef1;background:#f3eef1;color:#241d2a;font:500 clamp(16px,1.18vw,22.5px)/1 var(--gta-cond);text-transform:uppercase;cursor:pointer;animation:gtaFade .3s ease}
+#gb .download-start:hover{background:#fff;color:#18131d}
+@media (pointer:coarse){#gb .download-start{min-height:44px}}
+
+/* ===== ЭКРАН ОБЛОЖКИ (cover + PLAY) ===== */
+#gb .gta-cover{position:absolute;inset:0;background:#000;overflow:hidden;animation:gtaFade .4s ease both}
+#gb .key-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+#gb .launch-strip{position:absolute;inset:0;height:auto;padding:0;pointer-events:none;background:linear-gradient(to top,rgba(18,10,25,.78),transparent 165px);font:500 23px var(--gta-cond);text-transform:uppercase;letter-spacing:1.3px;color:#f3edf4;animation:gtaFade .4s ease-out both}
+#gb .launch-strip>span{position:absolute;left:max(48px,env(safe-area-inset-left));bottom:max(43px,calc(26px + env(safe-area-inset-bottom,0px)));padding:0;-webkit-text-stroke:.12em #000}
+#gb .launch-play{position:absolute;left:47.6%;right:max(48px,env(safe-area-inset-right));bottom:max(43px,calc(26px + env(safe-area-inset-bottom,0px)));display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
+#gb .gta-play{flex:none;translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;gap:15px;padding:14px 24px;font:500 28px/1 var(--gta-cond);text-transform:uppercase;letter-spacing:.7px;border:2px solid rgba(255,255,255,.53);background:rgba(23,17,27,.85);color:#fff;cursor:pointer;transition:background .15s}
+#gb .gta-play:hover{background:#322334}
+#gb .gta-play:focus-visible{outline:3px solid #fff;outline-offset:6px}
+#gb .gta-affil{opacity:.8;min-width:0;text-align:right;font:500 clamp(11px,.8vw,14px)/1.3 var(--sans-font);letter-spacing:normal;text-transform:none;color:#fff;-webkit-text-stroke:.12em #17111b}
+
+/* ===== ФИЛЬМЫ ===== */
+#gb .gta-film{position:absolute;inset:0;background:#000;animation:gtaFade .3s ease both}
+#gb .gta-film video{width:100%;height:100%;object-fit:cover;filter:brightness(var(--gta-luma,1));background:#000}
+@keyframes gtaFade{from{opacity:0}to{opacity:1}}
+
+/* ===== МЕНЮ НАСТРОЙКИ (setup) ===== */
+#gb .gta-menu{position:absolute;inset:0;overflow:hidden;color:#f3edf4;filter:brightness(var(--gta-luma,1));background:#49314f;animation:gtaFade .3s ease both}
+#gb .gta-menu[data-theme="violet"]{background:linear-gradient(29.465deg,#3e294b 0%,#3e294b 11.54%,#432d4e 19.23%,#492f52 26.92%,#503457 34.62%,#56365e 42.31%,#5d3b65 50%,#683f6b 57.69%,#734473 65.38%,#7e4979 73.08%,#894d80 80.77%,#8c4f82 88.46%,#8b4e83 100%)}
+#gb .gta-menu[data-theme="boulevard"],#gb .gta-menu[data-theme="waterway"]{background:linear-gradient(32.495deg,#33213c 0%,#33213c 11.54%,#372440 23.08%,#3f2948 30.77%,#472d4e 38.46%,#4f3356 46.15%,#5a375e 53.85%,#653d66 61.54%,#734370 69.23%,#80497a 76.92%,#8b4d81 84.62%,#8b4d81 100%)}
+#gb .gta-menu[data-theme="pool"]{background:linear-gradient(33.69deg,#233558 0%,#233558 34.62%,#233659 38.46%,#233a5b 46.15%,#233f61 50%,#234666 61.54%,#224b6a 65.38%,#225572 73.08%,#215f79 80.77%,#20677d 88.46%,#1f6d82 100%)}
+#gb .gta-menu[data-page="brightness"]{background:#404040;filter:none}
+#gb .menu-layout{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gta-scale,1));transform-origin:center}
+#gb .gta-rotate{display:none;position:absolute;inset:0;z-index:5;place-items:center;text-align:center;background:#503457;color:#fff8f5;font:500 clamp(27px,7.5vw,44px)/1.15 var(--gta-cond);letter-spacing:.035em;text-transform:uppercase;padding:12px 20px}
+@media (orientation:portrait) and (pointer:coarse){#gb .gta-menu:not(.is-rotate-ok) .gta-rotate{display:grid}}
+/* экраны опций */
+#gb .gta-menu .title{position:absolute;top:444px;left:50%;width:max-content;letter-spacing:.24px;font:500 68px/80px var(--gta-cond);text-transform:uppercase;transform:translateX(-50%)}
+#gb .gta-menu .choices{position:absolute;top:539px;left:50%;width:612px;height:72px;padding-top:2px;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between}
+#gb .gta-menu .choices::before{content:"";position:absolute;top:0;left:-20px;right:-20px;height:2px;background:linear-gradient(90deg,transparent,rgba(234,219,224,.28),transparent)}
+#gb .gta-menu .arrow{height:70px;width:50px;display:grid;place-items:center;padding:0;cursor:pointer}
+#gb .gta-menu .arrow b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(48,32,53,.9);border:1px solid #251b29}
+#gb .gta-menu .arrow b::after{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(-45deg);margin-left:-4px}
+#gb .gta-menu .arrow.prev b::after{transform:rotate(135deg);margin-left:4px}
+#gb .gta-menu .arrow:focus-visible{outline:1px solid rgba(238,230,241,.53);outline-offset:-8px;border-radius:50%}
+#gb .gta-menu .choice-value{position:relative;top:-2px;font-size:calc(24.5px * var(--text));text-align:center;line-height:1.1}
+#gb .gta-menu[data-page="subtitles"] .choice-value{font-size:var(--gta-caption-size,22.5px)}
+#gb .gta-menu .dots{position:absolute;top:606px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
+#gb .gta-menu .dot{width:21px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer}
+#gb .gta-menu .dot::before{content:"";display:block;border-radius:50%;height:9px;width:9px;background:#b9aabd;box-shadow:0 0 0 2px #423247}
+#gb .gta-menu .dot[aria-pressed="true"]::before{height:13px;width:13px;background:#fff}
+#gb .gta-menu .minimap{position:absolute;left:30px;bottom:75px;width:344px;height:202px;border:2px solid rgba(221,204,223,.36);border-radius:25px;box-shadow:inset 0 1px 3px rgba(41,30,55,.38)}
+#gb .gta-menu .map-pin{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);width:27px;height:27px;border:2px solid #d9d3df;border-radius:50%;display:grid;place-items:center;font:16px/1 var(--sans-font)}
+#gb .gta-menu .compass{position:absolute;top:33.5px;left:50%;translate:-50% 0;width:574px;height:40px;pointer-events:none}
+#gb .gta-menu .compass-rail{position:absolute;top:9.25px;inset-inline:0;height:5.5px;border:1.5px solid rgba(247,233,246,.34);-webkit-mask-image:linear-gradient(to right,#000 calc(50% - 11px),transparent calc(50% - 11px) calc(50% + 11px),#000 calc(50% + 11px));mask-image:linear-gradient(to right,#000 calc(50% - 11px),transparent calc(50% - 11px) calc(50% + 11px),#000 calc(50% + 11px))}
+#gb .gta-menu .compass-heading{position:absolute;top:0;left:50%;translate:-50% 0;display:grid;place-items:center;width:24px;height:24px;border:2px solid #faf4f8;border-radius:50%}
+#gb .gta-menu .compass-heading::after{content:"";width:13px;height:13px;background:#faf6fa;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+#gb .gta-menu .compass span{position:absolute;top:19.5px;translate:-50% 0;font:750 15.5px/20px var(--sans-font);color:rgba(249,237,248,.67);-webkit-text-stroke:.25px #000}
+#gb .gta-menu .compass-south{left:17.45%}
+#gb .gta-menu .compass-west{left:92.5%}
+#gb .gta-menu .help{position:absolute;left:33px;top:1038px;transform:translateY(-50%);max-width:1150px;font-size:calc(25px * var(--text));line-height:1.25}
+/* юридические экраны */
+#gb .gta-menu .legal-heading{position:absolute;left:32px;top:48px;font:500 40px/1.12 var(--gta-cond);text-transform:uppercase;letter-spacing:-.6px}
+#gb .gta-menu .left-list{position:absolute;left:32px;top:174px;width:720px}
+#gb .gta-menu .control-row,#gb .gta-menu .next-row{width:100%;display:flex;align-items:center;gap:18px;text-align:left;min-height:68px;padding:12px 17px;border-bottom:1px solid rgba(231,214,228,.16);font-size:calc(24px * var(--text));line-height:1.42;cursor:pointer;color:inherit;background:none;border-left:0;border-right:0;border-top:0;font-family:inherit}
+#gb .gta-menu .control-row.is-active,#gb .gta-menu .control-row:enabled:active,#gb .gta-menu .next-row.is-active,#gb .gta-menu .next-row:enabled:active{color:#18151a;background:linear-gradient(122deg,#f5f9f4 0%,#f5f9f4 49%,rgba(225,220,225,.62) 84%,rgba(214,203,216,.38) 100%);border-bottom-color:transparent}
+#gb .gta-menu .control-row:focus-visible,#gb .gta-menu .next-row:focus-visible{outline:none}
+#gb .gta-menu .next-row{width:441px;min-height:66px;margin-top:61px;border:2px solid #e5dce6;justify-content:center;padding-inline:45px;text-align:center;font-weight:bold;position:relative;gap:0}
+#gb .gta-menu .next-row::after{content:"";position:absolute;right:25px;width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(-45deg);margin:0}
+#gb .gta-menu .next-row:disabled{opacity:.19}
+#gb .gta-menu .control-row:disabled{opacity:.55}
+#gb .gta-menu .section-title{margin:0;padding:13px 0 9px;border-top:1px solid rgba(217,194,213,.17);font:500 31px/1.12 var(--gta-cond);text-transform:uppercase;letter-spacing:1px}
+#gb .gta-menu .section-title:not(:first-child){margin-top:28px}
+#gb .gta-menu[data-page="terms"] .section-title{height:65px;display:flex;align-items:flex-end;padding:0 0 10px;border-top:0;font-size:29px;position:relative;margin:0}
+#gb .gta-menu[data-page="terms"] .section-title:not(:first-child){margin-top:28px}
+#gb .gta-menu[data-page="terms"] .section-title:first-child::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,rgba(231,214,228,.27),transparent)}
+#gb .gta-menu[data-page="terms"] .control-row[data-row="0"]{min-height:106px;align-items:flex-start;padding-top:16px;border-bottom:1px solid rgba(231,214,228,.23)}
+#gb .gta-menu[data-page="terms"] .next-row{margin-top:32px;justify-content:flex-start;text-align:left;padding-inline:16px 48px;font-weight:700;gap:18px}
+#gb .gta-menu[data-page="legal"] .next-row{min-height:64px;margin-top:64px;padding-inline:16px 48px;justify-content:flex-start;text-align:left;font-weight:700;gap:18px}
+#gb .gta-menu[data-page="legal"] .control-row{gap:7px}
+#gb .gta-menu .checkbox{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1.5px solid rgba(255,255,255,.28);background:rgba(21,18,34,.22)}
+#gb .gta-menu .control-row:is(.is-active,:active) .checkbox{border-color:#202226;background:transparent}
+#gb .gta-menu .control-row:is(.is-active,:active) .checkbox.checked{background:#3a3041}
+#gb .gta-menu .checkbox.checked::before{content:"";box-sizing:border-box;width:17px;height:10px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+#gb .gta-menu .notice-lock{display:none;position:relative;width:18px;height:15px;margin:6px 0 0 4px;flex:none;border-radius:2px;background:currentColor}
+#gb .gta-menu .notice-lock::before{content:"";position:absolute;left:3px;top:-8px;width:8px;height:10px;box-sizing:content-box;border:2px solid currentColor;border-radius:7px 7px 0 0}
+#gb .gta-menu .notice-lock::after{content:"";position:absolute;top:4px;left:8px;width:3px;height:6px;border-radius:2px;background:#422c49}
+#gb .gta-menu .control-row:disabled .notice-lock{display:block}
+#gb .gta-menu .reading{position:absolute;top:181px;left:980px;right:44px;max-height:744px;overflow:auto;scrollbar-width:thin;scrollbar-color:#aa8aa7 transparent}
+#gb .gta-menu .reading h2{position:relative;font:500 28px/1.12 var(--gta-cond);text-transform:uppercase;letter-spacing:.3px;padding:0 0 15px;margin-bottom:16px;min-height:51px;border:0}
+#gb .gta-menu .reading h2::before,#gb .gta-menu .reading h2::after{content:"";position:absolute;inset:auto 0 0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+#gb .gta-menu .reading h2::before{height:3px;bottom:-1px;background:rgba(211,154,182,.2);mix-blend-mode:multiply}
+#gb .gta-menu .reading h2::after{height:1.5px;background:#ff84b8}
+#gb .gta-menu .reading p{font-size:calc(24px * var(--text));line-height:1.58;margin-bottom:16px}
+#gb .gta-menu .small-title{font:500 31px/1.12 var(--gta-cond);text-transform:uppercase;letter-spacing:1px}
+#gb .gta-menu .notice-timer{display:flex;align-items:center;gap:12px;height:41px;font:500 23px/1 var(--gta-cond);font-variant-numeric:tabular-nums;-webkit-text-stroke:.12em #000}
+#gb .gta-menu .notice-timer .loading-spinner{--diameter:36px}
+#gb .gta-menu .notice-progress{position:absolute;inset:auto 0 0;height:2px;background:#e8d6e5;transform-origin:left;animation:noticeLoad .6s linear forwards}
+@keyframes noticeLoad{from{transform:scaleX(0)}85%{opacity:.8}to{transform:scaleX(1);opacity:0}}
+#gb .notice-transition{position:absolute;inset:0;z-index:4;background:#1c1e27;animation:gtaCurtain .2s ease-in-out both}
+@keyframes gtaCurtain{from{opacity:0}to{opacity:1}}
+/* яркость */
+#gb .gta-menu .calibration{position:absolute;left:756px;top:356px;width:408px;height:370px;pointer-events:none}
+#gb .gta-menu .brightness-box{position:absolute;left:30px;top:29px;width:521px;background:linear-gradient(120deg,rgba(32,32,44,.91),rgba(53,52,59,.9));padding:22px 16px}
+#gb .gta-menu .brightness-box .small-title{padding-bottom:13px}
+#gb .gta-menu .range-panel{padding:16px 16px 14px;position:relative;color:#1d1720;background:linear-gradient(110deg,#fff 5%,#fff 42%,rgba(255,255,255,.33))}
+#gb .gta-menu .range-caption{display:flex;justify-content:space-between;font:24px var(--sans-font)}
+#gb .gta-menu input[type="range"]{width:100%;height:14px;-webkit-appearance:none;appearance:none;margin:23px 0 6px;background:linear-gradient(to right,#d995ad 0 var(--fill,50%),#b7b4b7 var(--fill,50%) 100%);border:2px solid #716974;cursor:pointer}
+#gb .gta-menu input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:25px;background:#715868;border:0}
+#gb .gta-menu input[type="range"]::-moz-range-thumb{width:10px;height:25px;background:#715868;border:0;border-radius:0}
+#gb .gta-menu .brightness-box p{font-size:24px;line-height:1.55;padding:18px 16px 0}
+#gb .gta-menu .brightness-adjust{display:inline-flex;align-items:center;justify-content:center;gap:.4em;color:#f6f6f4;font:500 22.5px/1 var(--gta-cond);letter-spacing:1.05px;text-transform:uppercase}
+/* финал */
+#gb .gta-menu .finish-copy{position:absolute;left:481px;top:331px;width:718px}
+#gb .gta-menu .finish-copy h1{font:500 68px/80px var(--gta-cond);text-transform:uppercase}
+#gb .gta-menu .finish-copy h1::after{content:"";display:block;height:2px;margin:11px 0 25px;background:linear-gradient(90deg,rgba(220,234,255,.32),transparent)}
+#gb .gta-menu .finish-copy p{font-size:calc(24px * var(--text));line-height:1.58}
+#gb .gta-menu .finish-copy p+p{margin-top:1.4em}
+#gb .gta-menu .inline-settings{display:inline;padding:0;vertical-align:baseline;letter-spacing:inherit;color:inherit;white-space:nowrap;cursor:pointer;font:inherit;border:0;background:none}
+#gb .gta-menu .inline-hint{display:inline-flex;align-items:center;justify-content:center;height:1.3em;vertical-align:middle;margin:0 .2em}
+#gb .gta-menu .prompt-phrase{white-space:nowrap}
+
+/* экран настроек */
+#gb .gta-menu .set-tabs{position:absolute;left:32px;top:112px;display:flex;gap:9px}
+#gb .gta-menu .set-tab{padding:9px 22px;min-height:44px;border:1.5px solid rgba(231,214,228,.3);background:none;color:inherit;font:500 24px/1 var(--gta-cond);text-transform:uppercase;letter-spacing:1.2px;cursor:pointer}
+#gb .gta-menu .set-tab.is-active{color:#18151a;border-color:transparent;background:linear-gradient(122deg,#f5f9f4 0%,#f5f9f4 49%,rgba(225,220,225,.62) 84%,rgba(214,203,216,.38) 100%)}
+#gb .gta-menu .set-tab:focus-visible{outline:2px solid #ff84b8;outline-offset:3px}
+#gb .gta-menu .set-list{top:184px}
+#gb .gta-menu .set-list .row-label{flex:1}
+#gb .gta-menu .set-value{flex:none;min-width:170px;text-align:right;font-weight:700;letter-spacing:.5px;opacity:.92}
+#gb .gta-menu .control-row.is-active .set-value{opacity:1}
+
+/* загрузка GTA V */
+#gb .gta-load.is-v{background:#141019}
+#gb .gta-v-logo{position:absolute;left:max(clamp(24px,4vw,80px),env(safe-area-inset-left));top:max(clamp(24px,5vh,72px),env(safe-area-inset-top));z-index:2;font:500 clamp(34px,4.6vw,86px)/1 var(--gta-cond);text-transform:uppercase;letter-spacing:.04em;color:#fff;text-shadow:0 4px 34px rgba(0,0,0,.75);pointer-events:none;animation:gtaFade .6s ease both}
+#gb .gta-load.is-v .loading-art{object-position:center 30%;filter:saturate(1.05) contrast(1.03)}
+
+/* масштаб и reduced-motion */
+@media (prefers-reduced-motion:reduce){
+  #gb .loading-spinner{animation:none}
+  #gb .loading-track>div{transition:none}
+  #gb .launch-strip,#gb .gta-cover,#gb .gta-film,#gb .gta-menu,#gb .download-start{animation:none}
+  #gb .notice-progress{animation:none;display:none}
+}
+</style><style>/* ===== Экранный джойстик (перенос touch-controls.css с grandtheftgta.com, PS-подписи) ===== */
+#touch-pad {
+  --left-edge: max(12px, calc(env(safe-area-inset-left, 0px) + 4px));
+  --right-edge: max(12px, calc(env(safe-area-inset-right, 0px) + 4px));
+  --pad-bottom: max(4dvh, calc(env(safe-area-inset-bottom) + 4px));
+  --shoulder-top: max(4.8dvh, calc(env(safe-area-inset-top) + 2px));
+  --shoulder-width: clamp(64px, 17dvh, 84px);
+  --shoulder-height: 46px;
+  --stick: clamp(72px, 23dvh, 114px);
+  --stick-gap: 12px;
+  --face: clamp(32px, 9dvh, 43px);
+  --step: clamp(32px, 8.8dvh, 44px);
+  --diamond: calc(44px + var(--step) * 2);
+  --inner-gap: clamp(7px, 1.2vw, 12px);
+  --ring: rgb(246 246 250 / 64%);
+  --well: rgb(20 22 29 / 66%);
+  --gta-cond: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  pointer-events: none;
+  color: #f9f9fc;
+  font: 500 15px/1 var(--gta-cond);
+  -webkit-text-stroke: 0;
+}
+@media (pointer: coarse) {
+  #touch-pad:not([hidden]) { display: block; }
+}
+#touch-pad button {
+  padding: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: none;
+  color: inherit;
+  outline-offset: 2px;
+}
+#touch-pad button > * { pointer-events: none; }
+#touch-pad button:focus-visible { outline: 2px solid white; }
+#touch-pad :is(.trigger, .stick-group, .face-buttons, .system-button) { position: absolute; }
+#touch-pad :is(.trigger, .face, .system-button) > span,
+#touch-pad .stick-cap {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ring);
+  background: var(--well);
+  transition: transform 110ms ease-out, background-color 110ms, border-color 110ms;
+}
+#touch-pad .trigger {
+  width: var(--shoulder-width);
+  height: var(--shoulder-height);
+  top: calc(var(--shoulder-top) + var(--shoulder-height));
+}
+#touch-pad :is(.lt, .lb) { left: var(--left-edge); }
+#touch-pad :is(.rt, .rb) { right: var(--right-edge); }
+#touch-pad .trigger > span {
+  width: 100%;
+  height: 32px;
+  font-size: 17px;
+  letter-spacing: .06em;
+  border-top: 2px solid rgb(255 255 255 / 85%);
+  border-radius: 13px 8px 15px 7px;
+}
+#touch-pad .rt > span { border-radius: 8px 13px 7px 15px; }
+#touch-pad .bumper { top: var(--shoulder-top); }
+@media (max-height: 340px) {
+  #touch-pad {
+    --stick: clamp(56px, 23dvh, 76px);
+    --stick-gap: 6px;
+    --shoulder-top: max(2.5dvh, calc(env(safe-area-inset-top, 0px) + 2px));
+  }
+  #touch-pad .trigger { top: var(--shoulder-top); }
+  #touch-pad .lt { left: calc(var(--left-edge) + var(--shoulder-width) + var(--inner-gap)); }
+  #touch-pad .rt { right: calc(var(--right-edge) + var(--shoulder-width) + var(--inner-gap)); }
+}
+#touch-pad .bumper > span { width: 91%; height: 27px; border-radius: 7px; border-top-width: 1.5px; }
+#touch-pad .stick-group {
+  bottom: var(--pad-bottom);
+  width: var(--stick);
+  height: var(--stick);
+  transform-origin: center bottom;
+}
+#touch-pad .left-side { left: var(--left-edge); }
+#touch-pad .right-side { right: var(--right-edge); }
+#touch-pad .stick {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+  background: rgb(20 22 29 / 45%);
+}
+#touch-pad .stick::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  background: repeating-conic-gradient(from -1.8deg, rgb(255 255 255 / 56%) 0 3.6deg, transparent 3.6deg 90deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+#touch-pad .stick-cap {
+  position: relative;
+  width: 56%;
+  height: 56%;
+  border-radius: 50%;
+  color: rgb(255 255 255 / 90%);
+  background: rgb(54 57 66 / 80%);
+  font-size: 16px;
+  letter-spacing: .04em;
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+}
+#touch-pad .stick[data-pressed] .stick-cap {
+  background: rgb(93 96 107 / 90%);
+  border-color: white;
+  transition-duration: 0s;
+}
+#touch-pad .face-buttons {
+  bottom: calc(100% + var(--stick-gap));
+  width: var(--diamond);
+  height: var(--diamond);
+}
+#touch-pad .left-side .face-buttons { left: 0; }
+#touch-pad .right-side .face-buttons { right: 0; }
+#touch-pad .face {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  clip-path: circle(50%);
+}
+#touch-pad .face > span {
+  width: var(--face);
+  height: var(--face);
+  border-radius: 50%;
+  color: var(--ink, #f4f4f7);
+  font: 600 clamp(17px, 5dvh, 24px)/1 var(--gta-cond);
+  background: rgb(21 23 30 / 77%);
+}
+#touch-pad :is(.y, .dpad-up) { top: 0; left: var(--step); }
+#touch-pad :is(.x, .dpad-left) { top: var(--step); left: 0; }
+#touch-pad :is(.b, .dpad-right) { top: var(--step); right: 0; }
+#touch-pad :is(.a, .dpad-down) { bottom: 0; left: var(--step); }
+/* цвета символов PlayStation: △ зелёный, ○ красный, ✕ синий, □ розовый */
+#touch-pad .y { --ink: #7ad46b; }
+#touch-pad .x { --ink: #ff8ad0; }
+#touch-pad .b { --ink: #ff6161; }
+#touch-pad .a { --ink: #58a6ff; }
+#touch-pad .d-pad::before {
+  content: ""; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
+  width: var(--face); height: var(--face); background: var(--well);
+}
+#touch-pad .d-pad .face { border-radius: 0; clip-path: none; }
+#touch-pad .d-pad .face > span { border-radius: 7px 7px 3px 3px; rotate: var(--direction, 0deg); background: rgb(21 23 30 / 77%); --ink: #f4f4f7; }
+#touch-pad .d-pad .face > span::before {
+  content: ""; width: 34%; height: 24%; background: #f4f4f7;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+#touch-pad .dpad-left { --direction: -90deg; }
+#touch-pad .dpad-right { --direction: 90deg; }
+#touch-pad .dpad-down { --direction: 180deg; }
+#touch-pad .system-button {
+  bottom: 0;
+  width: 45px;
+  height: 44px;
+  align-items: end;
+}
+#touch-pad .select-button { left: calc(100% + var(--inner-gap)); }
+#touch-pad .start-button { right: calc(100% + var(--inner-gap)); }
+#touch-pad .system-button > span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 26px;
+  width: 100%;
+  padding: 0 8px;
+  border-radius: 14px;
+}
+#touch-pad .system-button svg { width: 17px; height: 15px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+#touch-pad :is(.trigger, .face, .system-button):is([data-pressed], :active) > span {
+  background: rgb(92 95 104 / 90%);
+  color: white;
+  border-color: white;
+  transform: scale(.95);
+}
+@media (prefers-reduced-motion: reduce) {
+  #touch-pad button > span { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #touch-pad:not([hidden], [data-entered]) :is(.trigger, .stick-group) {
+    animation: touch-controls-enter 380ms cubic-bezier(.2,.72,.24,1) both;
+  }
+}
+@keyframes touch-controls-enter {
+  from { opacity: 0; scale: .88; }
+  to { opacity: 1; scale: 1; }
+}
 </style>
 </head>
 <body>
@@ -2820,7 +3268,6 @@ body[data-wallpaper="mono"] #ambient {
     </div>
 
     <div class="boot__by">by XPRODC</div>
-    <div class="boot__skip" id="bootSkip">Нажмите, чтобы пропустить</div>
   </div>
 
   <div class="lock" id="lock" aria-label="Экран блокировки">
@@ -10667,7 +11114,6 @@ window.Downloads = Downloads;
 })();
 </script>
 <script>(function () {
-  const bootEl = document.getElementById('boot');
 
   function applyPrefs() {
     const os = document.getElementById('os');
@@ -10681,13 +11127,7 @@ window.Downloads = Downloads;
     document.getElementById('lockLogin')?.addEventListener('click', (e) => { e.stopPropagation(); Lock.hide(); });
     document.getElementById('lock')?.addEventListener('click', () => Lock.hide());
     document.getElementById('powerOnBtn')?.addEventListener('click', () => { SESSION.name = state.user.name; Boot.start(); });
-    document.getElementById('bootSkip')?.addEventListener('click', (e) => { e.stopPropagation(); Boot.skip(); });
     document.getElementById('screensaver')?.addEventListener('click', () => Saver.hide());
-
-    bootEl?.addEventListener('click', (e) => {
-      if (e.target.closest('[data-boot-user]') || e.target.closest('#bootSkip')) return;
-      Boot.skip();
-    });
 
     document.getElementById('resumeBtn')?.addEventListener('click', () => Launch.resume());
     document.getElementById('closeGameBtn')?.addEventListener('click', () => Launch.close());
@@ -10772,7 +11212,6 @@ window.Downloads = Downloads;
       if (document.getElementById('pauseMenu')?.classList.contains('is-on')) { Launch.resume(); return; }
       if (Layer.isOpen) { Layer.close(); return; }
       if (Launch.active) { Launch.togglePause(true); return; }
-      if (Boot.active) { Boot.skip(); return; }
       if (Lock.on) { Lock.hide(); return; }
       if (AppHost.current) { AppHost.close(); return; }
       if (Router.stack.length) { Router.back(); return; }
@@ -10780,7 +11219,7 @@ window.Downloads = Downloads;
     }
 
     if (Boot.active) {
-      if (e.key === 'Enter') { e.preventDefault(); Boot.skip(); }
+      if (e.key === 'Enter' && Boot.stage === 'user') { e.preventDefault(); Boot.skip(); }
       return;
     }
     if (Lock.on) {
@@ -10956,7 +11395,6 @@ window.Downloads = Downloads;
     return `<div class="gb-splash">
       <div class="gb-splash__box">${inner}</div>
       <div class="gb-splash__bar"><i></i></div>
-      <div class="gb-splash__skip">Нажмите любую клавишу, чтобы пропустить</div>
     </div>`;
   }
 
@@ -11036,13 +11474,741 @@ window.Downloads = Downloads;
     [92, 'Подготовка интерфейса']
   ];
 
+  function isGtaStyle(g) {
+    return /^gta/i.test((g && g.id) || '');
+  }
+
+  /* ======================================================================
+     GTA-флоу: полный перенос grandtheftgta.com
+     gta-loading → gta-cover (PLAY) → gta-studio (фильм) → gta-setup (7 шагов)
+     → gta-prologue (opening) → gta-end (wasted) → showMenu
+     ====================================================================== */
+  const GTA_CDN = 'https://media.grandtheftgta.com/video';
+  const GTA_VIDEO = {
+    downloading: GTA_CDN + '/a317a0825c534e78/downloading-720.mp4',
+    studio: GTA_CDN + '/e72d46765bb7b65c/studio-720.mp4',
+    opening: GTA_CDN + '/d776c9efb94adcc6/opening-720.mp4',
+    wasted: 'assets/gta/wasted-720.mp4'
+  };
+  const GTA_STEPS = ['navigation', 'type', 'subtitles', 'brightness', 'finish', 'legal', 'terms'];
+  const GTA_OPTIONS = {
+    navigation: {
+      title: 'Navigation Experience',
+      items: ['Minimap (Dynamic)', 'Minimap & Compass (Dynamic)', 'Minimap Always On'],
+      help: ['Minimap displays dynamically or on demand.', 'Compass and minimap display dynamically or on demand.', 'Minimap remains visible at all times.']
+    },
+    type: {
+      title: 'UI Text Size', items: ['Small (Default)', 'Medium', 'Large', 'Largest'],
+      help: ['Text and icons are balanced in size.', 'Text and icons are medium in size.', 'Some text is larger in size.', 'Some text is shown at its largest size.']
+    },
+    subtitles: {
+      title: 'Subtitles', items: ['Off', 'Small (Default)', 'Medium', 'Large'],
+      help: ['More options available in the Settings menu.', 'More options available in the Settings menu.', 'More options available in the Settings menu.', 'More options available in the Settings menu.']
+    }
+  };
+  const GTA_DEFAULTS = { navigation: 0, type: 0, subtitles: 1, brightness: 15 };
+  const GTA_SUB_SIZES = [23.5, 22.5, 32.5, 52];
+  const GTA_STORAGE = 'ps5os_gta_setup_v1';
+  const GTA_LEGAL_ROWS = ['Copyright', 'Photosensitivity Health Warning', 'Next'];
+  const GTA_TERMS_ROWS = ['Privacy Policy', 'Terms of Use', 'Confirm'];
+  const GTA_LEGAL_COPY = [
+    'The Grand Theft Auto names and logos, characters, artwork and game footage are the property of Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All rights reserved.\n\nGrand Theft GTA is an independent browser port. It is unaffiliated with Rockstar Games and Take-Two Interactive.',
+    'IMPORTANT HEALTH WARNING: READ BEFORE PLAYING\n\nA very small percentage of individuals may experience epileptic seizures when exposed to certain light patterns or flashing lights, including some of the visual effects that appear in certain video games. Symptoms may even be experienced by individuals with no history of epilepsy or photosensitivity.\n\nIf you or anyone in your family have an epileptic or photosensitivity condition, please consult your physician before playing.\n\nIf you experience any of the following symptoms while playing, immediately discontinue use and consult your physician before resuming play: dizziness, altered vision, eye or muscle twitches, loss of awareness, disorientation, any involuntary movement, or convulsions.',
+    'Continue to the next screen.'
+  ];
+  const GTA_TERMS_COPY = [
+    '<p>Last updated November 28, 2026</p><p>This policy describes how Grand Theft GTA handles information when you use this site. Your browser stores your preferred input method and any custom key bindings on this device.</p><p>Each visit receives a new random identifier. The site uses it to count page loads and to recognize repeated requests from the same visit.</p><p>Cloudflare delivers the site and its media. Your browser may cache these files for playback.</p>',
+    '<p>Grand Theft GTA is an independent browser port. The Grand Theft Auto VI artwork, characters, logos and game footage shown here belong to Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All other trademarks and media belong to their respective owners.</p><p>The browser version may contain bugs. By selecting Confirm, you certify that you lawfully own a copy of Grand Theft Auto VI and agree to these Terms of Use.</p>',
+    '<p>Confirm your selections to begin.</p>'
+  ];
+  // [elapsed seconds, completed percent] — кривая скачивания с сайта (60 с)
+  const GTA_MILESTONES = [
+    [0, 0], [3.4, 1], [7, 3], [10.5, 6], [13.3, 12], [15.8, 13],
+    [19, 18], [22.3, 26], [24.8, 27], [29, 36], [32, 45], [34.6, 46],
+    [39, 59], [42, 69], [44.4, 70], [49.2, 81], [52.1, 90], [55, 94],
+    [57.3, 95], [59.1, 99], [60, 100]
+  ];
+  const GTA_DOWNLOAD_ASSETS = [
+    'Compiled world shaders (.fxc)', 'Street collision bounds (.ybn)', 'Vehicle physics fragments (.yft)',
+    'Engine audio wave packs (.awc)', 'Footstep and impact sounds (.awc)', 'Downtown map placements (.ymap)',
+    'Building models and LODs (.ydr)', 'Road texture dictionaries (.ytd)', 'Vehicle handling data (handling.meta)',
+    'Traffic paths (.ynd)', 'Pedestrian navigation meshes (.ynv)', 'Pedestrian animation clips (.ycd)',
+    'Interior ambience wave packs (.awc)', 'Dialogue wave packs (.awc)', 'Distant skyline models (.ydr)'
+  ];
+  const GTA_READY_AT = 36;
+
+  let gtaPrefs = Object.assign({}, GTA_DEFAULTS);
+  let gtaStep = 0;
+  let gtaRowActive = 0;
+  let gtaWarnDeadline = 0;
+  let gtaWarnRead = false;
+  let gtaWarnTimer = null;
+  let gtaPrivacyRead = false;
+  let gtaTermsAccepted = false;
+  let gtaPressPending = false;
+  let gtaReady = false;
+  let gtaFilmEl = null;
+  let gtaFilmNext = null;
+  let gtaIsV = false;
+  let gtaSetOpen = false;
+  let gtaSetTab = 0;
+  let gtaSetRow = 0;
+  let gtaSetVals = {};
+  const GTA_SET_STORAGE = 'ps5os_gta_settings_v1';
+  const GTA_SET_TABS = [
+    { name: 'Game', rows: [
+      { id: 'input', label: 'Input Method', items: ['Keyboard', 'Controller'], def: 0, help: 'Choose how you navigate menus and play the game.' },
+      { id: 'aim', label: 'Aim Assist', items: ['Off', 'Weak', 'Strong'], def: 1, help: 'How much the game helps you stay on target.' },
+      { id: 'camera', label: 'Camera Sensitivity', items: ['Low', 'Medium', 'High'], def: 1, help: 'How fast the camera moves when you look around.' }
+    ] },
+    { name: 'Display', rows: [
+      { id: 'hud', label: 'HUD', items: ['Full', 'Minimal', 'Off'], def: 0, help: 'Amount of on-screen information during gameplay.' },
+      { id: 'motion', label: 'Motion Blur', items: ['Off', 'On'], def: 1, help: 'Blur effect applied during fast camera movement.' },
+      { id: 'grain', label: 'Film Grain', items: ['Off', 'On'], def: 0, help: 'Adds a cinematic grain overlay to cutscenes.' }
+    ] },
+    { name: 'Audio', rows: [
+      { id: 'master', label: 'Master Volume', items: ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'], def: 10, help: 'The overall volume of all audio.' },
+      { id: 'music', label: 'Music Volume', items: ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'], def: 8, help: 'Volume of licensed music and radio stations.' },
+      { id: 'sfx', label: 'SFX Volume', items: ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'], def: 10, help: 'Volume of effects, weapons and vehicles.' }
+    ] },
+    { name: 'Controls', rows: [
+      { id: 'vibration', label: 'Vibration', items: ['Off', 'On'], def: 1, help: 'Controller vibration feedback.' },
+      { id: 'invertY', label: 'Invert Vertical', items: ['Off', 'On'], def: 0, help: 'Invert the vertical camera look direction.' },
+      { id: 'layout', label: 'Button Layout', items: ['Default', 'Alternate', 'Southpaw'], def: 0, help: 'Mapping of face buttons and triggers.' }
+    ] }
+  ];
+
+  function gtaPctTimes() {
+    const at = [0];
+    for (let i = 1; i < GTA_MILESTONES.length; i++) {
+      const s0 = GTA_MILESTONES[i - 1][0], prev = GTA_MILESTONES[i - 1][1];
+      const s1 = GTA_MILESTONES[i][0], tgt = GTA_MILESTONES[i][1];
+      for (let p = prev + 1; p <= tgt; p++) {
+        at.push(1000 * (s0 + ((p - prev) / (tgt - prev)) * (s1 - s0)));
+      }
+    }
+    return at;
+  }
+
+  function gtaLoadSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(GTA_STORAGE));
+      if (s && typeof s === 'object') {
+        for (const k in GTA_DEFAULTS) {
+          const max = k === 'brightness' ? 30 : GTA_OPTIONS[k].items.length - 1;
+          if (Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= max) gtaPrefs[k] = s[k];
+        }
+      }
+    } catch (e) {}
+  }
+
+  function gtaStoreSettings() {
+    try { localStorage.setItem(GTA_STORAGE, JSON.stringify(gtaPrefs)); } catch (e) {}
+  }
+
+  function applyGtaPrefs() {
+    if (!root) return;
+    root.style.setProperty('--text', [1, 7 / 6, 4 / 3, 5 / 3][gtaPrefs.type] || 1);
+    root.style.setProperty('--gta-luma', (0.82 + 0.012 * gtaPrefs.brightness).toFixed(3));
+    root.style.setProperty('--gta-caption-size', GTA_SUB_SIZES[gtaPrefs.subtitles] + 'px');
+  }
+
+  function clearGtaVideo() {
+    if (gtaFilmEl) {
+      try { gtaFilmEl.pause(); } catch (e) {}
+      try { gtaFilmEl.removeAttribute('src'); gtaFilmEl.load(); } catch (e) {}
+      gtaFilmEl = null;
+    }
+    gtaFilmNext = null;
+    if (gtaWarnTimer) { clearTimeout(gtaWarnTimer); gtaWarnTimer = null; }
+  }
+
+  function gtaExit() {
+    clearGtaVideo();
+    showMenu(Launch.game);
+  }
+
+  /* ---------- стадия 1: загрузка ---------- */
+  function startGtaLoading(g) {
+    clearGtaVideo();
+    phase = 'gta-loading';
+    gtaReady = false;
+    gtaIsV = g.id === 'gta';
+    const artHtml = gtaIsV
+      ? `<img class="loading-art" src="assets/heroes/gta.jpg" alt=""><div class="gta-v-logo">Grand Theft Auto V</div>`
+      : `<video class="loading-art" src="${GTA_VIDEO.downloading}" poster="assets/gta/downloading-still.webp" autoplay muted loop playsinline preload="auto"></video>
+      <img class="download-logo" src="assets/gta/download-logo.png" alt="${g.title}">`;
+    stage.innerHTML = `<div class="gta-load${gtaIsV ? ' is-v' : ''}" id="gtaLoad">
+      ${artHtml}
+      <div class="loading-progress" id="gtaHud">
+        <div class="loading-caption"><i class="loading-spinner" aria-hidden="true"></i><span>Loading <span class="gta-percent" id="gtaPct">(0%)</span></span></div>
+        <div class="download-actions">
+          <p class="gta-detail" id="gtaDetail"></p>
+          <button type="button" class="download-start" id="gtaStart" data-gta="start" hidden><span class="button-label">Start</span><kbd class="pc-key"><span>Enter ↵</span></kbd></button>
+        </div>
+        <span class="download-mark" id="gtaMark"><i aria-hidden="true"></i>Ready to start</span>
+        <div class="loading-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gtaTrack"><div id="gtaBar"></div></div>
+      </div>
+    </div>`;
+    const loadBox = stage.querySelector('#gtaLoad');
+    const art = stage.querySelector('video.loading-art');
+    if (art) {
+      gtaFilmEl = art;
+      art.addEventListener('error', () => {
+        if (loadBox) loadBox.classList.add('is-fallback');
+        if (art.parentNode) art.remove();
+        if (gtaFilmEl === art) gtaFilmEl = null;
+      });
+      const p = art.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+    const pctEl = stage.querySelector('#gtaPct');
+    const bar = stage.querySelector('#gtaBar');
+    const detail = stage.querySelector('#gtaDetail');
+    const startBtn = stage.querySelector('#gtaStart');
+    const hud = stage.querySelector('#gtaHud');
+    const track = stage.querySelector('#gtaTrack');
+    const at = gtaPctTimes();
+    const started = Date.now();
+    const len = GTA_DOWNLOAD_ASSETS.length;
+    const iv = setInterval(() => {
+      if (phase !== 'gta-loading') { clearInterval(iv); return; }
+      const elapsed = Date.now() - started;
+      let p = 0;
+      while (p < 100 && at[p + 1] <= elapsed) p++;
+      if (pctEl) pctEl.textContent = '(' + p + '%)';
+      if (bar) bar.style.transform = 'scaleX(' + (p / 100) + ')';
+      if (track) track.setAttribute('aria-valuenow', String(p));
+      if (detail) detail.textContent = 'Downloading ' + GTA_DOWNLOAD_ASSETS[Math.min(len - 1, Math.floor((p / 100) * len))];
+      if (p >= GTA_READY_AT && !gtaReady) {
+        gtaReady = true;
+        if (hud) hud.classList.add('is-ready');
+        if (startBtn) startBtn.hidden = false;
+      }
+      if (p >= 100) {
+        clearInterval(iv);
+        timers.push(setTimeout(() => { if (phase === 'gta-loading') toGtaCover(); }, 900));
+      }
+    }, 100);
+  }
+
+  /* ---------- стадия 2: обложка + PLAY ---------- */
+  function toGtaCover() {
+    clearGtaVideo();
+    phase = 'gta-cover';
+    const coverSrc = gtaIsV ? 'assets/covers/gta.jpg' : 'assets/gta/cover.webp';
+    const playLabel = gtaIsV ? 'PLAY GTA V' : 'PLAY GTGTA';
+    stage.innerHTML = `<div class="gta-cover">
+      <img class="key-art" src="${coverSrc}" alt="">
+      <div class="launch-strip">
+        <span>${gtaIsV ? 'PlayStation 5 Edition' : 'Reverse-engineered browser port'}</span>
+        <div class="launch-play">
+          <button type="button" class="gta-play" data-gta="start"><span class="button-label">${playLabel}</span><kbd class="pc-key"><span>Enter ↵</span></kbd></button>
+          <small class="gta-affil">Unaffiliated with Rockstar Games</small>
+        </div>
+      </div>
+    </div>`;
+    const b = stage.querySelector('.gta-play');
+    if (b) b.focus({ preventScroll: true });
+  }
+
+  /* ---------- фильмы ---------- */
+  function gtaPlayFilm(src, next) {
+    clearGtaVideo();
+    phase = 'gta-film';
+    gtaFilmNext = next;
+    stage.innerHTML = `<div class="gta-film"><video playsinline preload="auto" src="${src}"></video></div>`;
+    const v = stage.querySelector('video');
+    gtaFilmEl = v;
+    const done = () => { const n = gtaFilmNext; gtaFilmNext = null; if (n) n(); };
+    v.addEventListener('ended', done);
+    v.addEventListener('error', done);
+    const p = v.play();
+    if (p && p.catch) p.catch(() => { try { v.muted = true; v.play().catch(() => {}); } catch (e) {} });
+  }
+
+  function toGtaStudio() {
+    if (gtaIsV) { setupGta(0); return; }
+    gtaPlayFilm(GTA_VIDEO.studio, () => setupGta(0));
+  }
+
+  /* ---------- стадия 4: меню setup ---------- */
+  function gtaDpad(active) {
+    const dirs = ['↑', '→', '↓', '←'];
+    return '<i class="dpad" aria-hidden="true">' + dirs.map((d, i) =>
+      '<b class="lobe lobe-' + i + (active.includes(d) ? ' lit' : '') + '"></b>').join('') + '</i>';
+  }
+
+  function gtaPrompt(name, label, hint) {
+    return `<button type="button" class="prompt" data-gta="${name}"><span class="button-label">${label}</span><kbd class="pc-key"><span>${hint}</span></kbd></button>`;
+  }
+
+  function gtaRowDisabled(i) {
+    const key = GTA_STEPS[gtaStep];
+    if (key === 'legal') {
+      if (i === 2) return !gtaWarnRead;
+      return !!gtaWarnDeadline && i !== 1;
+    }
+    return key === 'terms' && i === 2 && !(gtaPrivacyRead && gtaTermsAccepted);
+  }
+
+  function gtaRowHtml(i, label, next, checked) {
+    const dis = gtaRowDisabled(i);
+    const cls = next ? 'next-row' : 'control-row';
+    const active = gtaRowActive === i ? ' is-active' : '';
+    const lock = (GTA_STEPS[gtaStep] === 'legal' && i === 0) ? '<i class="notice-lock" aria-hidden="true"></i>' : '';
+    const press = checked === undefined ? '' : ` aria-pressed="${checked}"`;
+    const box = checked === undefined ? '' : `<span aria-hidden="true" class="checkbox${checked ? ' checked' : ''}"></span>`;
+    return `<button type="button" class="${cls}${active}" data-gta="row" data-i="${i}"${dis ? ' disabled' : ''}${press}${gtaRowActive === i ? ' aria-current="true"' : ''}>${box}${lock}<span class="row-label">${label}</span></button>`;
+  }
+
+  function gtaOptionScreen(key) {
+    const d = GTA_OPTIONS[key];
+    const v = gtaPrefs[key];
+    const minimap = key === 'navigation' ? '<div class="minimap"><span class="map-pin">▲</span></div>' : '';
+    const compass = (key === 'navigation' && v === 1)
+      ? '<div class="compass" aria-hidden="true"><i class="compass-rail"></i><i class="compass-heading"></i><span class="compass-south">S</span><span class="compass-west">W</span></div>' : '';
+    return compass +
+      `<h1 class="title">${d.title}</h1><div class="choices">` +
+      `<button type="button" class="arrow prev" data-gta="decrease" aria-label="Previous option"><b aria-hidden="true"></b></button>` +
+      `<span class="choice-value">${d.items[v]}</span>` +
+      `<button type="button" class="arrow" data-gta="increase" aria-label="Next option"><b aria-hidden="true"></b></button></div>` +
+      `<div class="dots">${d.items.map((item, i) =>
+        `<button type="button" class="dot" data-gta="option" data-i="${i}" aria-label="${item}" aria-pressed="${v === i}"></button>`).join('')}</div>` +
+      minimap + `<p class="help">${d.help[v]}</p>`;
+  }
+
+  function gtaBrightnessScreen() {
+    return `<img class="calibration" alt="Brightness calibration" draggable="false" src="assets/gta/calibration.svg">
+      <section class="brightness-box"><h1 class="small-title">Brightness</h1><div class="range-panel">
+      <label for="gtaBrightness" class="range-caption">Brightness Level <output id="gtaLevel">${gtaPrefs.brightness}</output></label>
+      <input id="gtaBrightness" type="range" min="0" max="30" value="${gtaPrefs.brightness}"></div>
+      <p>Adjust the value until the symbol is barely visible.</p></section>`;
+  }
+
+  function gtaFinishScreen() {
+    return `<div class="finish-copy"><h1>FINISH SETUP?</h1>
+      <p>The <strong>controls</strong> use the arrow keys to navigate and Enter to select.</p>
+      <p>The UI and subtitles are <strong>customizable</strong> to suit your preferences.</p>
+      <p>Explore <button type="button" class="inline-settings" data-gta="settings">settings <span class="inline-hint"><kbd class="pc-key"><span>F</span></kbd></span></button> before you begin, or <span class="prompt-phrase">press <span class="inline-hint"><kbd class="pc-key"><span>Enter ↵</span></kbd></span></span> to continue.</p></div>`;
+  }
+
+  function gtaReadingInner() {
+    const key = GTA_STEPS[gtaStep];
+    const isTerms = key === 'terms';
+    const labels = isTerms ? GTA_TERMS_ROWS : GTA_LEGAL_ROWS;
+    const copy = isTerms
+      ? GTA_TERMS_COPY[gtaRowActive]
+      : GTA_LEGAL_COPY[gtaRowActive].split('\n\n').map(p => `<p>${p}</p>`).join('');
+    return `<h2 class="small-title">${labels[gtaRowActive]}</h2>${copy}`;
+  }
+
+  function gtaNoticeScreen() {
+    const isTerms = GTA_STEPS[gtaStep] === 'terms';
+    const labels = isTerms ? GTA_TERMS_ROWS : GTA_LEGAL_ROWS;
+    const list = isTerms
+      ? `<h2 class="section-title">Privacy policy</h2>${gtaRowHtml(0, 'I acknowledge that I have read and understand the Privacy Policy.', false, gtaPrivacyRead)}` +
+        `<h2 class="section-title">Terms of use</h2>${gtaRowHtml(1, 'I have read and agree to the Terms of Use.', false, gtaTermsAccepted)}`
+      : gtaRowHtml(0, labels[0]) + gtaRowHtml(1, labels[1]);
+    return `<h1 class="legal-heading">${isTerms ? 'Terms & Policies' : 'Legal Notices'}</h1>` +
+      `<div class="left-list">${list}${gtaRowHtml(2, labels[2], true)}</div>` +
+      `<section class="reading"><h2 class="small-title">${labels[gtaRowActive]}</h2>${
+        isTerms ? GTA_TERMS_COPY[gtaRowActive] : GTA_LEGAL_COPY[gtaRowActive].split('\n\n').map(p => `<p>${p}</p>`).join('')
+      }</section>`;
+  }
+
+  function gtaActionBar(key) {
+    const notice = key === 'legal' || key === 'terms';
+    const confirm = gtaPrompt('continue', notice ? 'Select' : 'Continue', 'Enter ↵');
+    const back = gtaStep ? gtaPrompt('back', 'Back', 'Esc') : '';
+    const settings = key === 'finish' ? gtaPrompt('settings', 'Settings', 'F') : '';
+    const calib = key === 'brightness'
+      ? `<span class="brightness-adjust"><span class="button-label">Adjust</span><span class="direction-pair">${gtaDpad('←→')}` +
+        `<button type="button" data-gta="decrease" aria-label="Decrease brightness"><kbd class="pc-key"><span>←</span></kbd></button>` +
+        `<button type="button" data-gta="increase" aria-label="Increase brightness"><kbd class="pc-key"><span>→</span></kbd></button></span></span>` +
+        gtaPrompt('reset', 'Restore default', 'R') : '';
+    const timer = key === 'legal'
+      ? `<span class="notice-timer"${gtaWarnDeadline ? '' : ' hidden'} role="timer"><span class="notice-seconds"></span><i class="loading-spinner" aria-hidden="true"></i></span>` : '';
+    return `<div class="game-actions${key === 'brightness' ? ' stack' : ''}">${calib}${settings}${confirm}${back}${timer}</div>`;
+  }
+
+  function gtaRotateHtml() {
+    return '<div class="gta-rotate">Поверните устройство горизонтально</div>';
+  }
+
+  function gtaSyncRotate() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    const landscape = window.matchMedia('(orientation: landscape)').matches;
+    menu.classList.toggle('is-rotate-ok', landscape);
+  }
+
+  function gtaUpdateScale() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    menu.style.setProperty('--gta-scale', Math.min(window.innerWidth / 1920, window.innerHeight / 1080));
+  }
+
+  function syncGtaBrightness() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    const r = menu.querySelector('#gtaBrightness');
+    if (!r) return;
+    r.value = gtaPrefs.brightness;
+    r.style.setProperty('--fill', (gtaPrefs.brightness / 30 * 100) + '%');
+    const out = menu.querySelector('#gtaLevel');
+    if (out) out.textContent = gtaPrefs.brightness;
+    const cal = menu.querySelector('.calibration');
+    if (cal) cal.style.filter = 'brightness(' + Math.pow(2, (gtaPrefs.brightness - 15) / 4) + ')';
+    const reset = menu.querySelector('[data-gta="reset"]');
+    if (reset) reset.disabled = gtaPrefs.brightness === GTA_DEFAULTS.brightness;
+  }
+
+  function syncGtaNotice() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    menu.querySelectorAll('[data-gta="row"]').forEach(b => {
+      b.disabled = gtaRowDisabled(Number(b.dataset.i));
+    });
+    const t = menu.querySelector('.notice-timer');
+    if (t) t.hidden = !gtaWarnDeadline;
+  }
+
+  function renderGtaMenu() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    const key = GTA_STEPS[gtaStep];
+    menu.dataset.page = key;
+    menu.dataset.theme = ({ finish: 'pool', legal: 'boulevard', terms: 'waterway' })[key] || 'violet';
+    const content = GTA_OPTIONS[key] ? gtaOptionScreen(key)
+      : key === 'brightness' ? gtaBrightnessScreen()
+      : key === 'finish' ? gtaFinishScreen()
+      : gtaNoticeScreen();
+    const progress = (key === 'legal' && !gtaWarnRead && !gtaWarnDeadline) ? '<i class="notice-progress" aria-hidden="true"></i>' : '';
+    menu.innerHTML = gtaRotateHtml() + `<div class="menu-layout">${content}${gtaActionBar(key)}</div>` + progress;
+    gtaUpdateScale();
+    gtaSyncRotate();
+    if (key === 'brightness') {
+      syncGtaBrightness();
+      const r = menu.querySelector('#gtaBrightness');
+      if (r) r.addEventListener('input', e => {
+        gtaPrefs.brightness = Number(e.target.value);
+        applyGtaPrefs();
+        syncGtaBrightness();
+      });
+    }
+    const focusEl = menu.querySelector('.prompt[data-gta="continue"]') || menu.querySelector('[data-gta="row"]');
+    if (focusEl) focusEl.focus({ preventScroll: true });
+  }
+
+  function setupGta(index) {
+    clearGtaVideo();
+    phase = 'gta-setup';
+    gtaStep = index;
+    gtaRowActive = 0;
+    gtaPressPending = false;
+    if (!document.getElementById('gtaMenu')) {
+      stage.innerHTML = '<div class="gta-menu" id="gtaMenu"></div>';
+    }
+    renderGtaMenu();
+  }
+
+  function gtaFocusRow(i) {
+    if (gtaRowDisabled(i) || gtaPressPending) return;
+    gtaRowActive = i;
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    menu.querySelectorAll('[data-gta="row"]').forEach(b => {
+      const idx = Number(b.dataset.i);
+      b.classList.toggle('is-active', idx === i);
+      if (idx === i) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    const reading = menu.querySelector('.reading');
+    if (reading) reading.innerHTML = gtaReadingInner();
+  }
+
+  function gtaTickWarning() {
+    if (!gtaWarnDeadline || phase !== 'gta-setup' || GTA_STEPS[gtaStep] !== 'legal') return;
+    const rem = gtaWarnDeadline - performance.now();
+    const s = Math.ceil(rem / 1000);
+    if (s > 0) {
+      const el = document.querySelector('#gtaMenu .notice-seconds');
+      if (el) el.textContent = s;
+      gtaWarnTimer = setTimeout(gtaTickWarning, Math.ceil(rem - (s - 1) * 1000));
+    } else {
+      gtaWarnDeadline = 0;
+      gtaWarnRead = true;
+      syncGtaNotice();
+      gtaFocusRow(2);
+    }
+  }
+
+  function gtaCommit(next) {
+    if (gtaPressPending) return;
+    gtaPressPending = true;
+    timers.push(setTimeout(() => { gtaPressPending = false; next(); }, 140));
+  }
+
+  function gtaTransitionTo(index) {
+    if (gtaPressPending) return;
+    gtaPressPending = true;
+    const menu = document.getElementById('gtaMenu');
+    const curtain = document.createElement('div');
+    curtain.className = 'notice-transition';
+    curtain.setAttribute('aria-hidden', 'true');
+    stage.appendChild(curtain);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    timers.push(setTimeout(() => {
+      setupGta(index);
+      gtaPressPending = false;
+      curtain.style.transition = 'opacity .25s ease';
+      curtain.style.opacity = '0';
+      timers.push(setTimeout(() => { if (curtain.parentNode) curtain.remove(); }, 300));
+    }, reduce ? 0 : 280));
+  }
+
+  function gtaSelectRow(i) {
+    const key = GTA_STEPS[gtaStep];
+    if (gtaRowDisabled(i) || gtaPressPending || gtaWarnDeadline) return;
+    if (i === 2) {
+      gtaFocusRow(i);
+      if (key === 'legal') gtaTransitionTo(gtaStep + 1);
+      else gtaCommit(gtaStartPrologue);
+      return;
+    }
+    if (key === 'legal') {
+      if (gtaWarnRead) { gtaFocusRow(Math.min(i + 1, 2)); return; }
+      gtaFocusRow(1);
+      gtaWarnDeadline = performance.now() + 5000;
+      const menu = document.getElementById('gtaMenu');
+      const prog = menu && menu.querySelector('.notice-progress');
+      if (prog) prog.remove();
+      syncGtaNotice();
+      gtaTickWarning();
+      return;
+    }
+    const checked = i === 0 ? !gtaPrivacyRead : !gtaTermsAccepted;
+    if (i === 0) gtaPrivacyRead = checked;
+    else gtaTermsAccepted = checked;
+    const menu = document.getElementById('gtaMenu');
+    const btn = menu && menu.querySelector('[data-gta="row"][data-i="' + i + '"]');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(checked));
+      const box = btn.querySelector('.checkbox');
+      if (box) box.classList.toggle('checked', checked);
+    }
+    syncGtaNotice();
+    let next = i;
+    if (checked) next = (gtaPrivacyRead && gtaTermsAccepted) ? 2 : 1 - i;
+    gtaFocusRow(next);
+  }
+
+  function gtaChangeValue(dir) {
+    const key = GTA_STEPS[gtaStep];
+    if (GTA_OPTIONS[key]) {
+      const n = GTA_OPTIONS[key].items.length;
+      gtaPrefs[key] = (gtaPrefs[key] + dir + n) % n;
+      renderGtaMenu();
+    } else if (key === 'brightness') {
+      const next = Math.max(0, Math.min(30, gtaPrefs.brightness + dir));
+      if (next === gtaPrefs.brightness) return;
+      gtaPrefs.brightness = next;
+      applyGtaPrefs();
+      syncGtaBrightness();
+    } else if (key === 'legal' || key === 'terms') {
+      let next = (gtaRowActive + dir + 3) % 3;
+      while (gtaRowDisabled(next)) next = (next + dir + 3) % 3;
+      gtaFocusRow(next);
+    }
+  }
+
+  function gtaAdvance() {
+    if (gtaPressPending) return;
+    const key = GTA_STEPS[gtaStep];
+    if (key === 'legal' || key === 'terms') { gtaSelectRow(gtaRowActive); return; }
+    if (gtaStep < GTA_STEPS.length - 1) setupGta(gtaStep + 1);
+  }
+
+  function gtaBack() {
+    if (GTA_STEPS[gtaStep] === 'legal' && gtaWarnDeadline) return;
+    if (gtaStep > 0) setupGta(gtaStep - 1);
+    else gtaExit();
+  }
+
+  function gtaStartPrologue() {
+    gtaStoreSettings();
+    if (gtaIsV) { showMenu(Launch.game); return; }
+    gtaPlayFilm(GTA_VIDEO.opening, () => {
+      gtaPlayFilm(GTA_VIDEO.wasted, () => showMenu(Launch.game));
+    });
+  }
+
+  /* ---------- экран настроек (Settings, кнопка F на finish) ---------- */
+  function gtaSetLoad() {
+    gtaSetVals = {};
+    try {
+      const s = JSON.parse(localStorage.getItem(GTA_SET_STORAGE));
+      if (s && typeof s === 'object') gtaSetVals = s;
+    } catch (e) {}
+  }
+
+  function gtaSetSave() {
+    try { localStorage.setItem(GTA_SET_STORAGE, JSON.stringify(gtaSetVals)); } catch (e) {}
+  }
+
+  function gtaSetVal(tab, row) {
+    const r = GTA_SET_TABS[tab].rows[row];
+    const v = gtaSetVals[r.id];
+    return Number.isInteger(v) && v >= 0 && v < r.items.length ? v : r.def;
+  }
+
+  function renderGtaSettings() {
+    const menu = document.getElementById('gtaMenu');
+    if (!menu) return;
+    menu.dataset.page = 'settings';
+    menu.dataset.theme = 'violet';
+    const tabs = GTA_SET_TABS.map((t, i) =>
+      `<button type="button" class="set-tab${i === gtaSetTab ? ' is-active' : ''}" data-gta="settab" data-i="${i}"${i === gtaSetTab ? ' aria-current="true"' : ''}>${t.name}</button>`).join('');
+    const rows = GTA_SET_TABS[gtaSetTab].rows.map((r, i) => {
+      const active = i === gtaSetRow ? ' is-active' : '';
+      return `<button type="button" class="control-row${active}" data-gta="setrow" data-i="${i}"${gtaSetRow === i ? ' aria-current="true"' : ''}>` +
+        `<span class="row-label">${r.label}</span><span class="set-value">${r.items[gtaSetVal(gtaSetTab, i)]}</span></button>`;
+    }).join('');
+    const cur = GTA_SET_TABS[gtaSetTab].rows[gtaSetRow];
+    menu.innerHTML = gtaRotateHtml() +
+      `<div class="menu-layout">
+        <h1 class="legal-heading">Settings</h1>
+        <div class="set-tabs">${tabs}</div>
+        <div class="left-list set-list">${rows}</div>
+        <section class="reading"><h2 class="small-title">${cur.label}</h2><p>${cur.help}</p></section>
+        <div class="game-actions">${gtaPrompt('setback', 'Back', 'Esc')}</div>
+      </div>`;
+    gtaUpdateScale();
+    gtaSyncRotate();
+    const focusEl = menu.querySelector('.control-row.is-active');
+    if (focusEl) focusEl.focus({ preventScroll: true });
+  }
+
+  function gtaSetChange(dir) {
+    const r = GTA_SET_TABS[gtaSetTab].rows[gtaSetRow];
+    const n = r.items.length;
+    const cur = gtaSetVal(gtaSetTab, gtaSetRow);
+    gtaSetVals[r.id] = (cur + dir + n) % n;
+    gtaSetSave();
+    renderGtaSettings();
+  }
+
+  function gtaSettingsKey(k) {
+    const rows = GTA_SET_TABS[gtaSetTab].rows;
+    if (k === 'Escape' || k === 'f' || k === 'F') { closeGtaSettings(); return; }
+    if (k === 'ArrowUp' || k === 'ArrowLeft') {
+      if (k === 'ArrowUp') { gtaSetRow = (gtaSetRow - 1 + rows.length) % rows.length; renderGtaSettings(); }
+      else gtaSetChange(-1);
+    } else if (k === 'ArrowDown' || k === 'ArrowRight') {
+      if (k === 'ArrowDown') { gtaSetRow = (gtaSetRow + 1) % rows.length; renderGtaSettings(); }
+      else gtaSetChange(1);
+    } else if (k === 'Enter' || k === ' ') gtaSetChange(1);
+    else if (k === 'q' || k === 'Q') { gtaSetTab = (gtaSetTab - 1 + GTA_SET_TABS.length) % GTA_SET_TABS.length; gtaSetRow = 0; renderGtaSettings(); }
+    else if (k === 'e' || k === 'E') { gtaSetTab = (gtaSetTab + 1) % GTA_SET_TABS.length; gtaSetRow = 0; renderGtaSettings(); }
+    else if (k === 'r' || k === 'R') {
+      const r = GTA_SET_TABS[gtaSetTab].rows[gtaSetRow];
+      gtaSetVals[r.id] = r.def;
+      gtaSetSave();
+      renderGtaSettings();
+    }
+  }
+
+  function openGtaSettings() {
+    gtaSetOpen = true;
+    gtaSetLoad();
+    gtaSetTab = 0;
+    gtaSetRow = 0;
+    renderGtaSettings();
+  }
+
+  function closeGtaSettings() {
+    gtaSetOpen = false;
+    renderGtaMenu();
+  }
+
+  function gtaAction(name, el) {
+    if (phase === 'gta-loading' || phase === 'gta-cover') {
+      if (name === 'start') {
+        if (phase === 'gta-loading') { if (gtaReady) toGtaCover(); }
+        else toGtaStudio();
+      }
+      return;
+    }
+    if (phase !== 'gta-setup') return;
+    if (gtaSetOpen) {
+      if (name === 'setback') closeGtaSettings();
+      else if (name === 'settab') { gtaSetTab = Number(el.dataset.i); gtaSetRow = 0; renderGtaSettings(); }
+      else if (name === 'setrow') { gtaSetRow = Number(el.dataset.i); renderGtaSettings(); }
+      return;
+    }
+    const key = GTA_STEPS[gtaStep];
+    if (name === 'continue') gtaAdvance();
+    else if (name === 'back') gtaBack();
+    else if (name === 'settings') openGtaSettings();
+    else if (name === 'reset' && key === 'brightness') {
+      gtaPrefs.brightness = GTA_DEFAULTS.brightness;
+      applyGtaPrefs();
+      syncGtaBrightness();
+    }
+    else if (name === 'decrease') gtaChangeValue(-1);
+    else if (name === 'increase') gtaChangeValue(1);
+    else if (name === 'row') gtaSelectRow(Number(el.dataset.i));
+    else if (name === 'option') { gtaPrefs[key] = Number(el.dataset.i); renderGtaMenu(); }
+  }
+
+  function gtaKey(e) {
+    if (e.repeat && ['Enter', ' ', 'Escape', 'f', 'F', 'r', 'R'].includes(e.key)) return;
+    const k = e.key;
+    if (k === 'Escape') {
+      if (gtaSetOpen) { closeGtaSettings(); return; }
+      if (phase === 'gta-setup') gtaBack();
+      else gtaExit();
+      return;
+    }
+    if (phase === 'gta-loading') {
+      if ((k === 'Enter' || k === ' ') && gtaReady) toGtaCover();
+      return;
+    }
+    if (phase === 'gta-cover') {
+      if (k === 'Enter' || k === ' ') toGtaStudio();
+      return;
+    }
+    if (phase === 'gta-film') return;
+    if (phase === 'gta-setup') {
+      if (gtaSetOpen) { gtaSettingsKey(k); return; }
+      if (k === 'Enter' || k === ' ') gtaAction('continue');
+      else if (k === 'ArrowUp' || k === 'ArrowLeft') gtaAction('decrease');
+      else if (k === 'ArrowDown' || k === 'ArrowRight') gtaAction('increase');
+      else if (k === 'f' || k === 'F') gtaAction('settings');
+      else if (k === 'r' || k === 'R') gtaAction('reset');
+    }
+  }
+
+  function gtaClick(e) {
+    const el = e.target.closest('[data-gta]');
+    if (el) { gtaAction(el.dataset.gta, el); return; }
+  }
+
+  function startGtaFlow(g) {
+    gtaLoadSettings();
+    applyGtaPrefs();
+    startGtaLoading(g);
+  }
+
   function runLoading(g, overrideDur, next) {
     clearTimers();
+    if (!overrideDur && isGtaStyle(g)) { startGtaFlow(g); return; }
     phase = 'loading';
+    const dur = overrideDur || loadSeconds(g);
     const hero = assetUrl(g.hero || g.cover || '');
     let logo = assetUrl(g.logo || '');
     if (g.logo && g.logo === lastSplashSrc) logo = '';
-    const dur = overrideDur || loadSeconds(g);
     stage.innerHTML = `<div class="gb-load" id="gbLoad">
       ${hero ? `<div class="gb-load__bg" style="background-image:url('${hero}')"></div>` : ''}
       <div class="gb-load__scrim"></div>
@@ -11054,7 +12220,6 @@ window.Downloads = Downloads;
           <span class="gb-load__stage">${STAGES[0][1]}</span>
         </div>
       </div>
-      <div class="gb-load__skip">Любая клавиша — пропустить</div>
     </div>`;
     const pct = stage.querySelector('.gb-load__pct');
     const label = stage.querySelector('.gb-load__stage');
@@ -11071,12 +12236,6 @@ window.Downloads = Downloads;
       clearInterval(iv);
       if (phase === 'loading') { if (next) next(); else showMenu(g); }
     }, dur * 1000 + 200));
-  }
-
-  function skipSplash() {
-    if (phase !== 'oslaunch' && phase !== 'splash' && phase !== 'loading') return;
-    clearTimers();
-    showMenu(Launch.game);
   }
 
   function showMenu(g) {
@@ -11227,7 +12386,8 @@ window.Downloads = Downloads;
   }
 
   function onClick(e) {
-    if (phase === 'oslaunch' || phase === 'splash' || phase === 'loading') { skipSplash(); return; }
+    if (typeof phase === 'string' && phase.indexOf('gta-') === 0) { gtaClick(e); return; }
+    if (phase === 'oslaunch' || phase === 'splash' || phase === 'loading') return;
     const setEl = e.target.closest('[data-gb-set]');
     if (setEl) { toggleSetting(setEl.dataset.gbSet); return; }
     const el = e.target.closest('[data-gb]');
@@ -11245,11 +12405,17 @@ window.Downloads = Downloads;
 
   document.addEventListener('keydown', (e) => {
     if (!Launch.active) return;
+    if (typeof phase === 'string' && phase.indexOf('gta-') === 0) {
+      if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      gtaKey(e);
+      return;
+    }
     if (phase === 'oslaunch' || phase === 'splash' || phase === 'loading') {
       if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
       e.preventDefault();
       e.stopPropagation();
-      skipSplash();
       return;
     }
     if (e.key === 'Escape') {
@@ -12147,6 +13313,174 @@ window.Extras = Extras;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+</script><script>/* ===== Экранный джойстик для телефона (перенос touch-controls.js с grandtheftgta.com)
+   Панель строит DOM сама; кнопки отправляют те же keydown-события, которые
+   обрабатывает весь интерфейс (main.js / extras.js / gameboot.js). ===== */
+(function () {
+  const SVG = {
+    cross: '<svg class="ps-symbol" viewBox="0 0 24 24" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+    select: '<svg viewBox="0 0 18 16" aria-hidden="true"><path d="M5.5 4.5h10v8h-10zM3 10.5H2v-9h11v1"/></svg>',
+    start: '<svg viewBox="0 0 18 16" aria-hidden="true"><path d="M2.5 3.5h13m-13 4.5h13m-13 4.5h13"/></svg>'
+  };
+  const KEYMAP = {
+    lb: 'ArrowLeft', rb: 'ArrowRight', lt: 'ArrowUp', rt: 'ArrowDown',
+    'dpad-up': 'ArrowUp', 'dpad-down': 'ArrowDown', 'dpad-left': 'ArrowLeft', 'dpad-right': 'ArrowRight',
+    y: 'p', x: 's', b: 'Escape', a: 'Enter',
+    'select-button': 'm', 'start-button': 'p'
+  };
+
+  function padHtml() {
+    const face = (cls, key, glyph, label) =>
+      `<button class="face ${cls}" type="button" data-key="${key}" aria-label="${label}"><span>${glyph}</span></button>`;
+    return `<div id="touch-pad" role="group" aria-label="Экранные контроллеры" hidden>
+      <button class="trigger bumper lb" type="button" data-key="ArrowLeft" aria-label="L1"><span>L1</span></button>
+      <button class="trigger bumper rb" type="button" data-key="ArrowRight" aria-label="R1"><span>R1</span></button>
+      <button class="trigger lt" type="button" data-key="ArrowUp" aria-label="L2"><span>L2</span></button>
+      <button class="trigger rt" type="button" data-key="ArrowDown" aria-label="R2"><span>R2</span></button>
+      <div class="stick-group left-side">
+        <button class="stick left-stick" type="button" aria-label="Левый стик"><span class="stick-cap">LS</span></button>
+        <div class="face-buttons d-pad" role="group" aria-label="Крестовина">
+          ${face('dpad-up', 'ArrowUp', '', 'Вверх')}
+          ${face('dpad-left', 'ArrowLeft', '', 'Влево')}
+          ${face('dpad-right', 'ArrowRight', '', 'Вправо')}
+          ${face('dpad-down', 'ArrowDown', '', 'Вниз')}
+        </div>
+        <button class="system-button select-button" type="button" data-key="m" aria-label="Игры и медиа"><span>${SVG.select}</span></button>
+      </div>
+      <div class="stick-group right-side">
+        <button class="stick right-stick" type="button" aria-label="Правый стик"><span class="stick-cap">RS</span></button>
+        <div class="face-buttons" role="group" aria-label="Кнопки действий">
+          ${face('y', 'p', '△', 'Меню PlayStation')}
+          ${face('x', 's', '□', 'Поиск')}
+          ${face('b', 'Escape', '○', 'Назад')}
+          ${face('a', 'Enter', '✕', 'Выбрать')}
+        </div>
+        <button class="system-button start-button" type="button" data-key="p" aria-label="Меню PlayStation"><span>${SVG.start}</span></button>
+      </div>
+    </div>`;
+  }
+
+  const mount = document.createElement('div');
+  mount.innerHTML = padHtml();
+  const pad = mount.firstElementChild;
+  document.body.appendChild(pad);
+
+  /* --- отправка клавиш: те же события, что и с физической клавиатуры --- */
+  function fire(key) {
+    if (!key) return;
+    const el = document.activeElement;
+    const isInput = el && /^(input|textarea|select)$/i.test(el.tagName || '');
+    const range = isInput && el.type === 'range';
+    const typing = el && ((isInput && !range) || el.isContentEditable);
+    if (typing && key !== 'Escape') return;
+    // диспатч на body: capture-обработчик gameboot получает событие раньше
+    // bubble-слушателей main.js/extras.js на document
+    (document.body || document).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  }
+
+  const REPEAT_MS = 200;
+  const repeats = new Map(); // pointerId → { key, timer }
+
+  function startRepeat(id, key) {
+    stopRepeat(id);
+    fire(key);
+    const timer = setInterval(() => fire(key), REPEAT_MS);
+    repeats.set(id, { key, timer });
+  }
+  function stopRepeat(id) {
+    const r = repeats.get(id);
+    if (r) { clearInterval(r.timer); repeats.delete(id); }
+  }
+
+  /* --- визуальное поведение (как на сайте) --- */
+  const touches = new Map();
+
+  function moveStick(button, event) {
+    const rect = button.getBoundingClientRect();
+    const x = event.clientX - rect.left - rect.width / 2;
+    const y = event.clientY - rect.top - rect.height / 2;
+    const limit = (rect.width - button.firstElementChild.offsetWidth) / 2 - 2;
+    const scale = Math.min(1, limit / (Math.hypot(x, y) || 1));
+    button.style.setProperty('--dx', x * scale + 'px');
+    button.style.setProperty('--dy', y * scale + 'px');
+    // порог отклонения → направление, как у оси геймпада (>0.35)
+    const nx = x / (rect.width / 2);
+    const ny = y / (rect.height / 2);
+    let key = null;
+    if (Math.abs(nx) > 0.35 && Math.abs(nx) >= Math.abs(ny)) key = nx < 0 ? 'ArrowLeft' : 'ArrowRight';
+    else if (Math.abs(ny) > 0.35) key = ny < 0 ? 'ArrowUp' : 'ArrowDown';
+    const r = repeats.get(event.pointerId);
+    if (key && (!r || r.key !== key)) startRepeat(event.pointerId, key);
+    else if (!key && r) stopRepeat(event.pointerId);
+  }
+
+  function release(id) {
+    const button = touches.get(id);
+    stopRepeat(id);
+    if (!button) return;
+    touches.delete(id);
+    button.removeAttribute('data-pressed');
+    button.style.removeProperty('--dx');
+    button.style.removeProperty('--dy');
+    if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
+  }
+
+  function reset() {
+    for (const id of [...touches.keys()]) release(id);
+  }
+
+  pad.addEventListener('pointerdown', event => {
+    const button = event.target.closest('button');
+    if (!button || button.hasAttribute('data-pressed') || event.button !== 0) return;
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    touches.set(event.pointerId, button);
+    button.setAttribute('data-pressed', '');
+    if (button.classList.contains('stick')) {
+      moveStick(button, event);
+    } else {
+      const key = button.dataset.key;
+      if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') startRepeat(event.pointerId, key);
+      else fire(key);
+    }
+  });
+  pad.addEventListener('pointermove', event => {
+    const button = touches.get(event.pointerId);
+    if (button?.classList.contains('stick')) moveStick(button, event);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    pad.addEventListener(type, event => release(event.pointerId));
+  }
+  pad.addEventListener('click', event => {
+    event.stopPropagation();
+    // активация с клавиатуры (detail === 0) — у кнопок нет pointerdown
+    if (event.detail === 0) fire(event.target.closest('button')?.dataset.key);
+  });
+  window.addEventListener('blur', reset);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+  pad.addEventListener('animationend', event => {
+    if (event.animationName === 'touch-controls-enter') pad.setAttribute('data-entered', '');
+  });
+  new MutationObserver(() => {
+    if (pad.hidden) {
+      reset();
+      pad.removeAttribute('data-entered');
+    }
+  }).observe(pad, { attributes: true, attributeFilter: ['hidden'] });
+  matchMedia('(orientation: landscape)').addEventListener('change', reset);
+
+  /* --- видимость: включаем на тач-устройствах --- */
+  const coarse = matchMedia('(pointer: coarse)');
+  function sync() {
+    pad.hidden = !coarse.matches;
+    if (pad.hidden) reset();
+  }
+  if (coarse.addEventListener) coarse.addEventListener('change', sync);
+  else coarse.addListener(sync);
+  sync();
+
+  window.TouchPad = { fire, el: pad };
 })();
 </script>
 </body>
