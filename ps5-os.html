@@ -910,6 +910,24 @@ kbd{
   .netstat{display:none}
   .shelf__hint{display:none}
 }
+/* короткий ландшафт (телефоны): компактная полка и герой, чтобы обложка и PLAY были видны */
+@media (max-height:440px){
+  .topbar{min-height:3.6rem;padding-top:.7rem}
+  .shelf{padding-bottom:.7rem}
+  .shelf__head{padding:0 1.8rem .3rem}
+  .shelf .tile{width:7.8rem;height:10.4rem}
+  .shelf .tile.is-active{width:9.8rem;height:13rem}
+  .hero__content{bottom:.9rem;gap:.3rem}
+  .hero__kicker,.hero__facts,.hero__progress,.hero__poster{display:none}
+  .hero__title{font-size:clamp(1.5rem,2.4vw,2.1rem)}
+  .hero__meta{font-size:.72rem}
+  .hero__actions{margin-top:.35rem}
+  .hero__actions .btn--primary{height:2.5rem;padding:0 1.2rem;font-size:.85rem}
+}
+@media (max-height:380px){
+  .hero__meta{display:none}
+  .hero__title{font-size:1.5rem}
+}
 </style>
 <style>/* ================= LAYER ================= */
 .layer{
