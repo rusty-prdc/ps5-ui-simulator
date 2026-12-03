@@ -147,39 +147,58 @@
 @keyframes gbFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes gbSlide { from { opacity: 0; transform: translateY(calc(-42% + 14px)); } to { opacity: 1; transform: translateY(-42%); } }
 
-/* --- экран загрузки игры --- */
+/* --- экран загрузки игры (уникальный для каждой) --- */
 .gb-load { position: absolute; inset: 0; overflow: hidden; background: #05070b; }
-.gb-load__bg {
-  position: absolute; inset: -4%; background-size: cover; background-position: center;
-  filter: blur(28px) saturate(1.05) brightness(.55); transform: scale(1.08);
+.gb-load__shots { position: absolute; inset: 0; }
+.gb-load__shot {
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+  opacity: 0; transition: opacity 1.2s ease;
 }
+.gb-load__shot.is-on { opacity: 1; animation: gbShotZoom 9s ease-out both; }
+@keyframes gbShotZoom { from { transform: scale(1.02); } to { transform: scale(1.1); } }
 .gb-load__scrim {
   position: absolute; inset: 0;
-  background: radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,.35), rgba(0,0,0,.88));
+  background:
+    radial-gradient(120% 90% at 50% 42%, rgba(0,0,0,.28), rgba(0,0,0,.86)),
+    linear-gradient(180deg, rgba(3,5,9,.5), transparent 32%);
 }
 .gb-load__inner {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: min(46vw, 520px); display: flex; flex-direction: column; align-items: center; gap: 22px;
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+  width: min(52vw, 560px); display: flex; flex-direction: column; align-items: center; gap: 14px;
 }
 .gb-load__logo {
-  max-height: 13vh; max-width: 100%; object-fit: contain;
+  max-height: 12vh; max-width: 100%; object-fit: contain;
   filter: drop-shadow(0 16px 40px rgba(0,0,0,.7));
 }
-.gb-load__title { font-size: clamp(22px, 2.6vw, 34px); font-weight: 800; color: #fff; letter-spacing: -.01em; }
+.gb-load__title { font-size: clamp(22px, 2.6vw, 34px); font-weight: 800; color: #fff; letter-spacing: -.01em; text-align: center; }
+.gb-load__studio { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+.gb-load__foot {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: clamp(30px, 7vh, 74px) max(26px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom, 0px)) max(26px, env(safe-area-inset-left));
+  background: linear-gradient(transparent, rgba(4,6,10,.84));
+  display: flex; flex-direction: column; gap: 12px; pointer-events: none;
+}
+.gb-load__tip {
+  margin: 0; min-height: 2.7em; max-width: 46rem;
+  font-size: clamp(12px, 1.1vw, 14px); line-height: 1.5; color: rgba(255,255,255,.72);
+  transition: opacity .38s ease;
+}
+.gb-load__tip b {
+  display: inline-block; margin-right: .6em; padding: .18em .6em; border-radius: 99px;
+  font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: #05070b; background: var(--load-accent, #7db4ff); vertical-align: 1px;
+}
+.gb-load__tip.is-out { opacity: 0; }
 .gb-load__bar { width: 100%; height: 3px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
 .gb-load__bar i {
-  display: block; height: 100%; width: 0; background: #fff;
-  animation-name: gbLoadBar; animation-timing-function: linear; animation-fill-mode: forwards;
+  display: block; height: 100%; width: 100%; background: var(--load-accent, #fff);
+  transform: scaleX(0); transform-origin: left; transition: transform .35s linear;
 }
-@keyframes gbLoadBar { to { width: 100%; } }
 .gb-load__meta {
   width: 100%; display: flex; justify-content: space-between; gap: 16px;
   font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.5);
 }
-.gb-load__skip {
-  position: absolute; right: 30px; bottom: 26px; font-size: 11px; letter-spacing: .14em;
-  text-transform: uppercase; color: rgba(255,255,255,.34);
-}
+.gb-load__pct { color: var(--load-accent, #fff); font-variant-numeric: tabular-nums; }
 .gb-splash__logo.is-inv { filter: invert(1) drop-shadow(0 18px 50px rgba(0,0,0,.55)); }
 
 /* --- экран запуска приложения (PlayStation) --- */
@@ -212,5 +231,12 @@
   display: block; height: 100%; width: 0; background: #5b9cff;
   animation-name: gbLoadBar; animation-timing-function: ease-out; animation-fill-mode: forwards;
 }
+@keyframes gbLoadBar { to { width: 100%; } }
 
 /* GTA-экраны перенесены в gta.css (загрузка, обложка, фильмы, меню setup) */
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-load__shot, .gb-load__shot.is-on { animation: none; transition: none; }
+  .gb-load__bar i { transition: none; }
+  .gb-load__tip { transition: none; }
+}

@@ -32,12 +32,15 @@
   let stage = null;
   let phase = null;
   let timers = [];
+  let loadIntervals = [];
   let errIndex = 0;
   let lastSplashSrc = '';
 
   function clearTimers() {
     timers.forEach(t => clearTimeout(t));
     timers = [];
+    loadIntervals.forEach(i => clearInterval(i));
+    loadIntervals = [];
   }
 
   function ensureRoot() {
@@ -340,6 +343,7 @@
   /* ---------- стадия 1: загрузка ---------- */
   function startGtaLoading(g) {
     clearGtaVideo();
+    if (window.Sfx) Sfx.loadLoop(false);
     phase = 'gta-loading';
     gtaReady = false;
     gtaIsV = g.id === 'gta';
@@ -939,46 +943,168 @@
     startGtaLoading(g);
   }
 
+  /* --- уникальная загрузка каждой игры --- */
+  function loadShots(g) {
+    const list = [];
+    const push = (s) => { if (s && list.indexOf(s) < 0) list.push(s); };
+    push(g.hero);
+    if (Array.isArray(g.screenshots)) g.screenshots.forEach(push);
+    push(g.cover);
+    return list.slice(0, 4);
+  }
+
+  const LOAD_STAGE_POOLS = {
+    sport: ['Проверка лицензий', 'Загрузка составов', 'Тактические схемы', 'Стадион и погода', 'Синхронизация данных', 'Подготовка матча'],
+    shooter: ['Проверка обновлений', 'Компиляция шейдеров', 'Загрузка арсенала', 'Балансировка оружия', 'Подготовка карт', 'Загрузка сохранения'],
+    racing: ['Проверка обновлений', 'Загрузка трасс', 'Настройка транспорта', 'Погода и покрытие', 'Тюнинг и настройки', 'Подготовка заезда'],
+    rpg: ['Проверка обновлений', 'Загрузка мира', 'Квесты и диалоги', 'Инвентарь и крафт', 'Погода и время суток', 'Загрузка сохранения'],
+    action: ['Проверка обновлений', 'Загрузка ресурсов', 'Анимации персонажей', 'Физика окружения', 'Катсцены и озвучка', 'Подготовка интерфейса'],
+    generic: ['Проверка обновлений', 'Загрузка ресурсов', 'Компиляция шейдеров', 'Загрузка сохранения', 'Подготовка интерфейса']
+  };
+
+  const LOAD_TIPS = [
+    'Снимок экрана сохраняется в Медиа-галерею по кнопке Create.',
+    'Друзья могут присоединиться к Party прямо во время игры.',
+    'Адаптивные триггеры DualSense реагируют на силу нажатия.',
+    'Трофеи синхронизируются с профилем PlayStation автоматически.',
+    'Кнопка PS и свайп вниз — быстрый переход к приложениям.',
+    'В настройках игры можно включить режим производительности.',
+    'Голосовой чат Party работает даже в одиночных играх.'
+  ];
+
+  function hashId(s) {
+    let seed = 7;
+    const str = String(s || '');
+    for (let i = 0; i < str.length; i++) seed = (seed * 31 + str.charCodeAt(i)) >>> 0;
+    return seed;
+  }
+
+  function loadStages(g) {
+    const genre = String(g.genre || '').toLowerCase();
+    let pool = LOAD_STAGE_POOLS.generic;
+    if (/спорт|футбол|баскет|хоккей/.test(genre)) pool = LOAD_STAGE_POOLS.sport;
+    else if (/шутер|стратег/.test(genre)) pool = LOAD_STAGE_POOLS.shooter;
+    else if (/гонк|рейсинг|авторалли/.test(genre)) pool = LOAD_STAGE_POOLS.racing;
+    else if (/рпг|ролев|фэнтези|fantasy/.test(genre)) pool = LOAD_STAGE_POOLS.rpg;
+    else if (/экшен|открытый мир|приключ/.test(genre)) pool = LOAD_STAGE_POOLS.action;
+    const shift = pool.length > 1 ? hashId(g.id || g.title) % (pool.length - 1) : 0;
+    const stages = pool.slice(shift).concat(pool.slice(0, shift));
+    return stages.map((label, i) => [Math.round((i / stages.length) * 94), label]);
+  }
+
+  /* детерминированная «рваная» кривая прогресса — у каждой игры своя */
+  function loadWaypoints(id) {
+    let seed = hashId(id) || 1;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const pts = [{ t: 0, p: 0 }];
+    let t = 0, p = 0;
+    while (t < 1) {
+      t = Math.min(1, t + 0.1 + rnd() * 0.16);
+      p = t >= 1 ? 100 : Math.min(97, p + 8 + rnd() * 20);
+      pts.push({ t, p });
+    }
+    pts[pts.length - 1] = { t: 1, p: 100 };
+    return pts;
+  }
+
+  function curveAt(pts, t) {
+    for (let i = 1; i < pts.length; i++) {
+      if (t <= pts[i].t) {
+        const a = pts[i - 1], b = pts[i];
+        const k = (t - a.t) / Math.max(1e-6, b.t - a.t);
+        return a.p + (b.p - a.p) * k;
+      }
+    }
+    return 100;
+  }
+
+  function loadTips(g) {
+    const seed = hashId(g.id || g.title) % LOAD_TIPS.length;
+    const pool = LOAD_TIPS.slice(seed).concat(LOAD_TIPS.slice(0, seed));
+    if (g.desc) pool.push(g.desc);
+    if (Array.isArray(g.features) && g.features.length) pool.push('Особенности: ' + g.features.slice(0, 3).join(' · '));
+    return pool;
+  }
+
   function runLoading(g, overrideDur, next) {
     clearTimers();
     if (!overrideDur && isGtaStyle(g)) { startGtaFlow(g); return; }
     phase = 'loading';
     const dur = overrideDur || loadSeconds(g);
-    const hero = assetUrl(g.hero || g.cover || '');
+    const shots = loadShots(g);
+    const stages = loadStages(g);
+    const tips = loadTips(g);
+    const accent = g.accent || '#7db4ff';
     let logo = assetUrl(g.logo || '');
     if (g.logo && g.logo === lastSplashSrc) logo = '';
-    stage.innerHTML = `<div class="gb-load" id="gbLoad">
-      ${hero ? `<div class="gb-load__bg" style="background-image:url('${hero}')"></div>` : ''}
+    const pts = loadWaypoints(g.id || g.title);
+    const fast = Boolean(overrideDur);
+    stage.innerHTML = `<div class="gb-load" id="gbLoad" style="--load-accent:${accent}">
+      <div class="gb-load__shots">${shots.map((s, i) => `<div class="gb-load__shot${i ? '' : ' is-on'}" style="background-image:url('${assetUrl(s)}')"></div>`).join('')}</div>
       <div class="gb-load__scrim"></div>
       <div class="gb-load__inner">
         ${logo ? `<img class="gb-load__logo" src="${logo}" alt="">` : `<div class="gb-load__title">${g.title}</div>`}
-        <div class="gb-load__bar"><i style="animation-duration:${dur}s"></i></div>
+        <div class="gb-load__studio">${g.studio || g.publisher || g.title}</div>
+      </div>
+      <div class="gb-load__foot">
+        <p class="gb-load__tip" id="gbTip"><b>Совет</b>${tips[0]}</p>
+        <div class="gb-load__bar"><i id="gbBar"></i></div>
         <div class="gb-load__meta">
-          <span class="gb-load__pct">0%</span>
-          <span class="gb-load__stage">${STAGES[0][1]}</span>
+          <span class="gb-load__stage" id="gbStage">${stages[0][1]}</span>
+          <span class="gb-load__pct" id="gbPct">0%</span>
         </div>
       </div>
     </div>`;
-    const pct = stage.querySelector('.gb-load__pct');
-    const label = stage.querySelector('.gb-load__stage');
+    const pctEl = stage.querySelector('#gbPct');
+    const barEl = stage.querySelector('#gbBar');
+    const stageEl = stage.querySelector('#gbStage');
+    const tipEl = stage.querySelector('#gbTip');
+    const shotEls = stage.querySelectorAll('.gb-load__shot');
     const started = Date.now();
     const iv = setInterval(() => {
       if (phase !== 'loading') { clearInterval(iv); return; }
-      const p = Math.min(100, Math.round(((Date.now() - started) / (dur * 1000)) * 100));
-      if (pct) pct.textContent = p + '%';
-      let name = STAGES[0][1];
-      for (let k = 0; k < STAGES.length; k++) if (p >= STAGES[k][0]) name = STAGES[k][1];
-      if (label && label.textContent !== name) label.textContent = name;
-    }, 100);
+      const t = Math.min(1, (Date.now() - started) / (dur * 1000));
+      const p = Math.round(curveAt(pts, t));
+      if (pctEl) pctEl.textContent = p + '%';
+      if (barEl) barEl.style.transform = 'scaleX(' + (p / 100) + ')';
+      if (stageEl) {
+        let name = stages[0][1];
+        for (let k = 0; k < stages.length; k++) if (p >= stages[k][0]) name = stages[k][1];
+        if (stageEl.textContent !== name) stageEl.textContent = name;
+      }
+    }, 120);
     timers.push(setTimeout(() => {
       clearInterval(iv);
       if (phase === 'loading') { if (next) next(); else showMenu(g); }
     }, dur * 1000 + 200));
+    if (!fast && shotEls.length > 1) {
+      let si = 0;
+      loadIntervals.push(setInterval(() => {
+        if (phase !== 'loading') return;
+        shotEls[si].classList.remove('is-on');
+        si = (si + 1) % shotEls.length;
+        shotEls[si].classList.add('is-on');
+      }, 3600));
+    }
+    if (!fast && tipEl && tips.length > 1) {
+      let ti = 0;
+      loadIntervals.push(setInterval(() => {
+        if (phase !== 'loading') return;
+        ti = (ti + 1) % tips.length;
+        tipEl.classList.add('is-out');
+        timers.push(setTimeout(() => {
+          tipEl.innerHTML = '<b>Совет</b>' + tips[ti];
+          tipEl.classList.remove('is-out');
+        }, 380));
+      }, 5400));
+    }
+    if (!fast && window.Sfx) Sfx.loadLoop(true);
   }
 
   function showMenu(g) {
     if (!g) return;
     clearTimers();
+    if (window.Sfx) Sfx.loadLoop(false);
     phase = 'menu';
     const hero = assetUrl(g.hero || g.cover || '');
     const logo = assetUrl(g.logo || '');

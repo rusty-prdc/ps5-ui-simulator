@@ -534,6 +534,7 @@ const Extras = (() => {
   /* Оригинальные звуки PS: мягкие щелчки навигации, select/back, чайм PS-кнопки */
   const Sfx = {
     ctx: null,
+    pad: null,
     ensure() {
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -579,6 +580,58 @@ const Extras = (() => {
       this.blip(1174.66, 1174.66, 0.3, 0.014, 'sine', 0);
       this.blip(880, 880, 0.5, 0.04, 'sine', 0.13);
       this.blip(1760, 1760, 0.45, 0.012, 'sine', 0.13);
+    },
+    /* эмбиент-луп экрана загрузки игры */
+    loadLoop(on) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      if (on) {
+        if (!state.settings.uiSounds || this.pad) return;
+        try {
+          const t = ctx.currentTime;
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.0001, t);
+          master.gain.exponentialRampToValueAtTime(Math.max(0.002, this.vol(0.05)), t + 2.5);
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 950;
+          filter.Q.value = 0.5;
+          const lfo = ctx.createOscillator();
+          lfo.frequency.value = 0.06;
+          const lfoGain = ctx.createGain();
+          lfoGain.gain.value = 380;
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+          lfo.start(t);
+          const freqs = [110, 164.81, 220, 329.63]; /* A2 · E3 · A3 · E4 — эмбиент-пэд */
+          const oscs = freqs.map((f, i) => {
+            const o = ctx.createOscillator();
+            o.type = i % 2 ? 'sine' : 'triangle';
+            o.frequency.value = f;
+            o.detune.value = (i - 1.5) * 5;
+            const g = ctx.createGain();
+            g.gain.value = i === 0 ? 0.34 : 0.22;
+            o.connect(g);
+            g.connect(filter);
+            o.start(t);
+            return o;
+          });
+          filter.connect(master);
+          master.connect(ctx.destination);
+          this.pad = { oscs, lfo, master };
+        } catch (e) { this.pad = null; }
+      } else if (this.pad) {
+        try {
+          const p = this.pad;
+          this.pad = null;
+          const t = ctx.currentTime;
+          p.master.gain.cancelScheduledValues(t);
+          p.master.gain.setValueAtTime(Math.max(0.0001, p.master.gain.value), t);
+          p.master.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+          p.oscs.forEach(o => { try { o.stop(t + 1.3); } catch (e) {} });
+          try { p.lfo.stop(t + 1.3); } catch (e) {}
+        } catch (e) {}
+      }
     }
   };
   window.Sfx = Sfx;
