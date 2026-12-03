@@ -204,6 +204,82 @@ kbd{
 @keyframes toastIn{from{opacity:0;transform:translateY(1rem) scale(.96)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateX(1.5rem)}}
 
+/* нотификации PS5 (верхний правый угол) */
+.psnots{
+  position:fixed;top:calc(1.4rem + var(--sa-top,0px));right:calc(1.6rem + var(--sa-right,0px));
+  z-index:155;display:flex;flex-direction:column;gap:.6rem;align-items:flex-end;pointer-events:none;
+}
+.psnot{
+  min-width:17.5rem;max-width:26rem;display:flex;gap:.8rem;align-items:center;
+  padding:.85rem 1rem;border-radius:.95rem;
+  background:linear-gradient(165deg,rgba(26,40,74,.93),rgba(8,14,30,.96));
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 1.2rem 3rem rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  color:#fff;pointer-events:auto;cursor:pointer;
+  animation:psnotIn .48s var(--spring) both;
+}
+.psnot.is-out{animation:psnotOut .3s var(--ease) both}
+@keyframes psnotIn{from{opacity:0;transform:translateX(2.6rem) scale(.96)}to{opacity:1;transform:none}}
+@keyframes psnotOut{to{opacity:0;transform:translateX(1.6rem)}}
+.psnot__ico{
+  width:2.5rem;height:2.5rem;flex:none;display:grid;place-items:center;border-radius:50%;
+  background:rgba(90,162,255,.16);border:1px solid rgba(90,162,255,.32);color:#9cc6ff;
+}
+.psnot__ico .ico{width:1.15rem;height:1.15rem}
+.psnot__txt{display:flex;flex-direction:column;gap:.18rem;min-width:0}
+.psnot__txt b{font-size:.84rem;font-weight:600}
+.psnot__txt span{font-size:.75rem;color:var(--muted);line-height:1.35}
+.psnot--trophy .psnot__ico{
+  background:radial-gradient(circle at 32% 26%,rgba(255,216,120,.34),rgba(130,84,16,.3));
+  border-color:rgba(255,216,120,.55);color:#ffd76a;
+}
+.psnot--trophy .psnot__ico .ico{width:1.3rem;height:1.3rem}
+.psnot--trophy .psnot__txt b{color:#ffd76a}
+.psnot--trophy{border-color:rgba(255,216,120,.35)}
+
+/* центр уведомлений (свайп сверху вниз) */
+.notifpanel{
+  width:min(30rem,92vw);max-height:min(70vh,34rem);display:flex;flex-direction:column;
+  background:linear-gradient(165deg,rgba(24,38,70,.95),rgba(8,14,30,.97));
+  border:1px solid rgba(255,255,255,.14);border-radius:1.3rem;padding:1.3rem;
+  box-shadow:var(--shadow);animation:popIn .34s var(--ease) both;
+}
+.ntlist{display:flex;flex-direction:column;gap:.5rem;overflow-y:auto;overscroll-behavior:contain;margin-top:.9rem}
+.ntrow{
+  display:flex;gap:.75rem;align-items:center;padding:.7rem .8rem;border-radius:.8rem;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+}
+.ntrow__ico{width:2.1rem;height:2.1rem;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(90,162,255,.15);color:#9cc6ff}
+.ntrow__ico .ico{width:1rem;height:1rem}
+.ntrow__txt{display:flex;flex-direction:column;gap:.1rem;min-width:0;flex:1}
+.ntrow__txt b{font-size:.8rem;font-weight:600}
+.ntrow__txt small{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntrow time{font-size:.66rem;color:var(--muted-2);flex:none}
+.ntempty{padding:2rem 0;text-align:center;color:var(--muted);font-size:.85rem}
+
+/* оверлей производительности (FPS) */
+.perf{
+  position:fixed;top:calc(1.2rem + var(--sa-top,0px));left:calc(1.4rem + var(--sa-left,0px));
+  z-index:140;display:flex;gap:.9rem;align-items:baseline;
+  padding:.5rem .85rem;border-radius:.7rem;
+  background:rgba(4,8,16,.78);border:1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  font-size:.78rem;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums;
+  pointer-events:none;animation:fadeUp .3s var(--ease-out) both;
+}
+.perf[hidden]{display:none}
+.perf b{font-size:.95rem;font-weight:700;color:#8fff9e;letter-spacing:.02em}
+.perf span{letter-spacing:.06em}
+
+/* персонализация: свотчи акцента */
+.accswatches{display:flex;gap:.55rem;align-items:center}
+.accsw{
+  width:1.55rem;height:1.55rem;border-radius:50%;border:2px solid rgba(255,255,255,.25);
+  background:var(--sw);cursor:pointer;transition:transform .18s var(--ease),box-shadow .18s;
+}
+.accsw:hover{transform:scale(1.12)}
+.accsw.is-on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 1rem var(--sw)}
+
 /* generic surfaces */
 .glass{
   background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
@@ -1022,6 +1098,11 @@ kbd{
 .volslider{flex:1;height:.3rem;border-radius:99px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;max-width:14rem}
 .volslider i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--blue-2),var(--blue));box-shadow:0 0 .6rem rgba(90,162,255,.5)}
 .quickmenu__row b{width:2rem;text-align:right;font-weight:600;color:#fff}
+.quickmenu__row--btn{
+  width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  border-radius:.55rem;padding:.3rem .4rem;transition:background .15s;
+}
+.quickmenu__row--btn:hover{background:rgba(255,255,255,.07)}
 
 /* ================= SEARCH ================= */
 .searchpanel{height:100%;display:flex;flex-direction:column;background:rgba(3,7,16,.55)}
@@ -8027,6 +8108,108 @@ function toast(text, iconName = 'info', ms = 3800) {
   el.addEventListener('click', () => { clearTimeout(t); el.remove(); });
 }
 
+/* ============ notify (плашки PS5, верхний правый угол) ============ */
+const Notify = {
+  history: [],
+  _e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); },
+  ensure() {
+    let box = document.getElementById('psnots');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'psnots';
+      box.className = 'psnots';
+      document.body.appendChild(box);
+    }
+    return box;
+  },
+  push(opts = {}) {
+    const { ico = 'info', title = '', text = '', ms = 5200, cls = '', sound = true } = opts;
+    if (!title && !text) return;
+    const box = this.ensure();
+    const el = document.createElement('div');
+    el.className = 'psnot ' + cls;
+    el.innerHTML = `<span class="psnot__ico">${icon(ico)}</span><span class="psnot__txt"><b>${this._e(title)}</b>${text ? `<span>${this._e(text)}</span>` : ''}</span>`;
+    box.appendChild(el);
+    while (box.children.length > 4) box.firstElementChild.remove();
+    this.history.unshift({ ico, title, text, at: Date.now() });
+    if (this.history.length > 20) this.history.pop();
+    const hide = () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 320); };
+    const t = setTimeout(hide, ms);
+    el.addEventListener('click', () => { clearTimeout(t); hide(); });
+    if (sound && window.Sfx) Sfx.notify();
+  },
+  trophy(name, gameName) {
+    this.push({ ico: 'trophy', title: name, text: gameName, ms: 6500, cls: 'psnot--trophy', sound: false });
+    if (window.Sfx) Sfx.trophy();
+  },
+  panel() {
+    const ago = (at) => {
+      const s = Math.max(0, Math.round((Date.now() - at) / 1000));
+      if (s < 45) return 'только что';
+      if (s < 3600) return Math.round(s / 60) + ' мин назад';
+      return Math.round(s / 3600) + ' ч назад';
+    };
+    const items = this.history.length
+      ? this.history.map(h => `<div class="ntrow">
+          <span class="ntrow__ico">${icon(h.ico)}</span>
+          <div class="ntrow__txt"><b>${this._e(h.title)}</b>${h.text ? `<small>${this._e(h.text)}</small>` : ''}</div>
+          <time>${ago(h.at)}</time>
+        </div>`).join('')
+      : '<p class="ntempty">Нет уведомлений</p>';
+    Layer.open(`<div class="notifpanel">
+      <div class="dlm__head"><div><p class="eyebrow">Уведомления</p><h2>Центр уведомлений</h2></div><button class="iconbtn" data-ntclose aria-label="Закрыть">${icon('x')}</button></div>
+      <div class="ntlist">${items}</div>
+    </div>`, {
+      cls: 'layer--center',
+      onMount(el) { el.querySelector('[data-ntclose]')?.addEventListener('click', () => Layer.close()); }
+    });
+  }
+};
+window.Notify = Notify;
+
+/* ============ оверлей производительности (FPS) ============ */
+const Perf = {
+  on: false, raf: 0, tick: 0, frames: 0, last: 0, started: 0, el: null,
+  show() {
+    this.on = true;
+    if (!this.el) {
+      this.el = document.createElement('div');
+      this.el.className = 'perf';
+      document.body.appendChild(this.el);
+    }
+    this.el.hidden = false;
+    this.frames = 0;
+    this.last = performance.now();
+    this.started = Date.now();
+    clearInterval(this.tick);
+    this.tick = setInterval(() => {
+      if (!this.on) return;
+      const t = performance.now();
+      const fps = Math.round((this.frames * 1000) / Math.max(1, t - this.last));
+      const sec = Math.floor((Date.now() - this.started) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      this.el.innerHTML = `<b>${fps} FPS</b><span>${mm}:${ss}</span><span>${window.innerWidth}×${window.innerHeight}</span>`;
+      this.frames = 0;
+      this.last = t;
+    }, 500);
+    const loop = () => {
+      if (!this.on) return;
+      this.frames++;
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  },
+  hide() {
+    this.on = false;
+    cancelAnimationFrame(this.raf);
+    clearInterval(this.tick);
+    if (this.el) this.el.hidden = true;
+  },
+  toggle() { this.on ? this.hide() : this.show(); if (window.Sfx) Sfx.select(); }
+};
+window.Perf = Perf;
+
 /* ============ layer ============ */
 const Layer = {
   open(html, opts = {}) {
@@ -8375,6 +8558,10 @@ const Power = {
             <span>${icon('controller')} Контроллер</span>
             <span class="quickmenu__ok"><span class="dot dot--live"></span> DualSense подключён</span>
           </div>
+          <button type="button" class="quickmenu__row quickmenu__row--btn" data-quick="perf">
+            <span>${icon('display')} Производительность</span>
+            <span class="quickmenu__ok" data-perf-state>${Perf.on ? 'FPS включён' : 'FPS выключен'}</span>
+          </button>
         </div>
       </div>`, { cls: 'layer--quick', kind: 'quick' });
 
@@ -8397,6 +8584,11 @@ const Power = {
         else if (q === 'friends') { Layer.close(); Router.open('friends'); }
         else if (q === 'party') { Layer.close(); if (window.Extras) Extras.openParty(); }
         else if (q === 'notifications') { Layer.close(); Router.open('notifications'); }
+        else if (q === 'perf') {
+          Perf.toggle();
+          const st = layer.querySelector('[data-perf-state]');
+          if (st) st.textContent = Perf.on ? 'FPS включён' : 'FPS выключен';
+        }
         else if (q === 'trophies') { Layer.close(); if (window.Extras) Extras.openTrophiesForLast(); }
         else if (q === 'capture') {
           state.captures = (state.captures || 0) + 1; save();
@@ -10759,7 +10951,8 @@ root.querySelector('[data-speed]')?.addEventListener('click', () => toast('Ск�
     state.downloadHistory.push({ id: it.id, at: Date.now() });
     state.downloadHistory = state.downloadHistory.slice(-20);
     persist(true);
-    toast(`«${it.title}» установлена`, 'check', 2600);
+    if (window.Notify) Notify.push({ ico: 'download', title: 'Загрузка завершена', text: `«${it.title}» установлена` });
+    else toast(`«${it.title}» установлена`, 'check', 2600);
     if (window.Home) Home.refresh();
     if (window.Router && Router.stack.some(x => x.name === 'game')) Router.render();
     if (dialogGameId === it.id) {
@@ -11225,7 +11418,10 @@ window.Downloads = Downloads;
         if (state.balance < price) { toast('Недостаточно средств в кошельке', 'store'); return; }
         const res = buyGame(g.id, price);
         if (!res.ok) { toast(res.reason === 'owned' ? 'Игра уже в библиотеке' : 'Не удалось оформить покупку', 'store'); return; }
-        Layer.close(); toast(`«${g.title}» добавлена в библиотеку`, 'check'); Home.refresh(); Router.render();
+        Layer.close();
+        if (window.Notify) Notify.push({ ico: 'store', title: 'Покупка завершена', text: `«${g.title}» добавлена в библиотеку` });
+        else toast(`«${g.title}» добавлена в библиотеку`, 'check');
+        Home.refresh(); Router.render();
       });
       update();
     } });
@@ -12543,6 +12739,18 @@ window.Downloads = Downloads;
     clearTimers();
     if (window.Sfx) Sfx.loadLoop(false);
     phase = 'menu';
+    /* первый трофей игры — поп-ап через 8 секунд */
+    if (window.Notify && g.trophies && g.trophies.total && !(state.trophyShown && state.trophyShown[g.id])) {
+      timers.push(setTimeout(() => {
+        if (phase !== 'menu') return;
+        state.trophyShown = state.trophyShown || {};
+        state.trophyShown[g.id] = true;
+        state.trophies = state.trophies || {};
+        state.trophies[g.id] = Math.min(g.trophies.total, (state.trophies[g.id] || 0) + 1);
+        Notify.trophy('Первый трофей', g.title);
+        if (window.save) save();
+      }, 8000));
+    }
     const hero = assetUrl(g.hero || g.cover || '');
     const logo = assetUrl(g.logo || '');
     const slides = Array.isArray(g.slides) ? g.slides.filter(Boolean) : [];
@@ -13149,6 +13357,24 @@ window.Downloads = Downloads;
 
   function decorateSettings(html) { return html; }
 
+  /* персонализация: акцентный цвет интерфейса */
+  const ACCENTS = [
+    { id: 'blue', name: 'Синий', c: '#2f7df6', c2: '#6aa9ff', c3: '#a9cdff' },
+    { id: 'cyan', name: 'Бирюзовый', c: '#00a8cc', c2: '#4dd6f0', c3: '#a5ecfa' },
+    { id: 'green', name: 'Зелёный', c: '#2fbf71', c2: '#6fdc9c', c3: '#b2f0cd' },
+    { id: 'orange', name: 'Оранжевый', c: '#f6833f', c2: '#ffa66e', c3: '#ffd3b5' },
+    { id: 'violet', name: 'Фиолетовый', c: '#8c50ff', c2: '#b18cff', c3: '#d9c7ff' },
+    { id: 'rose', name: 'Розовый', c: '#f64f8f', c2: '#ff87b1', c3: '#ffc7db' }
+  ];
+  function applyAccent(id) {
+    const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
+    const s = document.documentElement.style;
+    s.setProperty('--blue', a.c);
+    s.setProperty('--blue-2', a.c2);
+    s.setProperty('--blue-3', a.c3);
+  }
+  if (typeof state.settings.accent === 'string') applyAccent(state.settings.accent);
+
   function bindSettingsExtras(root) {
     const inner = root.querySelector('.settings__inner');
     if (!inner || inner.querySelector('[data-extra-appearance]')) return;
@@ -13156,10 +13382,17 @@ window.Downloads = Downloads;
     group.dataset.extraAppearance = '1';
     group.innerHTML = `<div class="set-group extra-appearance"><h3>Оформление и управление</h3>
       <div class="setrow"><div class="setrow__txt"><b>Обои главного экрана</b><span>Фон интерфейса</span></div><div class="wallpapers">${Object.entries(WALLPAPERS).map(([k]) => `<button class="wall-swatch wall-${k} ${state.user.wallpaper === k ? 'is-on' : ''}" data-extra-wall="${k}" title="${k}"></button>`).join('')}</div></div>
+      <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
     </div>`;
     inner.appendChild(group);
+    group.querySelectorAll('[data-extra-acc]').forEach(b => b.addEventListener('click', () => {
+      state.settings.accent = b.dataset.extraAcc;
+      save();
+      applyAccent(state.settings.accent);
+      group.querySelectorAll('[data-extra-acc]').forEach(x => x.classList.toggle('is-on', x === b));
+    }));
     group.querySelectorAll('[data-extra-wall]').forEach(b => b.addEventListener('click', () => {
       state.user.wallpaper = b.dataset.extraWall;
       save();
@@ -13346,6 +13579,15 @@ window.Downloads = Downloads;
     back() { this.blip(760, 430, 0.1, 0.036, 'sine'); },
     /* ошибка — приглушённый короткий импульс */
     error() { this.blip(320, 210, 0.12, 0.045, 'square'); },
+    /* уведомление — светлый бинг вверх */
+    notify() { this.blip(1046.5, 1318.5, 0.14, 0.038, 'sine'); },
+    /* трофей — мелодичный восходящий, как на PS */
+    trophy() {
+      this.blip(659.25, 659.25, 0.15, 0.048, 'triangle', 0);
+      this.blip(880, 880, 0.15, 0.044, 'triangle', 0.1);
+      this.blip(1108.73, 1108.73, 0.42, 0.05, 'triangle', 0.2);
+      this.blip(1318.51, 1318.51, 0.4, 0.018, 'sine', 0.2);
+    },
     /* чайм PS-кнопки — двухнотный, как на консоли */
     ps() {
       if (!state.settings.uiSounds) return;
@@ -13410,8 +13652,11 @@ window.Downloads = Downloads;
   window.Sfx = Sfx;
 
   document.addEventListener('click', (e) => {
-    if (!state.settings.uiSounds) return;
     if (!e.target.closest('button, .btn, .segchip, .iconbtn, .settings__item')) return;
+    if (matchMedia('(pointer:coarse)').matches && navigator.vibrate) {
+      try { navigator.vibrate(8); } catch (err) {}
+    }
+    if (!state.settings.uiSounds) return;
     if (e.target.closest('#psBtn')) return; /* чайм играет Power.menu() */
     Sfx.select();
   }, true);
@@ -13448,6 +13693,48 @@ window.Downloads = Downloads;
       padPrev[idx] = pressed;
     });
   }, 100);
+
+  /* свайпы от краёв экрана: снизу вверх — меню ПС-кнопки, сверху вниз — уведомления */
+  let swStart = null;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { swStart = null; return; }
+    const t = e.touches[0];
+    const h = window.innerHeight;
+    swStart = {
+      x: t.clientX, y: t.clientY,
+      zone: t.clientY > h * 0.82 ? 'bottom' : (t.clientY < h * 0.14 ? 'top' : null)
+    };
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const start = swStart;
+    swStart = null;
+    if (!start || !start.zone) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > Math.abs(dy) + 40) return;
+    if (window.Boot && Boot.active) return;
+    if (start.zone === 'bottom' && dy < -70) {
+      if (t.clientX < window.innerWidth * 0.22) return; /* не мешать тач-джойстику */
+      if (window.Layer && Layer.isOpen) return;
+      if (window.Power) Power.menu();
+    } else if (start.zone === 'top' && dy > 60) {
+      if (window.Notify) Notify.panel();
+    }
+  }, { passive: true });
+
+  /* одноразовое живое уведомление: друг зашёл в игру */
+  setTimeout(() => {
+    if (!window.Notify || !state.friends || !state.friends.length) return;
+    const online = state.friends.filter(f => f.status === 'online');
+    if (!online.length) return;
+    const f = online[Math.floor(Math.random() * online.length)];
+    const games = (state.gameOrder || []).map(id => (window.getGame ? getGame(id) : null)).filter(Boolean);
+    if (!games.length) return;
+    const g = games[Math.floor(Math.random() * games.length)];
+    Notify.push({ ico: 'users', title: 'Друг зашёл в игру', text: `${f.name} запустил «${g.title}»` });
+  }, 95000);
 
   return { applyWallpaper, openHistory, openParty, openTrophies, openTrophiesForLast };
 })();

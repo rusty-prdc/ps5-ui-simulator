@@ -210,7 +210,8 @@ const Downloads = (() => {
     state.downloadHistory.push({ id: it.id, at: Date.now() });
     state.downloadHistory = state.downloadHistory.slice(-20);
     persist(true);
-    toast(`«${it.title}» установлена`, 'check', 2600);
+    if (window.Notify) Notify.push({ ico: 'download', title: 'Загрузка завершена', text: `«${it.title}» установлена` });
+    else toast(`«${it.title}» установлена`, 'check', 2600);
     if (window.Home) Home.refresh();
     if (window.Router && Router.stack.some(x => x.name === 'game')) Router.render();
     if (dialogGameId === it.id) {

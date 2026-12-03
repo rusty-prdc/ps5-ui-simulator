@@ -187,7 +187,10 @@
         if (state.balance < price) { toast('Недостаточно средств в кошельке', 'store'); return; }
         const res = buyGame(g.id, price);
         if (!res.ok) { toast(res.reason === 'owned' ? 'Игра уже в библиотеке' : 'Не удалось оформить покупку', 'store'); return; }
-        Layer.close(); toast(`«${g.title}» добавлена в библиотеку`, 'check'); Home.refresh(); Router.render();
+        Layer.close();
+        if (window.Notify) Notify.push({ ico: 'store', title: 'Покупка завершена', text: `«${g.title}» добавлена в библиотеку` });
+        else toast(`«${g.title}» добавлена в библиотеку`, 'check');
+        Home.refresh(); Router.render();
       });
       update();
     } });

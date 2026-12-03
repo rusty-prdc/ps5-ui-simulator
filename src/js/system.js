@@ -43,6 +43,108 @@ function toast(text, iconName = 'info', ms = 3800) {
   el.addEventListener('click', () => { clearTimeout(t); el.remove(); });
 }
 
+/* ============ notify (плашки PS5, верхний правый угол) ============ */
+const Notify = {
+  history: [],
+  _e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); },
+  ensure() {
+    let box = document.getElementById('psnots');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'psnots';
+      box.className = 'psnots';
+      document.body.appendChild(box);
+    }
+    return box;
+  },
+  push(opts = {}) {
+    const { ico = 'info', title = '', text = '', ms = 5200, cls = '', sound = true } = opts;
+    if (!title && !text) return;
+    const box = this.ensure();
+    const el = document.createElement('div');
+    el.className = 'psnot ' + cls;
+    el.innerHTML = `<span class="psnot__ico">${icon(ico)}</span><span class="psnot__txt"><b>${this._e(title)}</b>${text ? `<span>${this._e(text)}</span>` : ''}</span>`;
+    box.appendChild(el);
+    while (box.children.length > 4) box.firstElementChild.remove();
+    this.history.unshift({ ico, title, text, at: Date.now() });
+    if (this.history.length > 20) this.history.pop();
+    const hide = () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 320); };
+    const t = setTimeout(hide, ms);
+    el.addEventListener('click', () => { clearTimeout(t); hide(); });
+    if (sound && window.Sfx) Sfx.notify();
+  },
+  trophy(name, gameName) {
+    this.push({ ico: 'trophy', title: name, text: gameName, ms: 6500, cls: 'psnot--trophy', sound: false });
+    if (window.Sfx) Sfx.trophy();
+  },
+  panel() {
+    const ago = (at) => {
+      const s = Math.max(0, Math.round((Date.now() - at) / 1000));
+      if (s < 45) return 'только что';
+      if (s < 3600) return Math.round(s / 60) + ' мин назад';
+      return Math.round(s / 3600) + ' ч назад';
+    };
+    const items = this.history.length
+      ? this.history.map(h => `<div class="ntrow">
+          <span class="ntrow__ico">${icon(h.ico)}</span>
+          <div class="ntrow__txt"><b>${this._e(h.title)}</b>${h.text ? `<small>${this._e(h.text)}</small>` : ''}</div>
+          <time>${ago(h.at)}</time>
+        </div>`).join('')
+      : '<p class="ntempty">Нет уведомлений</p>';
+    Layer.open(`<div class="notifpanel">
+      <div class="dlm__head"><div><p class="eyebrow">Уведомления</p><h2>Центр уведомлений</h2></div><button class="iconbtn" data-ntclose aria-label="Закрыть">${icon('x')}</button></div>
+      <div class="ntlist">${items}</div>
+    </div>`, {
+      cls: 'layer--center',
+      onMount(el) { el.querySelector('[data-ntclose]')?.addEventListener('click', () => Layer.close()); }
+    });
+  }
+};
+window.Notify = Notify;
+
+/* ============ оверлей производительности (FPS) ============ */
+const Perf = {
+  on: false, raf: 0, tick: 0, frames: 0, last: 0, started: 0, el: null,
+  show() {
+    this.on = true;
+    if (!this.el) {
+      this.el = document.createElement('div');
+      this.el.className = 'perf';
+      document.body.appendChild(this.el);
+    }
+    this.el.hidden = false;
+    this.frames = 0;
+    this.last = performance.now();
+    this.started = Date.now();
+    clearInterval(this.tick);
+    this.tick = setInterval(() => {
+      if (!this.on) return;
+      const t = performance.now();
+      const fps = Math.round((this.frames * 1000) / Math.max(1, t - this.last));
+      const sec = Math.floor((Date.now() - this.started) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      this.el.innerHTML = `<b>${fps} FPS</b><span>${mm}:${ss}</span><span>${window.innerWidth}×${window.innerHeight}</span>`;
+      this.frames = 0;
+      this.last = t;
+    }, 500);
+    const loop = () => {
+      if (!this.on) return;
+      this.frames++;
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  },
+  hide() {
+    this.on = false;
+    cancelAnimationFrame(this.raf);
+    clearInterval(this.tick);
+    if (this.el) this.el.hidden = true;
+  },
+  toggle() { this.on ? this.hide() : this.show(); if (window.Sfx) Sfx.select(); }
+};
+window.Perf = Perf;
+
 /* ============ layer ============ */
 const Layer = {
   open(html, opts = {}) {
@@ -391,6 +493,10 @@ const Power = {
             <span>${icon('controller')} Контроллер</span>
             <span class="quickmenu__ok"><span class="dot dot--live"></span> DualSense подключён</span>
           </div>
+          <button type="button" class="quickmenu__row quickmenu__row--btn" data-quick="perf">
+            <span>${icon('display')} Производительность</span>
+            <span class="quickmenu__ok" data-perf-state>${Perf.on ? 'FPS включён' : 'FPS выключен'}</span>
+          </button>
         </div>
       </div>`, { cls: 'layer--quick', kind: 'quick' });
 
@@ -413,6 +519,11 @@ const Power = {
         else if (q === 'friends') { Layer.close(); Router.open('friends'); }
         else if (q === 'party') { Layer.close(); if (window.Extras) Extras.openParty(); }
         else if (q === 'notifications') { Layer.close(); Router.open('notifications'); }
+        else if (q === 'perf') {
+          Perf.toggle();
+          const st = layer.querySelector('[data-perf-state]');
+          if (st) st.textContent = Perf.on ? 'FPS включён' : 'FPS выключен';
+        }
         else if (q === 'trophies') { Layer.close(); if (window.Extras) Extras.openTrophiesForLast(); }
         else if (q === 'capture') {
           state.captures = (state.captures || 0) + 1; save();

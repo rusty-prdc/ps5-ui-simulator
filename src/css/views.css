@@ -91,6 +91,11 @@
 .volslider{flex:1;height:.3rem;border-radius:99px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;max-width:14rem}
 .volslider i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--blue-2),var(--blue));box-shadow:0 0 .6rem rgba(90,162,255,.5)}
 .quickmenu__row b{width:2rem;text-align:right;font-weight:600;color:#fff}
+.quickmenu__row--btn{
+  width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  border-radius:.55rem;padding:.3rem .4rem;transition:background .15s;
+}
+.quickmenu__row--btn:hover{background:rgba(255,255,255,.07)}
 
 /* ================= SEARCH ================= */
 .searchpanel{height:100%;display:flex;flex-direction:column;background:rgba(3,7,16,.55)}

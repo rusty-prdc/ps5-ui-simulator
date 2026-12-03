@@ -1106,6 +1106,18 @@
     clearTimers();
     if (window.Sfx) Sfx.loadLoop(false);
     phase = 'menu';
+    /* первый трофей игры — поп-ап через 8 секунд */
+    if (window.Notify && g.trophies && g.trophies.total && !(state.trophyShown && state.trophyShown[g.id])) {
+      timers.push(setTimeout(() => {
+        if (phase !== 'menu') return;
+        state.trophyShown = state.trophyShown || {};
+        state.trophyShown[g.id] = true;
+        state.trophies = state.trophies || {};
+        state.trophies[g.id] = Math.min(g.trophies.total, (state.trophies[g.id] || 0) + 1);
+        Notify.trophy('Первый трофей', g.title);
+        if (window.save) save();
+      }, 8000));
+    }
     const hero = assetUrl(g.hero || g.cover || '');
     const logo = assetUrl(g.logo || '');
     const slides = Array.isArray(g.slides) ? g.slides.filter(Boolean) : [];

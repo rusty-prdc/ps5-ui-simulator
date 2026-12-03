@@ -376,6 +376,24 @@ const Extras = (() => {
 
   function decorateSettings(html) { return html; }
 
+  /* персонализация: акцентный цвет интерфейса */
+  const ACCENTS = [
+    { id: 'blue', name: 'Синий', c: '#2f7df6', c2: '#6aa9ff', c3: '#a9cdff' },
+    { id: 'cyan', name: 'Бирюзовый', c: '#00a8cc', c2: '#4dd6f0', c3: '#a5ecfa' },
+    { id: 'green', name: 'Зелёный', c: '#2fbf71', c2: '#6fdc9c', c3: '#b2f0cd' },
+    { id: 'orange', name: 'Оранжевый', c: '#f6833f', c2: '#ffa66e', c3: '#ffd3b5' },
+    { id: 'violet', name: 'Фиолетовый', c: '#8c50ff', c2: '#b18cff', c3: '#d9c7ff' },
+    { id: 'rose', name: 'Розовый', c: '#f64f8f', c2: '#ff87b1', c3: '#ffc7db' }
+  ];
+  function applyAccent(id) {
+    const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
+    const s = document.documentElement.style;
+    s.setProperty('--blue', a.c);
+    s.setProperty('--blue-2', a.c2);
+    s.setProperty('--blue-3', a.c3);
+  }
+  if (typeof state.settings.accent === 'string') applyAccent(state.settings.accent);
+
   function bindSettingsExtras(root) {
     const inner = root.querySelector('.settings__inner');
     if (!inner || inner.querySelector('[data-extra-appearance]')) return;
@@ -383,10 +401,17 @@ const Extras = (() => {
     group.dataset.extraAppearance = '1';
     group.innerHTML = `<div class="set-group extra-appearance"><h3>Оформление и управление</h3>
       <div class="setrow"><div class="setrow__txt"><b>Обои главного экрана</b><span>Фон интерфейса</span></div><div class="wallpapers">${Object.entries(WALLPAPERS).map(([k]) => `<button class="wall-swatch wall-${k} ${state.user.wallpaper === k ? 'is-on' : ''}" data-extra-wall="${k}" title="${k}"></button>`).join('')}</div></div>
+      <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
     </div>`;
     inner.appendChild(group);
+    group.querySelectorAll('[data-extra-acc]').forEach(b => b.addEventListener('click', () => {
+      state.settings.accent = b.dataset.extraAcc;
+      save();
+      applyAccent(state.settings.accent);
+      group.querySelectorAll('[data-extra-acc]').forEach(x => x.classList.toggle('is-on', x === b));
+    }));
     group.querySelectorAll('[data-extra-wall]').forEach(b => b.addEventListener('click', () => {
       state.user.wallpaper = b.dataset.extraWall;
       save();
@@ -573,6 +598,15 @@ const Extras = (() => {
     back() { this.blip(760, 430, 0.1, 0.036, 'sine'); },
     /* ошибка — приглушённый короткий импульс */
     error() { this.blip(320, 210, 0.12, 0.045, 'square'); },
+    /* уведомление — светлый бинг вверх */
+    notify() { this.blip(1046.5, 1318.5, 0.14, 0.038, 'sine'); },
+    /* трофей — мелодичный восходящий, как на PS */
+    trophy() {
+      this.blip(659.25, 659.25, 0.15, 0.048, 'triangle', 0);
+      this.blip(880, 880, 0.15, 0.044, 'triangle', 0.1);
+      this.blip(1108.73, 1108.73, 0.42, 0.05, 'triangle', 0.2);
+      this.blip(1318.51, 1318.51, 0.4, 0.018, 'sine', 0.2);
+    },
     /* чайм PS-кнопки — двухнотный, как на консоли */
     ps() {
       if (!state.settings.uiSounds) return;
@@ -637,8 +671,11 @@ const Extras = (() => {
   window.Sfx = Sfx;
 
   document.addEventListener('click', (e) => {
-    if (!state.settings.uiSounds) return;
     if (!e.target.closest('button, .btn, .segchip, .iconbtn, .settings__item')) return;
+    if (matchMedia('(pointer:coarse)').matches && navigator.vibrate) {
+      try { navigator.vibrate(8); } catch (err) {}
+    }
+    if (!state.settings.uiSounds) return;
     if (e.target.closest('#psBtn')) return; /* чайм играет Power.menu() */
     Sfx.select();
   }, true);
@@ -675,6 +712,48 @@ const Extras = (() => {
       padPrev[idx] = pressed;
     });
   }, 100);
+
+  /* свайпы от краёв экрана: снизу вверх — меню ПС-кнопки, сверху вниз — уведомления */
+  let swStart = null;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { swStart = null; return; }
+    const t = e.touches[0];
+    const h = window.innerHeight;
+    swStart = {
+      x: t.clientX, y: t.clientY,
+      zone: t.clientY > h * 0.82 ? 'bottom' : (t.clientY < h * 0.14 ? 'top' : null)
+    };
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const start = swStart;
+    swStart = null;
+    if (!start || !start.zone) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > Math.abs(dy) + 40) return;
+    if (window.Boot && Boot.active) return;
+    if (start.zone === 'bottom' && dy < -70) {
+      if (t.clientX < window.innerWidth * 0.22) return; /* не мешать тач-джойстику */
+      if (window.Layer && Layer.isOpen) return;
+      if (window.Power) Power.menu();
+    } else if (start.zone === 'top' && dy > 60) {
+      if (window.Notify) Notify.panel();
+    }
+  }, { passive: true });
+
+  /* одноразовое живое уведомление: друг зашёл в игру */
+  setTimeout(() => {
+    if (!window.Notify || !state.friends || !state.friends.length) return;
+    const online = state.friends.filter(f => f.status === 'online');
+    if (!online.length) return;
+    const f = online[Math.floor(Math.random() * online.length)];
+    const games = (state.gameOrder || []).map(id => (window.getGame ? getGame(id) : null)).filter(Boolean);
+    if (!games.length) return;
+    const g = games[Math.floor(Math.random() * games.length)];
+    Notify.push({ ico: 'users', title: 'Друг зашёл в игру', text: `${f.name} запустил «${g.title}»` });
+  }, 95000);
 
   return { applyWallpaper, openHistory, openParty, openTrophies, openTrophiesForLast };
 })();
