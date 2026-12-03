@@ -1,4 +1,5 @@
 const LS_KEY = 'ps5os_state_v2';
+const FACTORY_KEY = 'ps5os_factory_v1';
 const INITIAL_LIBRARY = ['gta6', 'gta','minecraft','fortnite','roblox','fc','spiderman2','gow','tlou2','cod','gt7','hogwarts','rdr2','cyberpunk','re4','astro'];
 
 function defaultState() {
@@ -39,26 +40,53 @@ function defaultState() {
   };
 }
 
+/* новый PS5 из коробки: пустая библиотека, 0 ₽, мастер первого запуска */
+function freshState() {
+  const s = defaultState();
+  s.setupDone = false;
+  s.newConsole = true; /* признак намеренно пустой библиотеки — migrate не докладывает игры */
+  s.gameOrder = [];
+  s.favorites = [];
+  s.folders = [];
+  s.removed = [];
+  s.hidden = [];
+  s.balance = 0;
+  s.storeFavs = [];
+  s.purchaseHistory = [];
+  s.user = Object.assign({}, s.user, { name: 'Игрок', level: 1 });
+  s.settings = Object.assign({}, s.settings, { name: 'Игрок' });
+  return s;
+}
+
 let _persist = true;
+let _factory = false;
+try { _factory = localStorage.getItem(FACTORY_KEY) === '1'; } catch (e) {}
 let state = (() => {
+  if (_factory) {
+    try { localStorage.removeItem(FACTORY_KEY); } catch (e) {}
+    return freshState();
+  }
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.user && Array.isArray(parsed.gameOrder) && parsed.gameOrder.length) {
+      if (parsed && parsed.user && Array.isArray(parsed.gameOrder) && (parsed.gameOrder.length || typeof parsed.setupDone === 'boolean')) {
         const base = defaultState();
         parsed.settings = Object.assign({}, base.settings, parsed.settings || {});
+        /* старые сейлы — консоль уже настроена, мастер не показываем */
+        if (parsed.setupDone !== false) parsed.setupDone = true;
         return Object.assign(base, parsed);
       }
     }
   } catch (e) { _persist = false; }
-  return defaultState();
+  return freshState();
 })();
 
 (function migrate() {
   const base = defaultState();
-  if (!Array.isArray(state.gameOrder)) state.gameOrder = [...INITIAL_LIBRARY];
-  if (!state.gameOrder.includes('gta6')) state.gameOrder.unshift('gta6');
+  const fresh = state.setupDone === false || state.newConsole === true; /* консоль из коробки — не докладываем библиотеку */
+  if (!Array.isArray(state.gameOrder)) state.gameOrder = fresh ? [] : [...INITIAL_LIBRARY];
+  if (!fresh && !state.gameOrder.includes('gta6')) state.gameOrder.unshift('gta6');
   if (!state.user || typeof state.user !== 'object') state.user = base.user;
   state.user = Object.assign({}, base.user, state.user);
   if (!state.user.avatar) state.user.avatar = randomAvatar();
@@ -82,10 +110,12 @@ let state = (() => {
     ...(state.appOrder || []).filter(id => APP_MAP[id]),
     ...APPS.map(a => a.id)
   ])];
-  state.gameOrder = [...new Set([
-    ...(state.gameOrder || []).filter(id => GAME_MAP[id]),
-    ...INITIAL_LIBRARY.filter(id => !(state.gameOrder || []).includes(id))
-  ])];
+  state.gameOrder = fresh
+    ? [...new Set((state.gameOrder || []).filter(id => GAME_MAP[id]))]
+    : [...new Set([
+        ...(state.gameOrder || []).filter(id => GAME_MAP[id]),
+        ...INITIAL_LIBRARY.filter(id => !(state.gameOrder || []).includes(id))
+      ])];
   state.removed = (state.removed || []).filter(id => state.gameOrder.includes(id));
   state.gameOrder.forEach(id => { const g = GAME_MAP[id]; if (g) g.installed = !state.removed.includes(id); });
   state.recentApps = state.recentApps.filter(id => APP_MAP[id]);
@@ -95,6 +125,20 @@ let state = (() => {
 function save() {
   if (!_persist) return;
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+/* сброс до заводских: чистим все ключи ps5os_* и уходим в первый запуск */
+function factoryReset() {
+  try {
+    const kill = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf('ps5os_') === 0) kill.push(k);
+    }
+    kill.forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(FACTORY_KEY, '1');
+  } catch (e) {}
+  location.reload();
 }
 
 function getGame(id) { return GAME_MAP[id] || null; }

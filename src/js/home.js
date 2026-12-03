@@ -1,6 +1,7 @@
 const Home = (() => {
   let mode = state.mode || 'games';
   let busy = false;
+  let heroBase = null; /* исходная разметка heroContent (до пустого состояния) */
 
   function list() {
     return mode === 'games' ? homeList() : homeApps();
@@ -161,6 +162,8 @@ const Home = (() => {
     const content = document.getElementById('heroContent');
     const art = document.getElementById('heroArt');
     const poster = document.getElementById('heroPoster');
+    if (!content) return;
+    if (heroBase === null) heroBase = content.innerHTML;
     if (!item) {
       content.innerHTML = `<p class="eyebrow">PS5 OS</p><h1 class="hero__title">Библиотека пуста</h1><p class="hero__meta">Добавьте игру или откройте магазин, чтобы начать.</p><div class="hero__actions"><button class="btn btn--primary" data-view="store">Открыть магазин</button></div>`;
       paintIcons(content);
@@ -172,6 +175,7 @@ const Home = (() => {
     }
 
     const apply = () => {
+      if (!document.getElementById('heroKicker')) content.innerHTML = heroBase; /* вернулись из пустого состояния */
       if (mode === 'games' && !item.trophies) return;
       if (mode !== 'games' && !item.tag) return;
       const arr = list();

@@ -280,6 +280,74 @@ kbd{
 .accsw:hover{transform:scale(1.12)}
 .accsw.is-on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 1rem var(--sw)}
 
+/* ===== FirstRun: новый PS5 из коробки ===== */
+.firstrun{
+  position:fixed;inset:0;z-index:170;display:grid;place-items:center;padding:1.4rem;
+  background:
+    radial-gradient(1000px 640px at 82% 6%, rgba(47,125,246,.3), transparent 60%),
+    radial-gradient(700px 500px at 8% 94%, rgba(140,80,255,.2), transparent 62%),
+    linear-gradient(160deg,#04080f,#071226 55%,#03060d);
+  animation:fadeUp .5s var(--ease-out) both;
+}
+.firstrun[hidden]{display:none}
+.fr-card{
+  width:min(33rem,96vw);max-height:92vh;overflow-y:auto;overscroll-behavior:contain;
+  padding:2.2rem 2.2rem 1.9rem;border-radius:1.5rem;text-align:center;
+  background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(30px) saturate(1.1);
+  backdrop-filter:blur(30px) saturate(1.1);
+  box-shadow:0 2.4rem 6rem rgba(0,0,0,.55);animation:popIn .4s var(--spring) both;
+}
+.fr-card h2{font-size:1.7rem;margin:.3rem 0 .5rem}
+.fr-sub{color:var(--muted);font-size:.9rem;line-height:1.55;margin:0 auto 1.2rem;max-width:26rem}
+.fr-hero{display:grid;place-items:center;padding:.4rem 0 .9rem}
+.fr-logo{width:4.6rem;height:auto;filter:drop-shadow(.8rem 2rem 2rem rgba(47,125,246,.45))}
+.fr-actions{display:flex;justify-content:center;gap:.7rem;margin-top:1.4rem;flex-wrap:wrap}
+.fr-nets{display:flex;flex-direction:column;gap:.55rem;text-align:left}
+.fr-net{
+  display:flex;align-items:center;gap:.75rem;padding:.8rem .95rem;border-radius:.85rem;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;font:inherit;
+  transition:border-color .18s,background .18s,transform .18s var(--ease);
+}
+.fr-net:hover{background:rgba(255,255,255,.09)}
+.fr-net.is-on{border-color:var(--blue-2);background:rgba(47,125,246,.16);box-shadow:0 0 0 1px rgba(47,125,246,.35)}
+.fr-net .ico{color:var(--blue-2);flex:none}
+.fr-net b{font-size:.9rem;font-weight:600}
+.fr-net small{margin-left:auto;color:var(--muted);font-size:.74rem}
+.fr-net .fr-sig{display:none;color:#7ee2a8;flex:none}
+.fr-net.is-on .fr-sig{display:grid;place-items:center;width:1.3rem}
+.fr-field{display:flex;flex-direction:column;gap:.45rem;text-align:left;margin-bottom:1rem}
+.fr-field span{font-size:.74rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.fr-field input{
+  padding:.8rem 1rem;border-radius:.8rem;background:rgba(4,8,16,.55);
+  border:1px solid rgba(255,255,255,.16);color:#fff;font-size:1rem;outline:none;font:inherit;
+  transition:border-color .18s,box-shadow .18s;
+}
+.fr-field input:focus{border-color:var(--blue-2);box-shadow:0 0 0 3px rgba(47,125,246,.25)}
+.fr-avs{display:grid;grid-template-columns:repeat(8,1fr);gap:.5rem}
+.fr-av{
+  aspect-ratio:1;border-radius:50%;overflow:hidden;padding:0;cursor:pointer;
+  border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
+  transition:transform .18s var(--ease),border-color .18s,box-shadow .18s;
+}
+.fr-av img{width:100%;height:100%;object-fit:cover;display:block}
+.fr-av:hover{transform:scale(1.08)}
+.fr-av.is-on{border-color:var(--blue-2);box-shadow:0 0 0 3px rgba(47,125,246,.35)}
+.fr-walls{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap}
+.fr-walls .wall-swatch{width:3.8rem;height:2.4rem;border-radius:.6rem}
+.fr-done{
+  width:4.2rem;height:4.2rem;margin:0 auto 1rem;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%, rgba(126,226,168,.3), rgba(20,90,50,.35));
+  border:1px solid rgba(126,226,168,.5);color:#7ee2a8;animation:popIn .5s var(--spring) both;
+}
+.fr-done .ico{width:2rem;height:2rem}
+.fr-warn{color:var(--muted);font-size:.88rem;line-height:1.55;margin:.2rem 0 .4rem}
+@media (max-width:640px){
+  .fr-card{padding:1.6rem 1.2rem 1.4rem}
+  .fr-avs{grid-template-columns:repeat(4,1fr)}
+}
+
 /* generic surfaces */
 .glass{
   background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
@@ -7900,6 +7968,7 @@ function coverColor(item) {
 }
 </script>
 <script>const LS_KEY = 'ps5os_state_v2';
+const FACTORY_KEY = 'ps5os_factory_v1';
 const INITIAL_LIBRARY = ['gta6', 'gta','minecraft','fortnite','roblox','fc','spiderman2','gow','tlou2','cod','gt7','hogwarts','rdr2','cyberpunk','re4','astro'];
 
 function defaultState() {
@@ -7940,26 +8009,53 @@ function defaultState() {
   };
 }
 
+/* новый PS5 из коробки: пустая библиотека, 0 ₽, мастер первого запуска */
+function freshState() {
+  const s = defaultState();
+  s.setupDone = false;
+  s.newConsole = true; /* признак намеренно пустой библиотеки — migrate не докладывает игры */
+  s.gameOrder = [];
+  s.favorites = [];
+  s.folders = [];
+  s.removed = [];
+  s.hidden = [];
+  s.balance = 0;
+  s.storeFavs = [];
+  s.purchaseHistory = [];
+  s.user = Object.assign({}, s.user, { name: 'Игрок', level: 1 });
+  s.settings = Object.assign({}, s.settings, { name: 'Игрок' });
+  return s;
+}
+
 let _persist = true;
+let _factory = false;
+try { _factory = localStorage.getItem(FACTORY_KEY) === '1'; } catch (e) {}
 let state = (() => {
+  if (_factory) {
+    try { localStorage.removeItem(FACTORY_KEY); } catch (e) {}
+    return freshState();
+  }
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.user && Array.isArray(parsed.gameOrder) && parsed.gameOrder.length) {
+      if (parsed && parsed.user && Array.isArray(parsed.gameOrder) && (parsed.gameOrder.length || typeof parsed.setupDone === 'boolean')) {
         const base = defaultState();
         parsed.settings = Object.assign({}, base.settings, parsed.settings || {});
+        /* старые сейлы — консоль уже настроена, мастер не показываем */
+        if (parsed.setupDone !== false) parsed.setupDone = true;
         return Object.assign(base, parsed);
       }
     }
   } catch (e) { _persist = false; }
-  return defaultState();
+  return freshState();
 })();
 
 (function migrate() {
   const base = defaultState();
-  if (!Array.isArray(state.gameOrder)) state.gameOrder = [...INITIAL_LIBRARY];
-  if (!state.gameOrder.includes('gta6')) state.gameOrder.unshift('gta6');
+  const fresh = state.setupDone === false || state.newConsole === true; /* консоль из коробки — не докладываем библиотеку */
+  if (!Array.isArray(state.gameOrder)) state.gameOrder = fresh ? [] : [...INITIAL_LIBRARY];
+  if (!fresh && !state.gameOrder.includes('gta6')) state.gameOrder.unshift('gta6');
   if (!state.user || typeof state.user !== 'object') state.user = base.user;
   state.user = Object.assign({}, base.user, state.user);
   if (!state.user.avatar) state.user.avatar = randomAvatar();
@@ -7983,10 +8079,12 @@ let state = (() => {
     ...(state.appOrder || []).filter(id => APP_MAP[id]),
     ...APPS.map(a => a.id)
   ])];
-  state.gameOrder = [...new Set([
-    ...(state.gameOrder || []).filter(id => GAME_MAP[id]),
-    ...INITIAL_LIBRARY.filter(id => !(state.gameOrder || []).includes(id))
-  ])];
+  state.gameOrder = fresh
+    ? [...new Set((state.gameOrder || []).filter(id => GAME_MAP[id]))]
+    : [...new Set([
+        ...(state.gameOrder || []).filter(id => GAME_MAP[id]),
+        ...INITIAL_LIBRARY.filter(id => !(state.gameOrder || []).includes(id))
+      ])];
   state.removed = (state.removed || []).filter(id => state.gameOrder.includes(id));
   state.gameOrder.forEach(id => { const g = GAME_MAP[id]; if (g) g.installed = !state.removed.includes(id); });
   state.recentApps = state.recentApps.filter(id => APP_MAP[id]);
@@ -7996,6 +8094,20 @@ let state = (() => {
 function save() {
   if (!_persist) return;
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+/* сброс до заводских: чистим все ключи ps5os_* и уходим в первый запуск */
+function factoryReset() {
+  try {
+    const kill = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf('ps5os_') === 0) kill.push(k);
+    }
+    kill.forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(FACTORY_KEY, '1');
+  } catch (e) {}
+  location.reload();
 }
 
 function getGame(id) { return GAME_MAP[id] || null; }
@@ -8361,7 +8473,10 @@ const Boot = {
     boot.classList.toggle('is-reel', stage === 'reel');
     boot.classList.toggle('is-user', stage === 'user');
     boot.classList.toggle('is-load', stage === 'load');
-    if (stage === 'user') this.renderUsers();
+    if (stage === 'user') {
+      if (state.setupDone === false && window.FirstRun) FirstRun.start();
+      else this.renderUsers();
+    }
     if (stage === 'load') this.loadUser();
   },
   renderUsers() {
@@ -8388,6 +8503,7 @@ const Boot = {
   },
   choose(who) {
     if (this.stage !== 'user') return;
+    if (window.FirstRun && FirstRun.active) return; /* идёт мастер первого запуска */
     if (who === 'guest') { SESSION.name = 'Гость'; SESSION.level = 0; SESSION.guest = true; SESSION.avatar = null; }
     else { SESSION.name = state.user.name; SESSION.level = state.user.level; SESSION.guest = false; SESSION.avatar = state.user.avatar; }
     this.applySession();
@@ -8454,6 +8570,130 @@ const Boot = {
     }
   }
 };
+
+/* ============ first run: новый PS5 из коробки ============ */
+const FirstRun = (() => {
+  const nets = ['HomeChats_5G', 'PLAYSTATION-2G', 'МТС_Гостевой'];
+  const WALL_KEYS = ['aurora', 'ocean', 'sunset', 'mono'];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let step = 0, net = 0, av = 0, wall = 'aurora', name = 'Игрок';
+  let el = null, busy = false;
+  const active = { value: false };
+
+  function card(inner) { return `<div class="fr-card">${inner}</div>`; }
+
+  function stepHTML() {
+    if (step === 0) return card(`
+      <div class="fr-hero"><img class="fr-logo" src="assets/logos/playstation.svg" alt="PlayStation"></div>
+      <p class="eyebrow">PlayStation 5</p>
+      <h2>Добро пожаловать</h2>
+      <p class="fr-sub">Консоль настроена с нуля: сеть, профиль и оформление. Позже вы пополните кошелёк и купите первые игры в магазине.</p>
+      <div class="fr-actions"><button class="btn btn--primary" data-frnext>Начать настройку ${icon('arrowRight')}</button></div>`);
+    if (step === 1) return card(`
+      <p class="eyebrow">Шаг 1 из 3</p>
+      <h2>Подключение к сети</h2>
+      <p class="fr-sub">Выберите Wi-Fi сеть для доступа к PlayStation Network.</p>
+      <div class="fr-nets">${nets.map((n, i) => `<button class="fr-net ${i === net ? 'is-on' : ''}" data-frnet="${i}">${icon('wifi')}<b>${n}</b><small>${i === 1 ? 'WPA2' : 'Открытая'}</small><span class="fr-sig">${icon('check')}</span></button>`).join('')}</div>
+      <div class="fr-actions"><button class="btn btn--primary" data-frconnect>${busy ? 'Подключение…' : 'Подключиться ' + icon('arrowRight')}</button></div>`);
+    if (step === 2) return card(`
+      <p class="eyebrow">Шаг 2 из 3</p>
+      <h2>Создание аккаунта</h2>
+      <p class="fr-sub">Придумайте имя профиля и выберите аватар.</p>
+      <label class="fr-field"><span>Имя профиля</span><input data-frname maxlength="16" value="${esc(name)}" autocomplete="off" spellcheck="false"></label>
+      <div class="fr-avs">${AVATARS.slice(0, 8).map((a, i) => `<button class="fr-av ${i === av ? 'is-on' : ''}" data-frav="${i}" aria-label="Аватар ${i + 1}"><img src="${assetUrl(a.src)}" alt=""></button>`).join('')}</div>
+      <div class="fr-actions"><button class="btn btn--primary" data-frnext>Создать аккаунт ${icon('check')}</button></div>`);
+    if (step === 3) return card(`
+      <p class="eyebrow">Шаг 3 из 3</p>
+      <h2>Оформление</h2>
+      <p class="fr-sub">Выберите обои главного экрана — их можно поменять позже в настройках.</p>
+      <div class="fr-walls">${WALL_KEYS.map(k => `<button class="wall-swatch wall-${k} ${wall === k ? 'is-on' : ''}" data-frwall="${k}" title="${k}" aria-label="${k}"></button>`).join('')}</div>
+      <div class="fr-actions"><button class="btn btn--primary" data-frnext>Продолжить ${icon('arrowRight')}</button></div>`);
+    return card(`
+      <div class="fr-done">${icon('check')}</div>
+      <h2>Консоль готова!</h2>
+      <p class="fr-sub">Профиль <b>${esc(name)}</b> создан. Библиотека пока пуста — загляните в магазин, пополните кошелёк и установите первую игру.</p>
+      <div class="fr-actions"><button class="btn btn--primary" data-frfinish>Перейти в меню ${icon('arrowRight')}</button></div>`);
+  }
+
+  function render() {
+    if (!el) return;
+    el.innerHTML = stepHTML();
+    paintIcons(el);
+  }
+
+  function finish() {
+    const nm = (name || '').trim() || 'Игрок';
+    state.user.name = nm;
+    state.user.avatar = AVATARS[av].src;
+    state.user.wallpaper = wall;
+    state.user.level = 1;
+    state.settings.name = nm;
+    state.setupDone = true;
+    save();
+    document.body.dataset.wallpaper = wall;
+    active.value = false;
+    if (el) el.hidden = true;
+    if (window.Sfx) Sfx.trophy();
+    if (window.Notify) Notify.push({ ico: 'user', title: 'Аккаунт создан', text: `Добро пожаловать, ${nm}!`, sound: false });
+    Boot.choose('main');
+  }
+
+  function onClick(e) {
+    const t = e.target.closest('[data-frnext], [data-frfinish], [data-frnet], [data-frconnect], [data-frav], [data-frwall]');
+    if (!t || busy) return;
+    if (t.hasAttribute('data-frnext')) {
+      if (step === 2) {
+        const inp = el.querySelector('[data-frname]');
+        name = (inp && inp.value.trim()) || 'Игрок';
+      }
+      step++;
+      render();
+    } else if (t.hasAttribute('data-frfinish')) {
+      finish();
+    } else if (t.hasAttribute('data-frnet')) {
+      net = +t.dataset.frnet;
+      render();
+    } else if (t.hasAttribute('data-frconnect')) {
+      busy = true;
+      render();
+      setTimeout(() => {
+        busy = false;
+        step = 2;
+        render();
+        if (window.Sfx) Sfx.notify();
+      }, 1100);
+    } else if (t.hasAttribute('data-frav')) {
+      av = +t.dataset.frav;
+      render();
+    } else if (t.hasAttribute('data-frwall')) {
+      wall = t.dataset.frwall;
+      document.body.dataset.wallpaper = wall;
+      render();
+    }
+  }
+
+  return {
+    get active() { return active.value; },
+    start() {
+      if (active.value) return;
+      active.value = true;
+      step = 0; net = 0; av = 0; busy = false;
+      name = 'Игрок';
+      wall = (state.user.wallpaper && WALL_KEYS.includes(state.user.wallpaper)) ? state.user.wallpaper : 'aurora';
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'firstrun';
+        el.id = 'firstrun';
+        el.addEventListener('click', onClick);
+        document.body.appendChild(el);
+      }
+      el.hidden = false;
+      render();
+      if (window.Sfx) Sfx.notify();
+    }
+  };
+})();
+window.FirstRun = FirstRun;
 
 /* ============ lock ============ */
 const Lock = {
@@ -8858,6 +9098,7 @@ window.Boot = Boot; window.Router = Router; window.Lock = Lock; window.Power = P
 <script>const Home = (() => {
   let mode = state.mode || 'games';
   let busy = false;
+  let heroBase = null; /* исходная разметка heroContent (до пустого состояния) */
 
   function list() {
     return mode === 'games' ? homeList() : homeApps();
@@ -9018,6 +9259,8 @@ window.Boot = Boot; window.Router = Router; window.Lock = Lock; window.Power = P
     const content = document.getElementById('heroContent');
     const art = document.getElementById('heroArt');
     const poster = document.getElementById('heroPoster');
+    if (!content) return;
+    if (heroBase === null) heroBase = content.innerHTML;
     if (!item) {
       content.innerHTML = `<p class="eyebrow">PS5 OS</p><h1 class="hero__title">Библиотека пуста</h1><p class="hero__meta">Добавьте игру или откройте магазин, чтобы начать.</p><div class="hero__actions"><button class="btn btn--primary" data-view="store">Открыть магазин</button></div>`;
       paintIcons(content);
@@ -9029,6 +9272,7 @@ window.Boot = Boot; window.Router = Router; window.Lock = Lock; window.Power = P
     }
 
     const apply = () => {
+      if (!document.getElementById('heroKicker')) content.innerHTML = heroBase; /* вернулись из пустого состояния */
       if (mode === 'games' && !item.trophies) return;
       if (mode !== 'games' && !item.tag) return;
       const arr = list();
@@ -13385,6 +13629,7 @@ window.Downloads = Downloads;
       <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Сброс до заводских настроек</b><span>Новый PS5: первый запуск, пустая библиотека, баланс 0 ₽</span></div><button class="btn btn--ghost btn--sm" data-extra-factory>${icon('restart')} Сбросить</button></div>
     </div>`;
     inner.appendChild(group);
     group.querySelectorAll('[data-extra-acc]').forEach(b => b.addEventListener('click', () => {
@@ -13413,6 +13658,22 @@ window.Downloads = Downloads;
       e.currentTarget.classList.toggle('is-on', state.settings.gamepad !== false);
       e.currentTarget.setAttribute('aria-checked', state.settings.gamepad !== false);
       toast(state.settings.gamepad !== false ? 'Геймпад включён' : 'Геймпад выключен', 'controller', 1600);
+    });
+    group.querySelector('[data-extra-factory]')?.addEventListener('click', factoryDialog);
+  }
+
+  /* подтверждение сброса до заводских настроек */
+  function factoryDialog() {
+    Layer.open(`<div class="notifpanel">
+      <div class="dlm__head"><div><p class="eyebrow">Система</p><h2>Сброс до заводских настроек</h2></div><button class="iconbtn" data-fcclose aria-label="Закрыть">${icon('x')}</button></div>
+      <p class="fr-warn">Консоль начнётся как новая: мастер первого запуска, создание аккаунта, пустая библиотека и баланс 0 ₽. Прогресс игр, покупки и настройки будут удалены безвозвратно.</p>
+      <div class="fr-actions"><button class="btn btn--ghost" data-fcclose>Отмена</button><button class="btn btn--accent" data-fcgo>${icon('restart')} Сбросить</button></div>
+    </div>`, {
+      cls: 'layer--center',
+      onMount(el) {
+        el.querySelectorAll('[data-fcclose]').forEach(b => b.addEventListener('click', () => Layer.close()));
+        el.querySelector('[data-fcgo]')?.addEventListener('click', () => factoryReset());
+      }
     });
   }
 

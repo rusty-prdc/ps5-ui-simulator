@@ -296,7 +296,10 @@ const Boot = {
     boot.classList.toggle('is-reel', stage === 'reel');
     boot.classList.toggle('is-user', stage === 'user');
     boot.classList.toggle('is-load', stage === 'load');
-    if (stage === 'user') this.renderUsers();
+    if (stage === 'user') {
+      if (state.setupDone === false && window.FirstRun) FirstRun.start();
+      else this.renderUsers();
+    }
     if (stage === 'load') this.loadUser();
   },
   renderUsers() {
@@ -323,6 +326,7 @@ const Boot = {
   },
   choose(who) {
     if (this.stage !== 'user') return;
+    if (window.FirstRun && FirstRun.active) return; /* идёт мастер первого запуска */
     if (who === 'guest') { SESSION.name = 'Гость'; SESSION.level = 0; SESSION.guest = true; SESSION.avatar = null; }
     else { SESSION.name = state.user.name; SESSION.level = state.user.level; SESSION.guest = false; SESSION.avatar = state.user.avatar; }
     this.applySession();
@@ -389,6 +393,130 @@ const Boot = {
     }
   }
 };
+
+/* ============ first run: новый PS5 из коробки ============ */
+const FirstRun = (() => {
+  const nets = ['HomeChats_5G', 'PLAYSTATION-2G', 'МТС_Гостевой'];
+  const WALL_KEYS = ['aurora', 'ocean', 'sunset', 'mono'];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let step = 0, net = 0, av = 0, wall = 'aurora', name = 'Игрок';
+  let el = null, busy = false;
+  const active = { value: false };
+
+  function card(inner) { return `<div class="fr-card">${inner}</div>`; }
+
+  function stepHTML() {
+    if (step === 0) return card(`
+      <div class="fr-hero"><img class="fr-logo" src="assets/logos/playstation.svg" alt="PlayStation"></div>
+      <p class="eyebrow">PlayStation 5</p>
+      <h2>Добро пожаловать</h2>
+      <p class="fr-sub">Консоль настроена с нуля: сеть, профиль и оформление. Позже вы пополните кошелёк и купите первые игры в магазине.</p>
+      <div class="fr-actions"><button class="btn btn--primary" data-frnext>Начать настройку ${icon('arrowRight')}</button></div>`);
+    if (step === 1) return card(`
+      <p class="eyebrow">Шаг 1 из 3</p>
+      <h2>Подключение к сети</h2>
+      <p class="fr-sub">Выберите Wi-Fi сеть для доступа к PlayStation Network.</p>
+      <div class="fr-nets">${nets.map((n, i) => `<button class="fr-net ${i === net ? 'is-on' : ''}" data-frnet="${i}">${icon('wifi')}<b>${n}</b><small>${i === 1 ? 'WPA2' : 'Открытая'}</small><span class="fr-sig">${icon('check')}</span></button>`).join('')}</div>
+      <div class="fr-actions"><button class="btn btn--primary" data-frconnect>${busy ? 'Подключение…' : 'Подключиться ' + icon('arrowRight')}</button></div>`);
+    if (step === 2) return card(`
+      <p class="eyebrow">Шаг 2 из 3</p>
+      <h2>Создание аккаунта</h2>
+      <p class="fr-sub">Придумайте имя профиля и выберите аватар.</p>
+      <label class="fr-field"><span>Имя профиля</span><input data-frname maxlength="16" value="${esc(name)}" autocomplete="off" spellcheck="false"></label>
+      <div class="fr-avs">${AVATARS.slice(0, 8).map((a, i) => `<button class="fr-av ${i === av ? 'is-on' : ''}" data-frav="${i}" aria-label="Аватар ${i + 1}"><img src="${assetUrl(a.src)}" alt=""></button>`).join('')}</div>
+      <div class="fr-actions"><button class="btn btn--primary" data-frnext>Создать аккаунт ${icon('check')}</button></div>`);
+    if (step === 3) return card(`
+      <p class="eyebrow">Шаг 3 из 3</p>
+      <h2>Оформление</h2>
+      <p class="fr-sub">Выберите обои главного экрана — их можно поменять позже в настройках.</p>
+      <div class="fr-walls">${WALL_KEYS.map(k => `<button class="wall-swatch wall-${k} ${wall === k ? 'is-on' : ''}" data-frwall="${k}" title="${k}" aria-label="${k}"></button>`).join('')}</div>
+      <div class="fr-actions"><button class="btn btn--primary" data-frnext>Продолжить ${icon('arrowRight')}</button></div>`);
+    return card(`
+      <div class="fr-done">${icon('check')}</div>
+      <h2>Консоль готова!</h2>
+      <p class="fr-sub">Профиль <b>${esc(name)}</b> создан. Библиотека пока пуста — загляните в магазин, пополните кошелёк и установите первую игру.</p>
+      <div class="fr-actions"><button class="btn btn--primary" data-frfinish>Перейти в меню ${icon('arrowRight')}</button></div>`);
+  }
+
+  function render() {
+    if (!el) return;
+    el.innerHTML = stepHTML();
+    paintIcons(el);
+  }
+
+  function finish() {
+    const nm = (name || '').trim() || 'Игрок';
+    state.user.name = nm;
+    state.user.avatar = AVATARS[av].src;
+    state.user.wallpaper = wall;
+    state.user.level = 1;
+    state.settings.name = nm;
+    state.setupDone = true;
+    save();
+    document.body.dataset.wallpaper = wall;
+    active.value = false;
+    if (el) el.hidden = true;
+    if (window.Sfx) Sfx.trophy();
+    if (window.Notify) Notify.push({ ico: 'user', title: 'Аккаунт создан', text: `Добро пожаловать, ${nm}!`, sound: false });
+    Boot.choose('main');
+  }
+
+  function onClick(e) {
+    const t = e.target.closest('[data-frnext], [data-frfinish], [data-frnet], [data-frconnect], [data-frav], [data-frwall]');
+    if (!t || busy) return;
+    if (t.hasAttribute('data-frnext')) {
+      if (step === 2) {
+        const inp = el.querySelector('[data-frname]');
+        name = (inp && inp.value.trim()) || 'Игрок';
+      }
+      step++;
+      render();
+    } else if (t.hasAttribute('data-frfinish')) {
+      finish();
+    } else if (t.hasAttribute('data-frnet')) {
+      net = +t.dataset.frnet;
+      render();
+    } else if (t.hasAttribute('data-frconnect')) {
+      busy = true;
+      render();
+      setTimeout(() => {
+        busy = false;
+        step = 2;
+        render();
+        if (window.Sfx) Sfx.notify();
+      }, 1100);
+    } else if (t.hasAttribute('data-frav')) {
+      av = +t.dataset.frav;
+      render();
+    } else if (t.hasAttribute('data-frwall')) {
+      wall = t.dataset.frwall;
+      document.body.dataset.wallpaper = wall;
+      render();
+    }
+  }
+
+  return {
+    get active() { return active.value; },
+    start() {
+      if (active.value) return;
+      active.value = true;
+      step = 0; net = 0; av = 0; busy = false;
+      name = 'Игрок';
+      wall = (state.user.wallpaper && WALL_KEYS.includes(state.user.wallpaper)) ? state.user.wallpaper : 'aurora';
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'firstrun';
+        el.id = 'firstrun';
+        el.addEventListener('click', onClick);
+        document.body.appendChild(el);
+      }
+      el.hidden = false;
+      render();
+      if (window.Sfx) Sfx.notify();
+    }
+  };
+})();
+window.FirstRun = FirstRun;
 
 /* ============ lock ============ */
 const Lock = {
