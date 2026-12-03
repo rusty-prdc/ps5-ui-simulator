@@ -1,6 +1,6 @@
 const LS_KEY = 'ps5os_state_v2';
 const FACTORY_KEY = 'ps5os_factory_v1';
-const INITIAL_LIBRARY = ['gta6', 'gta','minecraft','fortnite','roblox','fc','spiderman2','gow','tlou2','cod','gt7','hogwarts','rdr2','cyberpunk','re4','astro'];
+const INITIAL_LIBRARY = ['gta6', 'gta', 'gtasa','minecraft','fortnite','roblox','fc','spiderman2','gow','tlou2','cod','gt7','hogwarts','rdr2','cyberpunk','re4','astro'];
 
 /* параметры запуска: ?ps5=fresh (новый PS5 с нуля) / ?ps5=default (дефолт с играми).
    При явном параметре стартовая установка (OOBE) не показывается. */
