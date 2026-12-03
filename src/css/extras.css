@@ -598,3 +598,7 @@ body[data-wallpaper="sunset"] #ambient {
 body[data-wallpaper="mono"] #ambient {
   background: radial-gradient(800px 600px at 75% 15%, rgba(255, 255, 255, .16), transparent 60%), linear-gradient(135deg, #08090c, #1b1d22 60%, #060709) !important;
 }
+
+.tc-body{display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55;color:var(--txt2,#b9c8e4);margin:8px 0 16px;max-height:46vh;overflow:auto}
+.tc-body p{margin:0}
+.tc-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}

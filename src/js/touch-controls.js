@@ -18,8 +18,8 @@
     const face = (cls, key, glyph, label) =>
       `<button class="face ${cls}" type="button" data-key="${key}" aria-label="${label}"><span>${glyph}</span></button>`;
     return `<div id="touch-pad" role="group" aria-label="Экранные контроллеры" hidden>
-      <button class="trigger bumper lb" type="button" data-key="ArrowLeft" aria-label="L1"><span>L1</span></button>
-      <button class="trigger bumper rb" type="button" data-key="ArrowRight" aria-label="R1"><span>R1</span></button>
+      <button class="trigger bumper lb" type="button" data-key="mode-prev" aria-label="L1"><span>L1</span></button>
+      <button class="trigger bumper rb" type="button" data-key="mode-next" aria-label="R1"><span>R1</span></button>
       <button class="trigger lt" type="button" data-key="ArrowUp" aria-label="L2"><span>L2</span></button>
       <button class="trigger rt" type="button" data-key="ArrowDown" aria-label="R2"><span>R2</span></button>
       <div class="stick-group left-side">
@@ -51,6 +51,10 @@
   document.body.appendChild(pad);
 
   /* --- отправка клавиш: те же события, что и с физической клавиатуры --- */
+  function sendMode(dir) {
+    document.dispatchEvent(new CustomEvent('ps5:mode', { detail: { dir: dir } }));
+  }
+
   function fire(key) {
     if (!key) return;
     const el = document.activeElement;
@@ -125,6 +129,7 @@
       moveStick(button, event);
     } else {
       const key = button.dataset.key;
+      if (key === 'mode-prev' || key === 'mode-next') { sendMode(key === 'mode-next' ? 1 : -1); return; }
       if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') startRepeat(event.pointerId, key);
       else fire(key);
     }
@@ -139,7 +144,11 @@
   pad.addEventListener('click', event => {
     event.stopPropagation();
     // активация с клавиатуры (detail === 0) — у кнопок нет pointerdown
-    if (event.detail === 0) fire(event.target.closest('button')?.dataset.key);
+    if (event.detail === 0) {
+      const key = event.target.closest('button')?.dataset.key;
+      if (key === 'mode-prev' || key === 'mode-next') sendMode(key === 'mode-next' ? 1 : -1);
+      else fire(key);
+    }
   });
   window.addEventListener('blur', reset);
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });

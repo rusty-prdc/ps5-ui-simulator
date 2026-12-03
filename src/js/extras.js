@@ -404,7 +404,8 @@ const Extras = (() => {
       <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
-      <div class="setrow"><div class="setrow__txt"><b>Сброс до заводских настроек</b><span>Новый PS5: первый запуск, пустая библиотека, баланс 0 ₽</span></div><button class="btn btn--ghost btn--sm" data-extra-factory>${icon('restart')} Сбросить</button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Соглашение</b><span>Условия использования, лицензия и права правообладателей</span></div><button class="btn btn--ghost btn--sm" data-extra-terms>Открыть</button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Сброс настроек</b><span>Вернуть настройки или начать консоль с нуля</span></div><button class="btn btn--ghost btn--sm" data-extra-factory>${icon('restart')} Сбросить</button></div>
     </div>`;
     inner.appendChild(group);
     group.querySelectorAll('[data-extra-acc]').forEach(b => b.addEventListener('click', () => {
@@ -435,18 +436,43 @@ const Extras = (() => {
       toast(state.settings.gamepad !== false ? 'Геймпад включён' : 'Геймпад выключен', 'controller', 1600);
     });
     group.querySelector('[data-extra-factory]')?.addEventListener('click', factoryDialog);
+    group.querySelector('[data-extra-terms]')?.addEventListener('click', termsDialog);
   }
 
-  /* подтверждение сброса до заводских настроек */
+  /* соглашение внутри игры */
+  function termsDialog() {
+    Layer.open('<div class="notifpanel">' +
+      '<div class="dlm__head"><div><p class="eyebrow">Документы</p><h2>Пользовательское соглашение</h2></div><button class="iconbtn" data-tcclose aria-label="Закрыть">' + icon('x') + '</button></div>' +
+      '<div class="tc-body">' +
+        '<p><b>Неофициальный проект.</b> PS5 UI Simulator не связан с Sony Interactive Entertainment и не одобрен ею. PlayStation, PS5 и DualSense — товарные знаки Sony.</p>' +
+        '<p><b>Код — MIT.</b> Обложки игр, кадры и логотипы принадлежат правообладателям и используются только для демонстрации.</p>' +
+        '<p><b>Демонстрация.</b> Цены, баланс, покупки и запуск игр — имитация: никакие игры здесь не запускаются.</p>' +
+        '<p><b>Данные</b> хранятся только на вашем устройстве. Проект для пользователей <b>18+</b>.</p>' +
+        '<div class="tc-links">' +
+          '<a class="btn btn--ghost btn--sm" href="https://github.com/rusty-prdc/ps5-ui-simulator" target="_blank" rel="noopener">GitHub проекта</a>' +
+          '<a class="btn btn--ghost btn--sm" href="https://github.com/rusty-prdc/ps5-ui-simulator/blob/main/TERMS.md" target="_blank" rel="noopener">Полный текст (TERMS.md)</a>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fr-actions"><button class="btn btn--primary" data-tcclose>Понятно</button></div>' +
+    '</div>', {
+      cls: 'layer--center',
+      onMount(el) {
+        el.querySelectorAll('[data-tcclose]').forEach(b => b.addEventListener('click', () => Layer.close()));
+      }
+    });
+  }
+
+  /* подтверждение сброса */
   function factoryDialog() {
     Layer.open(`<div class="notifpanel">
       <div class="dlm__head"><div><p class="eyebrow">Система</p><h2>Сброс до заводских настроек</h2></div><button class="iconbtn" data-fcclose aria-label="Закрыть">${icon('x')}</button></div>
-      <p class="fr-warn">Консоль начнётся как новая: мастер первого запуска, создание аккаунта, пустая библиотека и баланс 0 ₽. Прогресс игр, покупки и настройки будут удалены безвозвратно.</p>
-      <div class="fr-actions"><button class="btn btn--ghost" data-fcclose>Отмена</button><button class="btn btn--accent" data-fcgo>${icon('restart')} Сбросить</button></div>
+      <p class="fr-warn">«Сбросить настройки» вернёт только настройки и оформление — библиотека, покупки и профиль останутся. «Полный сброс» начнёт консоль с нуля: мастер первого запуска и пустая библиотека.</p>
+      <div class="fr-actions"><button class="btn btn--ghost" data-fcclose>Отмена</button><button class="btn btn--ghost" data-fcsoft>${icon('restart')} Сбросить настройки</button><button class="btn btn--accent" data-fcgo>${icon('restart')} Полный сброс</button></div>
     </div>`, {
       cls: 'layer--center',
       onMount(el) {
         el.querySelectorAll('[data-fcclose]').forEach(b => b.addEventListener('click', () => Layer.close()));
+        el.querySelector('[data-fcsoft]')?.addEventListener('click', () => softReset());
         el.querySelector('[data-fcgo]')?.addEventListener('click', () => factoryReset());
       }
     });

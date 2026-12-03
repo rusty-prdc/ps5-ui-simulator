@@ -168,6 +168,15 @@ function factoryReset() {
   location.reload();
 }
 
+/* мягкий сброс: только настройки и оформление, библиотека остаётся */
+function softReset() {
+  const d = defaultState();
+  state.settings = d.settings;
+  if (state.user) state.user.wallpaper = d.user.wallpaper;
+  save();
+  location.reload();
+}
+
 function getGame(id) { return GAME_MAP[id] || null; }
 function getApp(id) { return APP_MAP[id] || null; }
 function getFriend(id) { return state.friends.find(f => f.id === id) || null; }

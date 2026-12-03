@@ -143,7 +143,7 @@
     if (e.key === 'ArrowLeft') { e.preventDefault(); Home.move(-1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); Home.move(1); }
     else if (e.key === 'Enter') {
-      if (document.activeElement?.closest('.topbar') || document.activeElement?.closest('.modeswitch')) return;
+      if (document.activeElement?.closest('#topbar') || document.activeElement?.closest('.modeswitch')) return;
       e.preventDefault();
       Home.launchSelected();
     } else if (e.key.toLowerCase() === 's' && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -153,6 +153,13 @@
     } else if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault(); Home.setMode(Home.mode === 'games' ? 'media' : 'games', { focus: true });
     }
+  });
+
+  document.addEventListener('ps5:mode', (e) => {
+    if (Boot.active || Lock.on || Launch.active || Layer.isOpen || AppHost.current || Router.stack.length) return;
+    if (OS.dataset.screen === 'off' || OS.dataset.screen === 'rest') return;
+    const dir = e.detail && e.detail.dir === -1 ? -1 : 1;
+    if (window.Home && Home.setMode) Home.setMode(dir < 0 ? 'games' : 'media', { focus: true });
   });
 
   document.addEventListener('mousemove', () => Saver.reset(), { passive: true });
