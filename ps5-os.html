@@ -8395,6 +8395,14 @@ function coverColor(item) {
   .s5v small{display:block;color:rgba(200,218,250,.6);font-size:12.5px;margin-top:2px}
   .s5v__tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9fc0ff;border:1px solid rgba(140,180,255,.3);border-radius:999px;padding:4px 10px;white-space:nowrap}
   .s5vempty{color:rgba(200,218,250,.6);font-size:14px;padding:10px 2px}
+  .s5field{display:flex;flex-direction:column;gap:6px;margin-top:18px;max-width:420px;width:100%}
+  .s5field span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7fa6e8}
+  .s5field input{appearance:none;border:1px solid rgba(140,180,255,.3);background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;color:#eaf1ff;font:16px 'Segoe UI',sans-serif;outline:none}
+  .s5field input:focus{border-color:#5aa2ff;box-shadow:0 0 0 3px rgba(47,125,246,.25)}
+  .s5avs{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;max-width:620px}
+  .s5av{width:54px;height:54px;border-radius:50%;padding:0;border:2px solid rgba(140,180,255,.25);background:rgba(255,255,255,.05);overflow:hidden;cursor:pointer;transition:.2s}
+  .s5av img{width:100%;height:100%;object-fit:cover;display:block}
+  .s5av.on{border-color:#5aa2ff;box-shadow:0 0 0 3px rgba(47,125,246,.3)}
   .s5prog{margin-top:30px;max-width:720px;width:100%}
   .s5bar{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
   .s5fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2f7df6,#61b1ff);box-shadow:0 0 22px rgba(70,150,255,.8);transition:width .45s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
@@ -8503,8 +8511,16 @@ function coverColor(item) {
               <button class="s5btn primary" id="s5netNext">Продолжить</button>
             </div>
           </div>
+          <div class="s5step" data-s5step="profile">
+            <div class="s5eyebrow">Шаг 4 · Профиль</div>
+            <h1 class="s5h1">Настройте профиль</h1>
+            <p class="s5lead">Имя и аватар будут видны в интерфейсе консоли.</p>
+            <label class="s5field"><span>Имя пользователя</span><input id="s5name" maxlength="20" value="Player" autocomplete="off" spellcheck="false"></label>
+            <div class="s5avs" id="s5avs"></div>
+            <div class="s5actions"><button class="s5btn ghost" id="s5profBack">Назад</button><button class="s5btn primary" id="s5profNext">Продолжить</button></div>
+          </div>
           <div class="s5step" data-s5step="install">
-            <div class="s5eyebrow">Шаг 4 · Установка</div>
+            <div class="s5eyebrow">Шаг 5 · Установка</div>
             <h1 class="s5h1" id="s5instTitle">Подготовка консоли</h1>
             <p class="s5lead" id="s5instLead">Устанавливаем интерфейс и собираем библиотеку.</p>
             <div class="s5prog">
@@ -8517,7 +8533,7 @@ function coverColor(item) {
         </div>
       </section>
     </div>
-    <div class="s5dots" id="s5dots"><span class="s5d on"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span></div>
+    <div class="s5dots" id="s5dots"><span class="s5d on"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span></div>
   </div>
   <div id="s5launch"><div class="s5lwrap"><div class="s5ring"></div><div class="s5ltxt">Запуск консоли</div></div></div>
   <div id="s5docmodal"><div class="s5dm"><h2 id="s5dmTitle">Документ</h2><pre id="s5dmText"></pre><div class="s5dm__actions"><button class="s5btn primary" id="s5dmClose">Понятно</button></div></div></div>
@@ -8531,7 +8547,7 @@ function coverColor(item) {
   const $ = (id) => document.getElementById(id);
   const steps = Array.prototype.slice.call(root.querySelectorAll('.s5step'));
   const dots = Array.prototype.slice.call(root.querySelectorAll('#s5dots .s5d'));
-  const order = ['welcome', 'account', 'versions', 'net', 'install'];
+  const order = ['welcome', 'account', 'versions', 'net', 'profile', 'install'];
   let current = 'welcome';
   let account = null;
   let netRun = false;
@@ -8547,7 +8563,7 @@ function coverColor(item) {
     current = name;
     const idx = order.indexOf(name);
     dots.forEach((d, i) => { d.classList.toggle('on', i === idx); d.classList.toggle('done', i < idx); });
-    $('s5count').textContent = name === 'welcome' ? 'ПЕРВАЯ НАСТРОЙКА' : 'ШАГ ' + idx + ' ИЗ 4';
+    $('s5count').textContent = name === 'welcome' ? 'ПЕРВАЯ НАСТРОЙКА' : 'ШАГ ' + idx + ' ИЗ 5';
     if (name === 'versions') loadVersions();
     if (name === 'net') runNet();
     if (name === 'install') runInstall();
@@ -8575,7 +8591,9 @@ function coverColor(item) {
   $('s5netBack').addEventListener('click', () => go('versions'));
   $('s5verBack').addEventListener('click', () => go('account'));
   $('s5verNext').addEventListener('click', () => { if (chosenV) go('net'); });
-  $('s5netNext').addEventListener('click', () => { if (!installRun) go('install'); });
+  $('s5profBack').addEventListener('click', () => go('net'));
+  $('s5profNext').addEventListener('click', () => go('install'));
+  $('s5netNext').addEventListener('click', () => go('profile'));
 
   const RAW = 'https://raw.githubusercontent.com/rusty-prdc/ps5-ui-simulator/';
   const KNOWN = {
@@ -8711,7 +8729,6 @@ function coverColor(item) {
     } catch (e) {}
     set(94, 'Настройка профиля…');
     await new Promise(r => setTimeout(r, 450));
-    try { localStorage.setItem('ps5os_profile_v1', JSON.stringify({ account, at: Date.now() })); } catch (e) {}
     set(100, 'Готово');
     $('s5instTitle').textContent = 'Консоль готова';
     $('s5instLead').textContent = account === 'fresh'
@@ -8725,7 +8742,27 @@ function coverColor(item) {
     $('s5launchBtn').focus({ preventScroll: true });
   }
 
+  let avatarSrc = null;
+  (function initProfile() {
+    const box = $('s5avs');
+    const list = (typeof AVATARS !== 'undefined' ? AVATARS : []).slice(0, 12);
+    if (!box) return;
+    box.innerHTML = list.map((a, i) => {
+      const src = (typeof assetUrl === 'function') ? assetUrl(a.src) : a.src;
+      return '<button type="button" class="s5av' + (i === 0 ? ' on' : '') + '" data-src="' + a.src + '" aria-label="' + (a.name || a.id) + '"><img src="' + src + '" alt=""></button>';
+    }).join('');
+    avatarSrc = list.length ? list[0].src : null;
+    box.querySelectorAll('.s5av').forEach(btn => btn.addEventListener('click', () => {
+      avatarSrc = btn.dataset.src;
+      box.querySelectorAll('.s5av').forEach(b => b.classList.toggle('on', b === btn));
+    }));
+  })();
+
   function finish() {
+    try {
+      const nm = String(($('s5name') && $('s5name').value) || '').trim().slice(0, 20) || 'Player';
+      localStorage.setItem('ps5os_profile_v1', JSON.stringify({ account, name: nm, avatar: avatarSrc, at: Date.now() }));
+    } catch (e) {}
     try {
       if (account === 'fresh') {
         localStorage.setItem(FACTORY, '1');
@@ -8917,6 +8954,17 @@ let state = (() => {
   state.recentApps = state.recentApps.filter(id => APP_MAP[id]);
   state.favApps = state.favApps.filter(id => APP_MAP[id]);
 })();
+
+/* профиль, выбранный в мастере первого запуска */
+try {
+  const prof = JSON.parse(localStorage.getItem('ps5os_profile_v1') || 'null');
+  if (prof && prof.name) {
+    state.user.name = prof.name;
+    if (prof.avatar) state.user.avatar = prof.avatar;
+    if (state.settings) state.settings.name = prof.name;
+    localStorage.removeItem('ps5os_profile_v1');
+  }
+} catch (e) {}
 
 function save() {
   if (!_persist) return;

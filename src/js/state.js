@@ -149,6 +149,17 @@ let state = (() => {
   state.favApps = state.favApps.filter(id => APP_MAP[id]);
 })();
 
+/* профиль, выбранный в мастере первого запуска */
+try {
+  const prof = JSON.parse(localStorage.getItem('ps5os_profile_v1') || 'null');
+  if (prof && prof.name) {
+    state.user.name = prof.name;
+    if (prof.avatar) state.user.avatar = prof.avatar;
+    if (state.settings) state.settings.name = prof.name;
+    localStorage.removeItem('ps5os_profile_v1');
+  }
+} catch (e) {}
+
 function save() {
   if (!_persist) return;
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
