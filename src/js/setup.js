@@ -78,6 +78,14 @@
   .s5row.ok .s5dot{background:#3ddc97;box-shadow:0 0 12px rgba(61,220,151,.8)}
   .s5row.bad .s5dot{background:#ff7676;box-shadow:0 0 12px rgba(255,118,118,.7)}
   @keyframes s5pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .s5vlist{display:flex;flex-direction:column;gap:8px;margin-top:18px;max-height:230px;overflow:auto;max-width:720px;width:100%}
+  .s5v{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(140,180,255,.16);cursor:pointer;color:#eaf1ff;font-family:inherit;text-align:left;transition:.25s}
+  .s5v:hover{background:rgba(255,255,255,.08)}
+  .s5v.on{border-color:rgba(90,162,255,.9);background:linear-gradient(160deg,rgba(47,125,246,.22),rgba(12,24,48,.6))}
+  .s5v b{font-size:15px}
+  .s5v small{display:block;color:rgba(200,218,250,.6);font-size:12.5px;margin-top:2px}
+  .s5v__tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9fc0ff;border:1px solid rgba(140,180,255,.3);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .s5vempty{color:rgba(200,218,250,.6);font-size:14px;padding:10px 2px}
   .s5prog{margin-top:30px;max-width:720px;width:100%}
   .s5bar{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
   .s5fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2f7df6,#61b1ff);box-shadow:0 0 22px rgba(70,150,255,.8);transition:width .45s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
@@ -153,8 +161,15 @@
               <button class="s5btn primary" id="s5accNext" disabled>Продолжить</button>
             </div>
           </div>
+          <div class="s5step" data-s5step="versions">
+            <div class="s5eyebrow">Шаг 2 · Версия</div>
+            <h1 class="s5h1">Выберите версию</h1>
+            <p class="s5lead">Свежая сборка или предыдущая — можно откатиться на старую.</p>
+            <div class="s5vlist" id="s5vlist"><div class="s5vempty">Загрузка списка сборок…</div></div>
+            <div class="s5actions"><button class="s5btn ghost" id="s5verBack">Назад</button><button class="s5btn primary" id="s5verNext" disabled>Продолжить</button></div>
+          </div>
           <div class="s5step" data-s5step="net">
-            <div class="s5eyebrow">Шаг 2 · Сеть</div>
+            <div class="s5eyebrow">Шаг 3 · Сеть</div>
             <h1 class="s5h1">Подключение к интернету</h1>
             <p class="s5lead">Проверим сеть. Без интернета приложение тоже работает — каталог и игры хранятся локально.</p>
             <div class="s5net">
@@ -166,7 +181,7 @@
             </div>
           </div>
           <div class="s5step" data-s5step="install">
-            <div class="s5eyebrow">Шаг 3 · Установка</div>
+            <div class="s5eyebrow">Шаг 4 · Установка</div>
             <h1 class="s5h1" id="s5instTitle">Подготовка консоли</h1>
             <p class="s5lead" id="s5instLead">Устанавливаем интерфейс и собираем библиотеку.</p>
             <div class="s5prog">
@@ -179,7 +194,7 @@
         </div>
       </section>
     </div>
-    <div class="s5dots" id="s5dots"><span class="s5d on"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span></div>
+    <div class="s5dots" id="s5dots"><span class="s5d on"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span></div>
   </div>
   <div id="s5launch"><div class="s5lwrap"><div class="s5ring"></div><div class="s5ltxt">Запуск консоли</div></div></div>
   `;
@@ -192,7 +207,7 @@
   const $ = (id) => document.getElementById(id);
   const steps = Array.prototype.slice.call(root.querySelectorAll('.s5step'));
   const dots = Array.prototype.slice.call(root.querySelectorAll('#s5dots .s5d'));
-  const order = ['welcome', 'account', 'net', 'install'];
+  const order = ['welcome', 'account', 'versions', 'net', 'install'];
   let current = 'welcome';
   let account = null;
   let netRun = false;
@@ -208,7 +223,8 @@
     current = name;
     const idx = order.indexOf(name);
     dots.forEach((d, i) => { d.classList.toggle('on', i === idx); d.classList.toggle('done', i < idx); });
-    $('s5count').textContent = name === 'welcome' ? 'ПЕРВАЯ НАСТРОЙКА' : 'ШАГ ' + idx + ' ИЗ 3';
+    $('s5count').textContent = name === 'welcome' ? 'ПЕРВАЯ НАСТРОЙКА' : 'ШАГ ' + idx + ' ИЗ 4';
+    if (name === 'versions') loadVersions();
     if (name === 'net') runNet();
     if (name === 'install') runInstall();
   }
@@ -231,9 +247,60 @@
   });
   $('s5start').addEventListener('click', () => { if (!$('s5agree').checked) return; go('account'); });
   $('s5accBack').addEventListener('click', () => go('welcome'));
-  $('s5accNext').addEventListener('click', () => { if (account) go('net'); });
-  $('s5netBack').addEventListener('click', () => go('account'));
+  $('s5accNext').addEventListener('click', () => { if (account) go('versions'); });
+  $('s5netBack').addEventListener('click', () => go('versions'));
+  $('s5verBack').addEventListener('click', () => go('account'));
+  $('s5verNext').addEventListener('click', () => { if (chosenV) go('net'); });
   $('s5netNext').addEventListener('click', () => { if (!installRun) go('install'); });
+
+  const RAW = 'https://raw.githubusercontent.com/rusty-prdc/ps5-ui-simulator/';
+  const KNOWN = {
+    '26c0e49': { v: '1.8.0', title: 'Документы, реальная установка и мастер после сброса', date: '2026-12-03' },
+    '26749b9': { v: '1.7.0', title: 'Соглашение в настройках и переключение Игры/Медиа', date: '2026-12-03' },
+    '5a06492': { v: '1.6.0', title: 'Мастер с соглашением и условия использования', date: '2026-12-03' },
+    '1287ea7': { v: '1.5.0', title: 'Мастер первого запуска и сброс консоли', date: '2026-12-03' },
+    'dbf2ced': { v: '1.4.0', title: 'Нотификации, трофеи и FPS-оверлей', date: '2026-12-03' },
+    '877d0d5': { v: '1.3.0', title: 'Уникальные экраны загрузки игр', date: '2026-12-03' }
+  };
+  let versions = [];
+  let chosenV = null;
+  let versionsP = null;
+  function renderVersions() {
+    const list = $('s5vlist');
+    if (!versions.length) { list.innerHTML = '<div class="s5vempty">Список недоступен — будет установлена текущая сборка.</div>'; chosenV = { sha: 'main', v: 'Текущая', title: 'Локальная сборка', date: '' }; $('s5verNext').disabled = false; return; }
+    if (!chosenV || !versions.some(v => v.sha === chosenV.sha)) chosenV = versions[0];
+    list.innerHTML = versions.map((v, i) =>
+      '<button type="button" class="s5v' + (v.sha === chosenV.sha ? ' on' : '') + '" data-v="' + v.sha + '">' +
+        '<span><b>' + v.v + '</b><small>' + v.title + (v.date ? ' · ' + v.date : '') + ' · ' + v.sha + '</small></span>' +
+        '<span class="s5v__tag">' + (i === 0 ? 'Текущая' : 'Прошлая') + '</span>' +
+      '</button>'
+    ).join('');
+    list.querySelectorAll('.s5v').forEach(row => row.addEventListener('click', () => {
+      chosenV = versions.find(v => v.sha === row.dataset.v) || chosenV;
+      list.querySelectorAll('.s5v').forEach(r => r.classList.toggle('on', r === row));
+      $('s5verNext').disabled = false;
+    }));
+    $('s5verNext').disabled = false;
+  }
+  function loadVersions() {
+    if (versionsP) return versionsP;
+    versionsP = fetch('https://api.github.com/repos/rusty-prdc/ps5-ui-simulator/commits?per_page=8', { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(list => {
+        versions = (Array.isArray(list) ? list : []).slice(0, 8).map(c => {
+          const sha = String(c && c.sha || '').slice(0, 7);
+          const k = KNOWN[sha] || {};
+          return { sha, v: k.v ? k.v : sha, title: k.title || String(c && c.commit && c.commit.message || '').split('\n')[0], date: k.date || '' };
+        }).filter(v => v.sha);
+        if (!versions.length) throw new Error('empty');
+        renderVersions();
+      })
+      .catch(() => {
+        versions = Object.keys(KNOWN).map(sha => ({ sha, v: KNOWN[sha].v, title: KNOWN[sha].title, date: KNOWN[sha].date }));
+        renderVersions();
+      });
+    return versionsP;
+  }
 
   async function runNet() {
     if (netRun) return;
@@ -263,7 +330,8 @@
     installRun = true;
     const fill = $('s5fill'), pct = $('s5pct'), stage = $('s5stage');
     const set = (n, t) => { fill.style.width = n + '%'; pct.textContent = n + '%'; stage.textContent = t; };
-    const repo = 'https://raw.githubusercontent.com/rusty-prdc/ps5-ui-simulator/main/';
+    const verSha = chosenV && chosenV.sha ? chosenV.sha : 'main';
+    const repo = RAW + verSha + '/';
     let online = false, build = 0, loaded = 0, docs = false;
 
     set(2, 'Проверка компонентов…');
@@ -315,7 +383,7 @@
     } catch (e) {}
     set(88, docs ? 'Документы проверены' : 'Документы локальные');
     try {
-      localStorage.setItem('ps5os_install_v1', JSON.stringify({ at: Date.now(), account, build, loaded, online, docs, complete }));
+      localStorage.setItem('ps5os_install_v1', JSON.stringify({ at: Date.now(), account, version: verSha, build, loaded, online, docs, complete }));
     } catch (e) {}
     set(94, 'Настройка профиля…');
     await new Promise(r => setTimeout(r, 450));
