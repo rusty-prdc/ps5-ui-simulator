@@ -199,7 +199,7 @@
   const GTA_VIDEO = {
     downloading: GTA_CDN + '/a317a0825c534e78/downloading-720.mp4',
     studio: GTA_CDN + '/e72d46765bb7b65c/studio-720.mp4',
-    opening: GTA_CDN + '/d776c9efb94adcc6/opening-720.mp4',
+    opening: 'assets/gta/opening-12s.mp4',
     wasted: 'assets/gta/wasted-720.mp4'
   };
   const GTA_STEPS = ['navigation', 'type', 'subtitles', 'brightness', 'finish', 'legal', 'terms'];
@@ -430,7 +430,8 @@
     clearGtaVideo();
     phase = 'gta-film';
     gtaFilmNext = next;
-    stage.innerHTML = `<div class="gta-film"><video playsinline preload="auto" src="${src}"></video></div>`;
+    const filmSrc = (typeof assetUrl === 'function') ? assetUrl(src) : src;
+    stage.innerHTML = `<div class="gta-film"><video playsinline preload="auto" src="${filmSrc}"></video></div>`;
     const v = stage.querySelector('video');
     gtaFilmEl = v;
     const done = () => { const n = gtaFilmNext; gtaFilmNext = null; if (n) n(); };
