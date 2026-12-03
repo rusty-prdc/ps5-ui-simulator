@@ -187,7 +187,8 @@
   ];
 
   function isGtaStyle(g) {
-    return /^gta/i.test((g && g.id) || '');
+    const id = (g && g.id) || '';
+    return id === 'gta' || id === 'gta6'; /* San Andreas идёт по обычному запуску */
   }
 
   /* ======================================================================
@@ -364,6 +365,7 @@
     clearGtaVideo();
     if (window.Sfx) Sfx.loadLoop(false);
     phase = 'gta-loading';
+    startTheme(g);
     gtaReady = false;
     gtaIsV = g.id === 'gta';
     const artHtml = gtaIsV
@@ -450,8 +452,9 @@
     phase = 'gta-film';
     gtaFilmNext = next;
     const filmSrc = (typeof assetUrl === 'function') ? assetUrl(src) : src;
-    stage.innerHTML = `<div class="gta-film"><video playsinline preload="auto" src="${filmSrc}"></video></div>`;
+    stage.innerHTML = `<div class="gta-film"><video playsinline preload="auto" muted src="${filmSrc}"></video></div>`;
     const v = stage.querySelector('video');
+    v.muted = true; /* звук фильма не глушит тему на iPhone */
     gtaFilmEl = v;
     const done = () => { const n = gtaFilmNext; gtaFilmNext = null; if (n) n(); };
     v.addEventListener('ended', done);
@@ -1050,6 +1053,7 @@
     clearTimers();
     if (!overrideDur && isGtaStyle(g)) { startGtaFlow(g); return; }
     phase = 'loading';
+    startTheme(g);
     const dur = overrideDur || loadSeconds(g);
     const shots = loadShots(g);
     const stages = loadStages(g);
@@ -1344,7 +1348,6 @@
     Router.close();
     AppHost.close(true);
     Launch.game = g;
-    startTheme(g);
     Launch.active = true;
     Launch.session = 0;
     clearInterval(Launch.timer);

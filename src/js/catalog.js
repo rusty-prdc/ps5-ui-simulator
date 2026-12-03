@@ -3380,8 +3380,11 @@ const CATALOG_NEW = [
       "hero": "assets/store/heroes/gtasa.jpg",
       "logo": "assets/store/logos/gtasa.png",
       "screenshots": [
-        "assets/store/heroes/gtasa.jpg",
-        "assets/store/covers/gtasa.jpg"
+        "assets/store/shots/gtasa-1.jpg",
+        "assets/store/shots/gtasa-2.jpg",
+        "assets/store/shots/gtasa-3.jpg",
+        "assets/store/shots/gtasa-4.jpg",
+        "assets/store/heroes/gtasa.jpg"
       ],
       "editions": [],
       "store": true
