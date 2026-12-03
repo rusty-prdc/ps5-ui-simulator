@@ -202,6 +202,25 @@
     opening: 'assets/gta/opening-12s.mp4',
     wasted: 'assets/gta/wasted-720.mp4'
   };
+  /* музыкальная тема игры: заставка и меню */
+  let themeAudio = null;
+  function startTheme(g) {
+    stopTheme();
+    try {
+      const key = 'assets/audio/' + (g && g.id ? g.id : '') + '.mp3';
+      const src = (typeof ASSET_INLINE !== 'undefined' && ASSET_INLINE[key]) ? ASSET_INLINE[key] : '';
+      if (!src) return;
+      themeAudio = new Audio(src);
+      themeAudio.loop = true;
+      themeAudio.volume = 0.35;
+      const p = themeAudio.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+  function stopTheme() {
+    try { if (themeAudio) { themeAudio.pause(); themeAudio.src = ''; themeAudio = null; } } catch (e) {}
+  }
+
   const GTA_STEPS = ['navigation', 'type', 'subtitles', 'brightness', 'finish', 'legal', 'terms'];
   const GTA_OPTIONS = {
     navigation: {
@@ -1305,6 +1324,7 @@
 
   const baseClose = Launch.close.bind(Launch);
   Launch.close = function () {
+    stopTheme();
     clearTimers();
     phase = null;
     if (root) {
@@ -1324,6 +1344,7 @@
     Router.close();
     AppHost.close(true);
     Launch.game = g;
+    startTheme(g);
     Launch.active = true;
     Launch.session = 0;
     clearInterval(Launch.timer);
