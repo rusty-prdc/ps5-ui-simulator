@@ -106,6 +106,15 @@
   .s5agree{display:flex;align-items:flex-start;gap:10px;margin-top:16px;font-size:14px;color:rgba(220,232,255,.82);cursor:pointer;max-width:720px}
   .s5agree input{appearance:auto;width:18px;height:18px;margin-top:2px;accent-color:#2f7df6;cursor:pointer;flex:0 0 auto}
   .s5agree a{color:#7fb2ff;text-decoration:none;border-bottom:1px solid rgba(127,178,255,.4)}
+  .s5docs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .s5doc{appearance:none;border:1px solid rgba(140,180,255,.25);background:rgba(255,255,255,.05);color:#cfe0ff;font:13px 'Segoe UI',sans-serif;border-radius:999px;padding:7px 14px;cursor:pointer;transition:.2s}
+  .s5doc:hover{background:rgba(255,255,255,.1)}
+  #s5docmodal{position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;background:rgba(2,5,12,.72);padding:40px}
+  #s5docmodal.on{display:flex}
+  .s5dm{width:min(860px,92vw);max-height:80vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#0b1626,#060d18);border:1px solid rgba(140,180,255,.25);border-radius:18px;padding:22px}
+  .s5dm h2{font-size:20px;margin-bottom:10px;color:#eaf1ff}
+  .s5dm pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:#b9c8e4;overflow:auto;max-height:56vh;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px}
+  .s5dm__actions{display:flex;justify-content:flex-end;margin-top:12px}
   .s5hint{color:rgba(190,212,248,.45);font-size:13px;margin-top:14px}
   #s5launch{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#04070f;opacity:0;pointer-events:none;transition:opacity .5s}
   #s5launch.on{opacity:1;pointer-events:auto}
@@ -134,6 +143,11 @@
             <p class="s5lead">Перед началом примите условия использования — это займёт минуту.</p>
             <div class="s5terms">
               <div class="s5terms__body">Неофициальный фанатский симулятор интерфейса, не связан с Sony Interactive Entertainment. Исходный код — по лицензии MIT. Обложки игр, кадры и логотипы принадлежат правообладателям и используются только для демонстрации. Цены, покупки, баланс и запуск игр — имитация: никакие игры здесь не запускаются. Настройки хранятся только на вашем устройстве. 18+.</div>
+            </div>
+            <div class="s5docs">
+              <button type="button" class="s5doc" data-s5doc="terms">Соглашение</button>
+              <button type="button" class="s5doc" data-s5doc="license">Лицензия</button>
+              <button type="button" class="s5doc" data-s5doc="notice">Сторонние материалы</button>
             </div>
             <label class="s5agree"><input type="checkbox" id="s5agree"><span>Я принимаю условия <a href="https://github.com/rusty-prdc/ps5-ui-simulator/blob/main/TERMS.md" target="_blank" rel="noopener">соглашения</a> и подтверждаю, что мне 18+</span></label>
             <div class="s5actions"><button class="s5btn primary" id="s5start" disabled>Принять и продолжить</button></div>
@@ -197,6 +211,7 @@
     <div class="s5dots" id="s5dots"><span class="s5d on"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span><span class="s5d"></span></div>
   </div>
   <div id="s5launch"><div class="s5lwrap"><div class="s5ring"></div><div class="s5ltxt">Запуск консоли</div></div></div>
+  <div id="s5docmodal"><div class="s5dm"><h2 id="s5dmTitle">Документ</h2><pre id="s5dmText"></pre><div class="s5dm__actions"><button class="s5btn primary" id="s5dmClose">Понятно</button></div></div></div>
   `;
 
   const root = document.createElement('div');
@@ -416,6 +431,16 @@
     setTimeout(() => { location.reload(); }, 700);
   }
 
+  root.querySelectorAll('[data-s5doc]').forEach(btn => btn.addEventListener('click', () => {
+    const kind = btn.getAttribute('data-s5doc');
+    const d = window.PS5_DOCS || {};
+    const titles = { terms: 'Пользовательское соглашение', license: 'Лицензия MIT', notice: 'Сторонние материалы' };
+    $('s5dmTitle').textContent = titles[kind] || 'Документ';
+    $('s5dmText').textContent = String(d[kind] || 'Документ недоступен');
+    $('s5docmodal').classList.add('on');
+  }));
+  $('s5dmClose').addEventListener('click', () => $('s5docmodal').classList.remove('on'));
+  $('s5docmodal').addEventListener('click', (e) => { if (e.target === $('s5docmodal')) $('s5docmodal').classList.remove('on'); });
   $('s5launchBtn').addEventListener('click', finish);
 
   document.addEventListener('keydown', (e) => {

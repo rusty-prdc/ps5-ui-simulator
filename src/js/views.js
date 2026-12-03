@@ -460,7 +460,8 @@
           <p class="gpdesc" style="margin-top:.6rem;color:var(--muted-2)">Учебный проект-имитация интерфейса PlayStation 5. Автор — XPRODC. Не является официальным программным обеспечением Sony Interactive Entertainment. Названия игр, приложений и брендов принадлежат их правообладателям и используются в иллюстративных целях.</p>
         </div>`)
         + group('Характеристики', `${setRow('Процессор', 'AMD Zen 2 · 8 ядер · 3,5 ГГц', '')}${setRow('Графика', 'AMD RDNA 2 · 10,28 ТФЛОПС', '')}${setRow('Память', '16 ГБ GDDR6 · 448 ГБ/с', '')}${setRow('Накопитель', 'SSD 825 ГБ · 5,5 ГБ/с', '')}`)
-        + group('Благодарности', `${setRow('Автор', 'XPRODC', '')}${setRow('Соавтор', 'Cloud', '')}`);
+        + group('Благодарности', `${setRow('Автор', 'XPRODC', '')}${setRow('Соавтор', 'Cloud', '')}`)
+        + group('Документы', `${setRow('Пользовательское соглашение', 'TERMS.md · условия использования', '<button class="btn btn--ghost btn--sm" data-doc="terms">Открыть</button>')}${setRow('Лицензия MIT', 'LICENSE · условия для кода', '<button class="btn btn--ghost btn--sm" data-doc="license">Открыть</button>')}${setRow('Сторонние материалы', 'NOTICE · права правообладателей', '<button class="btn btn--ghost btn--sm" data-doc="notice">Открыть</button>')}`);
     }
     return '';
   }

@@ -404,12 +404,10 @@ const Extras = (() => {
       <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
-      <div class="setrow"><div class="setrow__txt"><b>Пользовательское соглашение</b><span>TERMS.md · условия использования</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="terms">Открыть</button></div>
-      <div class="setrow"><div class="setrow__txt"><b>Лицензия MIT</b><span>LICENSE · условия для кода</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="license">Открыть</button></div>
-      <div class="setrow"><div class="setrow__txt"><b>Сторонние материалы</b><span>NOTICE · права правообладателей</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="notice">Открыть</button></div>
       <div class="setrow"><div class="setrow__txt"><b>Сброс настроек</b><span>Вернуть настройки или начать консоль с нуля</span></div><button class="btn btn--ghost btn--sm" data-extra-factory>${icon('restart')} Сбросить</button></div>
     </div>`;
     inner.appendChild(group);
+    root.querySelectorAll('[data-doc]').forEach(b => b.addEventListener('click', () => docDialog(b.dataset.doc)));
     group.querySelectorAll('[data-extra-acc]').forEach(b => b.addEventListener('click', () => {
       state.settings.accent = b.dataset.extraAcc;
       save();
@@ -438,7 +436,6 @@ const Extras = (() => {
       toast(state.settings.gamepad !== false ? 'Геймпад включён' : 'Геймпад выключен', 'controller', 1600);
     });
     group.querySelector('[data-extra-factory]')?.addEventListener('click', factoryDialog);
-    group.querySelectorAll('[data-extra-doc]').forEach(b => b.addEventListener('click', () => docDialog(b.dataset.extraDoc)));
   }
 
   /* просмотр документов проекта */
