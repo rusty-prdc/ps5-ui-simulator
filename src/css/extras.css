@@ -381,6 +381,58 @@
   }
 }
 
+/* Компактный Control Center на коротком ландшафте (телефоны, узкие окна) */
+@media (max-height: 700px) {
+  .layer--quick .layer__panel {
+    margin: 0 1.4rem calc(1.4rem + var(--sa-bottom, 0px));
+  }
+  .quickmenu {
+    padding: .75rem .9rem;
+    border-radius: 1.1rem;
+    max-height: calc(100vh - 2.8rem - var(--sa-bottom, 0px));
+    max-height: calc(100dvh - 2.8rem - var(--sa-bottom, 0px));
+  }
+  .quickmenu__head {
+    padding: 0 .2rem .5rem;
+    margin-bottom: .5rem;
+    gap: .6rem;
+  }
+  .quickmenu__head strong { font-size: .85rem; }
+  .quickmenu__head small { font-size: .64rem; }
+  .quickmenu__net { font-size: .64rem; }
+  .quickmenu__net .ico { width: .85rem; height: .85rem; }
+  .quickmenu__grid {
+    gap: .4rem;
+    margin-bottom: .5rem;
+  }
+  .quickmenu__grid--quick { grid-template-columns: repeat(8, 1fr); }
+  .quickmenu__grid:not(.quickmenu__grid--quick) { grid-template-columns: repeat(6, 1fr); }
+  .quickitem {
+    padding: .5rem;
+    gap: .25rem;
+    border-radius: .7rem;
+  }
+  .quickitem__ico {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: .5rem;
+  }
+  .quickitem__ico .ico { width: .85rem; height: .85rem; }
+  .quickitem span:last-child { font-size: .66rem; }
+  .quickmenu__grid--quick .quickitem { padding: .5rem; }
+  .quickmenu__grid--quick .quickitem > span:not(.quickitem__ico) { font-size: .64rem; }
+  .quickitem small { font-size: .54rem; }
+  .quickmenu__foot {
+    gap: .45rem;
+    padding: .35rem .2rem 0;
+  }
+  .quickmenu__row { gap: .55rem; font-size: .72rem; }
+  .quickmenu__row .ico { width: .9rem; height: .9rem; }
+  .quickmenu__row b { width: 1.7rem; font-size: .7rem; }
+  .quickmenu__ok { font-size: .66rem; }
+  .volslider { max-width: 8rem; }
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,

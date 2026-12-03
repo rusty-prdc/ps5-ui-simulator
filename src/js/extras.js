@@ -41,7 +41,7 @@ const Extras = (() => {
     'spotify:Night Drive': { app: 'spotify', title: 'Night Drive', pct: 23 }
   };
   state.user.wallpaper = state.user.wallpaper && WALLPAPERS[state.user.wallpaper] ? state.user.wallpaper : 'aurora';
-  if (typeof state.settings.uiSounds === 'undefined') state.settings.uiSounds = false;
+  if (typeof state.settings.uiSounds === 'undefined') state.settings.uiSounds = true;
   if (typeof state.settings.gamepad === 'undefined') state.settings.gamepad = true;
   if (typeof state.settings.musicPlaying === 'undefined') state.settings.musicPlaying = true;
   if (typeof state.settings.micMuted === 'undefined') state.settings.micMuted = false;
@@ -509,6 +509,7 @@ const Extras = (() => {
       e.preventDefault();
       e.stopPropagation();
       moveFocus(root, e.key);
+      if (window.Sfx) Sfx.nav();
       return;
     }
     if (e.key === 'Enter') {
@@ -524,29 +525,69 @@ const Extras = (() => {
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
+      if (window.Sfx) Sfx.back();
       if (window.Layer && Layer.isOpen) Layer.close();
       else if (window.Router && Router.stack.length) Router.back();
     }
   }, true);
 
-  function playTone() {
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.frequency.value = 780;
-      o.type = 'sine';
-      g.gain.value = 0.035;
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start();
-      o.stop(audioCtx.currentTime + 0.045);
-    } catch (e) {}
-  }
+  /* Оригинальные звуки PS: мягкие щелчки навигации, select/back, чайм PS-кнопки */
+  const Sfx = {
+    ctx: null,
+    ensure() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        this.ctx = audioCtx;
+        return audioCtx;
+      } catch (e) { return null; }
+    },
+    vol(v) {
+      const master = 0.45 + Math.min(100, Math.max(0, state.settings.volume || 70)) / 100 * 0.55;
+      return v * master;
+    },
+    blip(f0, f1, dur, v, type, delay) {
+      if (!state.settings.uiSounds) return;
+      const ctx = this.ensure();
+      if (!ctx) return;
+      try {
+        const t = ctx.currentTime + (delay || 0);
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(f0, t);
+        if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, this.vol(v)), t + 0.007);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.03);
+      } catch (e) {}
+    },
+    /* переход по элементам — короткий мягкий тик */
+    nav() { this.blip(1150, 820, 0.05, 0.026, 'sine'); },
+    /* подтверждение — светлый всплеск вверх */
+    select() { this.blip(640, 1040, 0.09, 0.04, 'triangle'); },
+    /* отмена/назад — мягкий спад вниз */
+    back() { this.blip(760, 430, 0.1, 0.036, 'sine'); },
+    /* ошибка — приглушённый короткий импульс */
+    error() { this.blip(320, 210, 0.12, 0.045, 'square'); },
+    /* чайм PS-кнопки — двухнотный, как на консоли */
+    ps() {
+      if (!state.settings.uiSounds) return;
+      this.blip(587.33, 587.33, 0.32, 0.045, 'sine', 0);
+      this.blip(1174.66, 1174.66, 0.3, 0.014, 'sine', 0);
+      this.blip(880, 880, 0.5, 0.04, 'sine', 0.13);
+      this.blip(1760, 1760, 0.45, 0.012, 'sine', 0.13);
+    }
+  };
+  window.Sfx = Sfx;
+
   document.addEventListener('click', (e) => {
     if (!state.settings.uiSounds) return;
     if (!e.target.closest('button, .btn, .segchip, .iconbtn, .settings__item')) return;
-    playTone();
+    if (e.target.closest('#psBtn')) return; /* чайм играет Power.menu() */
+    Sfx.select();
   }, true);
 
   const padPrev = {};

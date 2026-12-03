@@ -321,6 +321,7 @@ const Lock = {
 const Power = {
   menu() {
     Layer.close();
+    if (window.Sfx) Sfx.ps();
     const rest = state.settings.restMode;
     Layer.open(`
       <div class="quickmenu">

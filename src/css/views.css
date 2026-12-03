@@ -53,6 +53,9 @@
   width:100%;max-width:46rem;margin-left:auto;border-radius:1.3rem;padding:1.1rem;
   background:linear-gradient(170deg,rgba(26,40,74,.9),rgba(8,14,30,.94));
   border:1px solid rgba(255,255,255,.14);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);
+  max-height:calc(100vh - 4.4rem - var(--sa-bottom,0px));
+  max-height:calc(100dvh - 4.4rem - var(--sa-bottom,0px));
+  overflow-y:auto;overscroll-behavior:contain;
 }
 .quickmenu__head{display:flex;align-items:center;gap:.8rem;padding:.2rem .3rem .8rem;border-bottom:1px solid var(--line-2);margin-bottom:.8rem}
 .quickmenu__head strong{display:block;font-size:.95rem;font-weight:600}
