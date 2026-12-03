@@ -22,6 +22,8 @@ function startServer(opts) {
   const uiFile = opts.uiFile;
   const mediaDir = opts.mediaDir;
   const api = opts.api;
+  const onSetupComplete = opts.onSetupComplete;
+  const setupFile = path.join(__dirname, 'setup.html');
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
@@ -36,6 +38,13 @@ function startServer(opts) {
         html = html.includes(marker) ? html.replace(marker, inject + '\n' + marker) : html.replace('</head>', inject + '</head>');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         res.end(html);
+        return;
+      }
+
+      if (req.method === 'GET' && p === '/setup') {
+        if (!fs.existsSync(setupFile)) { res.writeHead(404); res.end('setup not found'); return; }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(fs.readFileSync(setupFile, 'utf8'));
         return;
       }
 
@@ -79,6 +88,12 @@ function startServer(opts) {
       if (p === '/api/launch' && req.method === 'POST') {
         const body = await readBody(req);
         sendJson(res, 200, api.launch(body));
+        return;
+      }
+      if (p === '/api/setup/complete' && req.method === 'POST') {
+        const body = await readBody(req);
+        const result = onSetupComplete ? await onSetupComplete(body) : { ok: true };
+        sendJson(res, 200, result);
         return;
       }
 

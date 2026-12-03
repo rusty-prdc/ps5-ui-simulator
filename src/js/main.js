@@ -165,7 +165,8 @@
     applyPrefs();
     Home.init();
     wireStatic();
-    Boot.start();
+    /* стартовая установка (OOBE) держит консоль до завершения мастерa */
+    if (!window.__PS5_OOBE) Boot.start();
     Saver.reset();
     setTimeout(() => { if (Boot.active) toast('Нажмите Enter, чтобы выбрать профиль', 'user', 2600); }, 5200);
   }

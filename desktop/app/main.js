@@ -12,7 +12,15 @@ if (process.platform === 'win32') app.setAppUserModelId('os.xprodc.ps5ui');
 const userData = app.getPath('userData');
 const mediaDir = path.join(userData, 'media');
 const libFile = path.join(userData, 'library.json');
+const settingsFile = path.join(userData, 'settings.json');
 const uiFile = path.join(__dirname, 'ui', 'index.html');
+
+function readSettings() {
+  try { return JSON.parse(fs.readFileSync(settingsFile, 'utf8')); } catch (e) { return {}; }
+}
+function writeSettings(s) {
+  try { fs.writeFileSync(settingsFile, JSON.stringify(s, null, 2)); } catch (e) {}
+}
 
 fs.mkdirSync(mediaDir, { recursive: true });
 
@@ -140,7 +148,20 @@ const api = {
 
 async function createWindow() {
   await api.scan();
-  const { port } = await startServer({ uiFile, mediaDir, api, port: Number(process.env.PS5UI_PORT) || 0 });
+  const { port } = await startServer({
+    uiFile, mediaDir, api,
+    port: Number(process.env.PS5UI_PORT) || 0,
+    onSetupComplete(body) {
+      const account = body && body.account === 'fresh' ? 'fresh' : 'default';
+      const s = readSettings();
+      s.setupDone = true;
+      s.account = account;
+      s.setupAt = Date.now();
+      writeSettings(s);
+      if (win && !win.isDestroyed()) win.loadURL('http://127.0.0.1:' + port + '/?ps5=' + account);
+      return { ok: true, account };
+    }
+  });
   console.log('PS5UI listening on http://127.0.0.1:' + port);
   win = new BrowserWindow({
     width: 1600,
@@ -153,7 +174,8 @@ async function createWindow() {
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   });
-  win.loadURL('http://127.0.0.1:' + port + '/');
+  const settings = readSettings();
+  win.loadURL('http://127.0.0.1:' + port + (settings.setupDone ? '/' : '/setup'));
   win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(({ url }) => {
     require('electron').shell.openExternal(url);

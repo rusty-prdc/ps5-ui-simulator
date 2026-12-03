@@ -2,6 +2,24 @@ const LS_KEY = 'ps5os_state_v2';
 const FACTORY_KEY = 'ps5os_factory_v1';
 const INITIAL_LIBRARY = ['gta6', 'gta','minecraft','fortnite','roblox','fc','spiderman2','gow','tlou2','cod','gt7','hogwarts','rdr2','cyberpunk','re4','astro'];
 
+/* параметры запуска: ?ps5=fresh (новый PS5 с нуля) / ?ps5=default (дефолт с играми).
+   При явном параметре стартовая установка (OOBE) не показывается. */
+(() => {
+  try {
+    const p = new URLSearchParams(location.search).get('ps5');
+    if (p !== 'fresh' && p !== 'default') return;
+    if (p === 'fresh') {
+      localStorage.setItem(FACTORY_KEY, '1');
+      localStorage.removeItem(LS_KEY + '_def');
+    } else {
+      localStorage.removeItem(FACTORY_KEY);
+      localStorage.setItem(LS_KEY + '_def', '1');
+    }
+    /* убираем параметр из URL, чтобы F5 не повторял сброс */
+    history.replaceState(null, '', location.pathname + location.hash);
+  } catch (e) {}
+})();
+
 function defaultState() {
   return {
     user: {
@@ -61,10 +79,19 @@ function freshState() {
 let _persist = true;
 let _factory = false;
 try { _factory = localStorage.getItem(FACTORY_KEY) === '1'; } catch (e) {}
+let _default = false;
+try { _default = localStorage.getItem(LS_KEY + '_def') === '1'; } catch (e) {}
 let state = (() => {
   if (_factory) {
     try { localStorage.removeItem(FACTORY_KEY); } catch (e) {}
     return freshState();
+  }
+  if (_default) {
+    /* дефолтная консоль: игры предустановлены, мастер не показываем */
+    try { localStorage.removeItem(LS_KEY + '_def'); } catch (e) {}
+    const s = defaultState();
+    s.setupDone = true;
+    return s;
   }
   try {
     const raw = localStorage.getItem(LS_KEY);
