@@ -404,7 +404,9 @@ const Extras = (() => {
       <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
-      <div class="setrow"><div class="setrow__txt"><b>Соглашение</b><span>Условия использования, лицензия и права правообладателей</span></div><button class="btn btn--ghost btn--sm" data-extra-terms>Открыть</button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Пользовательское соглашение</b><span>TERMS.md · условия использования</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="terms">Открыть</button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Лицензия MIT</b><span>LICENSE · условия для кода</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="license">Открыть</button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Сторонние материалы</b><span>NOTICE · права правообладателей</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="notice">Открыть</button></div>
       <div class="setrow"><div class="setrow__txt"><b>Сброс настроек</b><span>Вернуть настройки или начать консоль с нуля</span></div><button class="btn btn--ghost btn--sm" data-extra-factory>${icon('restart')} Сбросить</button></div>
     </div>`;
     inner.appendChild(group);
@@ -436,7 +438,25 @@ const Extras = (() => {
       toast(state.settings.gamepad !== false ? 'Геймпад включён' : 'Геймпад выключен', 'controller', 1600);
     });
     group.querySelector('[data-extra-factory]')?.addEventListener('click', factoryDialog);
-    group.querySelector('[data-extra-terms]')?.addEventListener('click', termsDialog);
+    group.querySelectorAll('[data-extra-doc]').forEach(b => b.addEventListener('click', () => docDialog(b.dataset.extraDoc)));
+  }
+
+  /* просмотр документов проекта */
+  function docDialog(kind) {
+    const d = window.PS5_DOCS || {};
+    const titles = { terms: 'Пользовательское соглашение', license: 'Лицензия MIT', notice: 'Сторонние материалы' };
+    const urls = { terms: d.termsUrl, license: d.licenseUrl, notice: d.noticeUrl };
+    const text = String(d[kind] || 'Документ недоступен');
+    const esc = (t) => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    Layer.open('<div class="notifpanel">' +
+      '<div class="dlm__head"><div><p class="eyebrow">Документы</p><h2>' + (titles[kind] || 'Документ') + '</h2></div><button class="iconbtn" data-tcclose aria-label="Закрыть">' + icon('x') + '</button></div>' +
+      '<pre class="doc-pre">' + esc(text) + '</pre>' +
+      '<div class="tc-links"><a class="btn btn--ghost btn--sm" href="' + (d.repo || 'https://github.com/rusty-prdc/ps5-ui-simulator') + '" target="_blank" rel="noopener">GitHub проекта</a>' + (urls[kind] ? '<a class="btn btn--ghost btn--sm" href="' + urls[kind] + '" target="_blank" rel="noopener">Открыть на GitHub</a>' : '') + '</div>' +
+      '<div class="fr-actions"><button class="btn btn--primary" data-tcclose>Понятно</button></div>' +
+    '</div>', {
+      cls: 'layer--center',
+      onMount(el) { el.querySelectorAll('[data-tcclose]').forEach(b => b.addEventListener('click', () => Layer.close())); }
+    });
   }
 
   /* соглашение внутри игры */

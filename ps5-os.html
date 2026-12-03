@@ -2966,6 +2966,8 @@ body[data-wallpaper="mono"] #ambient {
 .tc-body{display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55;color:var(--txt2,#b9c8e4);margin:8px 0 16px;max-height:46vh;overflow:auto}
 .tc-body p{margin:0}
 .tc-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+.doc-pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:var(--txt2,#b9c8e4);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;max-height:52vh;overflow:auto;margin:8px 0 14px}
 </style>
 <style>/* ===== запуск игры ===== */
 .gb { position: fixed; inset: 0; z-index: 1400; background: #000; display: none; }
@@ -8565,40 +8567,79 @@ function coverColor(item) {
     $('s5netNext').textContent = ok ? 'Продолжить' : 'Продолжить без сети';
   }
 
-  function runInstall() {
+  async function runInstall() {
     if (installRun) return;
     installRun = true;
-    const stages = [
-      [0, 18, 'Проверка компонентов…'],
-      [18, 46, 'Установка интерфейса…'],
-      [46, 72, 'Настройка профиля…'],
-      [72, 92, 'Сбор библиотеки…'],
-      [92, 100, 'Почти готово…']
-    ];
-    const total = 5200;
-    const t0 = performance.now();
-    const iv = setInterval(() => {
-      const f = Math.min(1, (performance.now() - t0) / total);
-      const pct = Math.round(f * 100);
-      const stage = stages.find((s) => pct >= s[0] && pct < s[1]) || stages[stages.length - 1];
-      $('s5fill').style.width = pct + '%';
-      $('s5pct').textContent = pct + '%';
-      $('s5stage').textContent = stage[2];
-      if (f >= 1) {
-        clearInterval(iv);
-        $('s5fill').style.width = '100%';
-        $('s5pct').textContent = '100%';
-        $('s5stage').textContent = 'Готово';
-        $('s5instTitle').textContent = 'Консоль готова';
-        $('s5instLead').textContent = account === 'fresh'
-          ? 'Новый аккаунт создан: библиотека пустая, игры — из магазина.'
-          : 'Профиль по умолчанию готов: игры уже в библиотеке.';
-        $('s5doneInfo').textContent = account === 'fresh' ? 'Библиотека пустая' : 'Игры по умолчанию на месте';
-        $('s5done').classList.add('on');
-        $('s5instActions').hidden = false;
-        $('s5launchBtn').focus({ preventScroll: true });
+    const fill = $('s5fill'), pct = $('s5pct'), stage = $('s5stage');
+    const set = (n, t) => { fill.style.width = n + '%'; pct.textContent = n + '%'; stage.textContent = t; };
+    const repo = 'https://raw.githubusercontent.com/rusty-prdc/ps5-ui-simulator/main/';
+    let online = false, build = 0, loaded = 0, docs = false;
+
+    set(2, 'Проверка компонентов…');
+    try {
+      if (navigator.onLine !== false) {
+        await Promise.race([
+          fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', cache: 'no-store' }),
+          new Promise((_, rej) => setTimeout(rej, 5000))
+        ]);
+        online = true;
       }
-    }, 80);
+    } catch (e) {}
+    set(10, online ? 'Сеть подключена' : 'Сеть недоступна — локальная установка');
+
+    if (online) {
+      try {
+        const head = await fetch(repo + 'ps5-os.html', { method: 'HEAD', cache: 'no-store' });
+        if (head.ok) build = Number(head.headers.get('content-length')) || 0;
+      } catch (e) {}
+    }
+    set(18, build ? 'Сборка · ' + (build / 1048576).toFixed(1) + ' МБ' : 'Локальная сборка');
+
+    if (online) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 25000);
+      try {
+        const r = await fetch(repo + 'ps5-os.html', { cache: 'no-store', signal: ctrl.signal });
+        if (r.ok && r.body) {
+          const total = Number(r.headers.get('content-length')) || build;
+          const reader = r.body.getReader();
+          while (true) {
+            const step = await reader.read();
+            if (step.done) break;
+            loaded += step.value.length;
+            if (total) set(18 + Math.round(loaded / total * 58), 'Загрузка сборки… ' + (loaded / 1048576).toFixed(1) + ' МБ');
+            if (loaded > 45 * 1048576) break;
+          }
+          try { await reader.cancel(); } catch (e) {}
+        }
+      } catch (e) {}
+      clearTimeout(timer);
+    }
+
+    const complete = build > 0 && loaded >= build - 65536;
+    set(80, complete ? 'Сборка загружена · ' + (loaded / 1048576).toFixed(1) + ' МБ' : (loaded ? 'Загружено ' + (loaded / 1048576).toFixed(1) + ' МБ' : 'Локальная установка'));
+    try {
+      const r = await fetch(repo + 'TERMS.md', { cache: 'no-store' });
+      docs = r.ok;
+    } catch (e) {}
+    set(88, docs ? 'Документы проверены' : 'Документы локальные');
+    try {
+      localStorage.setItem('ps5os_install_v1', JSON.stringify({ at: Date.now(), account, build, loaded, online, docs, complete }));
+    } catch (e) {}
+    set(94, 'Настройка профиля…');
+    await new Promise(r => setTimeout(r, 450));
+    try { localStorage.setItem('ps5os_profile_v1', JSON.stringify({ account, at: Date.now() })); } catch (e) {}
+    set(100, 'Готово');
+    $('s5instTitle').textContent = 'Консоль готова';
+    $('s5instLead').textContent = account === 'fresh'
+      ? 'Новый аккаунт создан: библиотека пустая, игры — из магазина.'
+      : 'Профиль по умолчанию готов: игры уже в библиотеке.';
+    $('s5doneInfo').textContent = complete
+      ? 'Сборка ' + (loaded / 1048576).toFixed(1) + ' МБ · ' + (docs ? 'документы проверены' : 'документы локальные')
+      : (loaded ? 'Частичная загрузка · локальная установка' : (online ? 'Локальная сборка' : 'Офлайн-установка'));
+    $('s5done').classList.add('on');
+    $('s5instActions').hidden = false;
+    $('s5launchBtn').focus({ preventScroll: true });
   }
 
   function finish() {
@@ -8791,6 +8832,7 @@ function save() {
 
 /* сброс до заводских: чистим все ключи ps5os_* и уходим в первый запуск */
 function factoryReset() {
+  _persist = false; /* не даём beforeunload сохранить профиль заново */
   try {
     const kill = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -13933,7 +13975,18 @@ window.Downloads = Downloads;
   };
 })();
 </script>
-<script>const Extras = (() => {
+<script>/* Документы проекта для экрана «Настройки → Система» */
+window.PS5_DOCS = {
+ "repo": "https://github.com/rusty-prdc/ps5-ui-simulator",
+ "termsUrl": "https://github.com/rusty-prdc/ps5-ui-simulator/blob/main/TERMS.md",
+ "licenseUrl": "https://github.com/rusty-prdc/ps5-ui-simulator/blob/main/LICENSE",
+ "noticeUrl": "https://github.com/rusty-prdc/ps5-ui-simulator/blob/main/NOTICE",
+ "terms": "# Пользовательское соглашение PS5 UI Simulator\n\nДата публикации: 3 декабря 2026 г.\n\nНастоящее соглашение регулирует использование проекта **PS5 UI Simulator** — неофициального\nдемонстрационного симулятора интерфейса консоли, распространяемого бесплатно (далее — «Проект»).\nЗапуская Проект и проходя первичную настройку, вы подтверждаете, что прочитали и принимаете\nусловия ниже.\n\n## 1. Статус проекта\n\nПроект является некоммерческой фанатской работой и демонстрацией интерфейса. Проект **не связан\nс Sony Interactive Entertainment**, не одобрен ею и не является официальным продуктом PlayStation.\nНазвания PlayStation, PS5, DualSense и PlayStation Studios принадлежат Sony Interactive\nEntertainment.\n\n## 2. Лицензия на код\n\nИсходный код Проекта распространяется по лицензии MIT (см. файл `LICENSE`). Вы можете\nиспользовать, изменять и распространять код при условии сохранения уведомления об авторских\nправах и текста лицензии.\n\n## 3. Материалы третьих лиц\n\nОбложки игр, кадры, логотипы студий и издателей, названия игр и иные товарные знаки являются\nобъектами исключительных прав соответствующих правообладателей (см. файл `NOTICE`). Они\nиспользуются исключительно в демонстрационных целях для оформления симулятора и **не передаются\nпо лицензии MIT**. Если вы являетесь правообладателем и хотите убрать материалы — откройте issue\nв репозитории; материалы будут удалены.\n\n## 4. Демонстрационный характер\n\n- Цены, скидки, баланс кошелька и «покупки» — визуальная имитация, реальные платежи не проводятся.\n- Кнопки запуска игр и загрузки демонстрируют интерфейс; **никакие игры здесь не запускаются**.\n- Библиотека, друзья, уведомления и медиа — демонстрационные данные.\n\n## 5. Данные пользователя\n\nНастройки, профиль и прогресс сохраняются локально на устройстве пользователя (в хранилище\nбраузера или приложения). Проект не собирает и не передаёт персональные данные на серверы.\nПриложение может обращаться к сети для проверки подключения; отказ от сети не мешает работе.\n\n## 6. Возраст\n\nПроект предназначен для пользователей 18 лет и старше: в интерфейсе демонстрируются материалы\nигры GTA VI и других проектов с возрастными ограничениями.\n\n## 7. Отказ от гарантий и ответственность\n\nПроект предоставляется «как есть», без гарантий работоспособности и пригодности для конкретных\nцелей. Авторы не несут ответственности за любой ущерб, возникший в результате использования\nПроекта, в пределах, допускаемых законом.\n\n## 8. Изменения и контакты\n\nСоглашение может обновляться; актуальная версия публикуется в репозитории\n[rusty-prdc/ps5-ui-simulator](https://github.com/rusty-prdc/ps5-ui-simulator).\nВопросы и обращения — через Issues репозитория.\n",
+ "license": "MIT License\n\nCopyright (c) 2026 Stepa\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+ "notice": "Сторонние материалы\n===================\n\nЛицензия MIT (см. LICENSE) распространяется только на исходный код проекта.\n\nОбложки игр, кадры из игр, логотипы студий и издателей, названия игр и иные\nтоварные знаки, включённые в проект, являются объектами исключительных прав\nсоответствующих правообладателей. Они используются исключительно в\nдемонстрационных целях — для оформления некоммерческого симулятора\nинтерфейса, и не передаются по лицензии MIT.\n\nПравообладатели, в частности:\n\n- Sony Interactive Entertainment (PlayStation, PS5, DualSense, PlayStation Studios);\n- Rockstar Games / Take-Two Interactive;\n- Insomniac Games, Naughty Dog, Santa Monica Studio, Sucker Punch, Guerrilla Games;\n- CD Projekt Red, Capcom, Square Enix, Bandai Namco, Ubisoft, Electronic Arts,\n  Activision, Warner Bros. Games, Epic Games, Mojang, Roblox и другие.\n\nПроект не связан с Sony Interactive Entertainment и не одобрен ею. Если вы\nявляетесь правообладателем и хотите убрать материалы — откройте issue в\nрепозитории, материалы будут удалены.\n"
+};
+</script>
+ <script>const Extras = (() => {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmtMin = (m) => {
     m = Math.max(0, Math.round(m || 0));
@@ -14339,7 +14392,9 @@ window.Downloads = Downloads;
       <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
-      <div class="setrow"><div class="setrow__txt"><b>Соглашение</b><span>Условия использования, лицензия и права правообладателей</span></div><button class="btn btn--ghost btn--sm" data-extra-terms>Открыть</button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Пользовательское соглашение</b><span>TERMS.md · условия использования</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="terms">Открыть</button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Лицензия MIT</b><span>LICENSE · условия для кода</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="license">Открыть</button></div>
+      <div class="setrow"><div class="setrow__txt"><b>Сторонние материалы</b><span>NOTICE · права правообладателей</span></div><button class="btn btn--ghost btn--sm" data-extra-doc="notice">Открыть</button></div>
       <div class="setrow"><div class="setrow__txt"><b>Сброс настроек</b><span>Вернуть настройки или начать консоль с нуля</span></div><button class="btn btn--ghost btn--sm" data-extra-factory>${icon('restart')} Сбросить</button></div>
     </div>`;
     inner.appendChild(group);
@@ -14371,7 +14426,25 @@ window.Downloads = Downloads;
       toast(state.settings.gamepad !== false ? 'Геймпад включён' : 'Геймпад выключен', 'controller', 1600);
     });
     group.querySelector('[data-extra-factory]')?.addEventListener('click', factoryDialog);
-    group.querySelector('[data-extra-terms]')?.addEventListener('click', termsDialog);
+    group.querySelectorAll('[data-extra-doc]').forEach(b => b.addEventListener('click', () => docDialog(b.dataset.extraDoc)));
+  }
+
+  /* просмотр документов проекта */
+  function docDialog(kind) {
+    const d = window.PS5_DOCS || {};
+    const titles = { terms: 'Пользовательское соглашение', license: 'Лицензия MIT', notice: 'Сторонние материалы' };
+    const urls = { terms: d.termsUrl, license: d.licenseUrl, notice: d.noticeUrl };
+    const text = String(d[kind] || 'Документ недоступен');
+    const esc = (t) => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    Layer.open('<div class="notifpanel">' +
+      '<div class="dlm__head"><div><p class="eyebrow">Документы</p><h2>' + (titles[kind] || 'Документ') + '</h2></div><button class="iconbtn" data-tcclose aria-label="Закрыть">' + icon('x') + '</button></div>' +
+      '<pre class="doc-pre">' + esc(text) + '</pre>' +
+      '<div class="tc-links"><a class="btn btn--ghost btn--sm" href="' + (d.repo || 'https://github.com/rusty-prdc/ps5-ui-simulator') + '" target="_blank" rel="noopener">GitHub проекта</a>' + (urls[kind] ? '<a class="btn btn--ghost btn--sm" href="' + urls[kind] + '" target="_blank" rel="noopener">Открыть на GitHub</a>' : '') + '</div>' +
+      '<div class="fr-actions"><button class="btn btn--primary" data-tcclose>Понятно</button></div>' +
+    '</div>', {
+      cls: 'layer--center',
+      onMount(el) { el.querySelectorAll('[data-tcclose]').forEach(b => b.addEventListener('click', () => Layer.close())); }
+    });
   }
 
   /* соглашение внутри игры */

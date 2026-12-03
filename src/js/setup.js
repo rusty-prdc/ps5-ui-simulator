@@ -258,40 +258,79 @@
     $('s5netNext').textContent = ok ? 'Продолжить' : 'Продолжить без сети';
   }
 
-  function runInstall() {
+  async function runInstall() {
     if (installRun) return;
     installRun = true;
-    const stages = [
-      [0, 18, 'Проверка компонентов…'],
-      [18, 46, 'Установка интерфейса…'],
-      [46, 72, 'Настройка профиля…'],
-      [72, 92, 'Сбор библиотеки…'],
-      [92, 100, 'Почти готово…']
-    ];
-    const total = 5200;
-    const t0 = performance.now();
-    const iv = setInterval(() => {
-      const f = Math.min(1, (performance.now() - t0) / total);
-      const pct = Math.round(f * 100);
-      const stage = stages.find((s) => pct >= s[0] && pct < s[1]) || stages[stages.length - 1];
-      $('s5fill').style.width = pct + '%';
-      $('s5pct').textContent = pct + '%';
-      $('s5stage').textContent = stage[2];
-      if (f >= 1) {
-        clearInterval(iv);
-        $('s5fill').style.width = '100%';
-        $('s5pct').textContent = '100%';
-        $('s5stage').textContent = 'Готово';
-        $('s5instTitle').textContent = 'Консоль готова';
-        $('s5instLead').textContent = account === 'fresh'
-          ? 'Новый аккаунт создан: библиотека пустая, игры — из магазина.'
-          : 'Профиль по умолчанию готов: игры уже в библиотеке.';
-        $('s5doneInfo').textContent = account === 'fresh' ? 'Библиотека пустая' : 'Игры по умолчанию на месте';
-        $('s5done').classList.add('on');
-        $('s5instActions').hidden = false;
-        $('s5launchBtn').focus({ preventScroll: true });
+    const fill = $('s5fill'), pct = $('s5pct'), stage = $('s5stage');
+    const set = (n, t) => { fill.style.width = n + '%'; pct.textContent = n + '%'; stage.textContent = t; };
+    const repo = 'https://raw.githubusercontent.com/rusty-prdc/ps5-ui-simulator/main/';
+    let online = false, build = 0, loaded = 0, docs = false;
+
+    set(2, 'Проверка компонентов…');
+    try {
+      if (navigator.onLine !== false) {
+        await Promise.race([
+          fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', cache: 'no-store' }),
+          new Promise((_, rej) => setTimeout(rej, 5000))
+        ]);
+        online = true;
       }
-    }, 80);
+    } catch (e) {}
+    set(10, online ? 'Сеть подключена' : 'Сеть недоступна — локальная установка');
+
+    if (online) {
+      try {
+        const head = await fetch(repo + 'ps5-os.html', { method: 'HEAD', cache: 'no-store' });
+        if (head.ok) build = Number(head.headers.get('content-length')) || 0;
+      } catch (e) {}
+    }
+    set(18, build ? 'Сборка · ' + (build / 1048576).toFixed(1) + ' МБ' : 'Локальная сборка');
+
+    if (online) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 25000);
+      try {
+        const r = await fetch(repo + 'ps5-os.html', { cache: 'no-store', signal: ctrl.signal });
+        if (r.ok && r.body) {
+          const total = Number(r.headers.get('content-length')) || build;
+          const reader = r.body.getReader();
+          while (true) {
+            const step = await reader.read();
+            if (step.done) break;
+            loaded += step.value.length;
+            if (total) set(18 + Math.round(loaded / total * 58), 'Загрузка сборки… ' + (loaded / 1048576).toFixed(1) + ' МБ');
+            if (loaded > 45 * 1048576) break;
+          }
+          try { await reader.cancel(); } catch (e) {}
+        }
+      } catch (e) {}
+      clearTimeout(timer);
+    }
+
+    const complete = build > 0 && loaded >= build - 65536;
+    set(80, complete ? 'Сборка загружена · ' + (loaded / 1048576).toFixed(1) + ' МБ' : (loaded ? 'Загружено ' + (loaded / 1048576).toFixed(1) + ' МБ' : 'Локальная установка'));
+    try {
+      const r = await fetch(repo + 'TERMS.md', { cache: 'no-store' });
+      docs = r.ok;
+    } catch (e) {}
+    set(88, docs ? 'Документы проверены' : 'Документы локальные');
+    try {
+      localStorage.setItem('ps5os_install_v1', JSON.stringify({ at: Date.now(), account, build, loaded, online, docs, complete }));
+    } catch (e) {}
+    set(94, 'Настройка профиля…');
+    await new Promise(r => setTimeout(r, 450));
+    try { localStorage.setItem('ps5os_profile_v1', JSON.stringify({ account, at: Date.now() })); } catch (e) {}
+    set(100, 'Готово');
+    $('s5instTitle').textContent = 'Консоль готова';
+    $('s5instLead').textContent = account === 'fresh'
+      ? 'Новый аккаунт создан: библиотека пустая, игры — из магазина.'
+      : 'Профиль по умолчанию готов: игры уже в библиотеке.';
+    $('s5doneInfo').textContent = complete
+      ? 'Сборка ' + (loaded / 1048576).toFixed(1) + ' МБ · ' + (docs ? 'документы проверены' : 'документы локальные')
+      : (loaded ? 'Частичная загрузка · локальная установка' : (online ? 'Локальная сборка' : 'Офлайн-установка'));
+    $('s5done').classList.add('on');
+    $('s5instActions').hidden = false;
+    $('s5launchBtn').focus({ preventScroll: true });
   }
 
   function finish() {

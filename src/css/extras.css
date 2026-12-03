@@ -602,3 +602,5 @@ body[data-wallpaper="mono"] #ambient {
 .tc-body{display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55;color:var(--txt2,#b9c8e4);margin:8px 0 16px;max-height:46vh;overflow:auto}
 .tc-body p{margin:0}
 .tc-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+.doc-pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:var(--txt2,#b9c8e4);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;max-height:52vh;overflow:auto;margin:8px 0 14px}

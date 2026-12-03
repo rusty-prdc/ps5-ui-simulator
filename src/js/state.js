@@ -156,6 +156,7 @@ function save() {
 
 /* сброс до заводских: чистим все ключи ps5os_* и уходим в первый запуск */
 function factoryReset() {
+  _persist = false; /* не даём beforeunload сохранить профиль заново */
   try {
     const kill = [];
     for (let i = 0; i < localStorage.length; i++) {
