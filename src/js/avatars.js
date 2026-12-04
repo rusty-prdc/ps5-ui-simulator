@@ -55,7 +55,7 @@ function avatarById(id) { return AVATARS.find(a => a.id === id) || null; }
 function avatarSrc(user) {
   if (!user) return '';
   const v = user.avatar || user.id || '';
-  if (v.startsWith('assets/')) return v;
+  if (v.startsWith('assets/') || v.startsWith('data:') || v.startsWith('blob:')) return v;
   const a = avatarById(v);
   return a ? a.src : '';
 }

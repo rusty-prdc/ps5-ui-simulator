@@ -24,9 +24,10 @@ const Home = (() => {
   function tileHTML(item, active) {
     if (mode === 'games') {
       const fav = isFav(item.id);
+      const qr = (state.quickResume || []).some(x => x && x.id === item.id);
       return `<button class="tile ${active ? 'is-active' : ''}" data-game="${item.id}" role="option" aria-selected="${active}" aria-label="${item.title}">
         <span class="tile__frame">${coverArt(item)}
-          ${fav ? `<span class="tile__badge"><span class="tile__tag tile__tag--fav">${icon('heart')}</span></span>` : ''}
+          ${fav || qr ? `<span class="tile__badge">${fav ? `<span class="tile__tag tile__tag--fav">${icon('heart')}</span>` : ''}${qr ? `<span class="tile__tag tile__tag--qr" title="Quick Resume">${icon('play')}</span>` : ''}</span>` : ''}
         </span>
       </button>`;
     }

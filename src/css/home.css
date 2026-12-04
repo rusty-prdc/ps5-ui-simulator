@@ -180,6 +180,7 @@
 .tile__tag .ico{width:.8rem;height:.8rem}
 .tile__tag--fav{color:#ff8fa3}
 .tile__tag--fav .ico svg{fill:currentColor}
+.tile__tag--qr{color:#7dff9b}
 .tile.is-active .cover__title{font-size:1.02rem}
 .tile.is-active .cover__studio{font-size:.5rem}
 .tile.is-active .cover__glyph{font-size:5.6rem}

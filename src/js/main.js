@@ -152,6 +152,8 @@
       e.preventDefault(); Power.menu();
     } else if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault(); Home.setMode(Home.mode === 'games' ? 'media' : 'games', { focus: true });
+    } else if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault(); if (window.Create) Create.open();
     }
   });
 

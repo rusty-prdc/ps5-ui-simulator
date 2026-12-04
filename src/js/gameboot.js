@@ -1339,7 +1339,11 @@
     baseClose();
   };
 
+  let pendingFast = false;
+
   Launch.start = function (id) {
+    const fast = pendingFast;
+    pendingFast = false;
     const g = getGame(id);
     if (!g) return;
     ensureRoot();
@@ -1356,10 +1360,24 @@
     OS.classList.remove('has-view');
     OS.classList.remove('is-paused');
     root.classList.add('is-on');
-    showOsLaunch(g);
+    if (fast) {
+      /* Quick Resume: мимо экранов загрузки PS5 — сразу в игру */
+      if (isGtaStyle(g)) startGtaFlow(g);
+      else runLoading(g, 1.8);
+    } else {
+      showOsLaunch(g);
+    }
   };
 
   window.GameBoot = {
+    /* быстрый вход в недавнюю сессию (Quick Resume) */
+    resume(id) {
+      const g = getGame(id);
+      if (!g) return;
+      pendingFast = true;
+      Launch.start(id);
+      toast('Quick Resume · ' + g.title, 'play');
+    },
     navRoot() {
       if (!Launch.active) return null;
       if (phase === 'menu') return document.getElementById('gbMenu');

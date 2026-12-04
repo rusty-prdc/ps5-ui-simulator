@@ -75,7 +75,7 @@
     const cats = [['all', 'Все'], ['fantasy', 'Фэнтези'], ['anime', 'Аниме'], ['game', 'Игры'], ['animals', 'Животные'], ['abstract', 'Абстракция'], ['minimal', 'Минимализм'], ['art', 'Арт']];
     Layer.open(`<div class="ap">
       <div class="ap__head"><div><p class="eyebrow">Профиль</p><h2>Коллекция аватаров</h2><p>${AVATARS.length} образов для вашего профиля и друзей.</p></div><button class="iconbtn" data-apclose>${icon('x')}</button></div>
-      <div class="ap__cats">${cats.map(([id, label], i) => `<button class="segchip ${i === 0 ? 'is-on' : ''}" data-apcat="${id}">${label}</button>`).join('')}</div>
+      <div class="ap__cats">${cats.map(([id, label], i) => `<button class="segchip ${i === 0 ? 'is-on' : ''}" data-apcat="${id}">${label}</button>`).join('')}<label class="segchip ap__upl">${icon('camera')} Своё фото<input type="file" accept="image/*" hidden data-apfile></label></div>
       <div class="ap__grid" data-apgrid></div>
     </div>`, { cls: 'layer--center layer--wide', onMount(el) {
       let cat = 'all';
@@ -99,6 +99,24 @@
         toast('Аватар обновлён', 'check');
       });
       el.querySelector('[data-apclose]').addEventListener('click', () => Layer.close());
+      const fileInput = el.querySelector('[data-apfile]');
+      fileInput?.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          fitImage(rd.result, 256, 256, 0.85, (url) => {
+            if (!url) { toast('Не удалось обработать изображение', 'info'); return; }
+            state.user.avatar = url;
+            SESSION.avatar = url;
+            save(); Home.refresh();
+            if (Router.stack.some(x => x.name === 'profile')) Router.render();
+            Layer.close();
+            toast('Аватар обновлён', 'check');
+          });
+        };
+        rd.readAsDataURL(f);
+      });
       render();
       paintIcons(el);
     } });

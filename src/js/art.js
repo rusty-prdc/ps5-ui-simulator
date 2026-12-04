@@ -35,6 +35,26 @@ function assetUrl(src) {
   return (typeof ASSET_INLINE !== 'undefined' && ASSET_INLINE[src]) ? ASSET_INLINE[src] : src;
 }
 
+/* Обрезка картинки по центру под размер tw×th → data: URL (для своих аватаров и обоев) */
+function fitImage(src, tw, th, quality, cb) {
+  const img = new Image();
+  img.onload = function () {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = tw; cv.height = th;
+      const ctx = cv.getContext('2d');
+      const sc = Math.max(tw / img.width, th / img.height);
+      const dw = img.width * sc, dh = img.height * sc;
+      ctx.fillStyle = '#0b1322';
+      ctx.fillRect(0, 0, tw, th);
+      ctx.drawImage(img, (tw - dw) / 2, (th - dh) / 2, dw, dh);
+      cb(cv.toDataURL('image/jpeg', quality || 0.85));
+    } catch (e) { cb(''); }
+  };
+  img.onerror = function () { cb(''); };
+  img.src = src;
+}
+
 function coverArt(item, opts = {}) {
   const a = artOf(item);
   const isHero = !!opts.hero;

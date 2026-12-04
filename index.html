@@ -892,6 +892,7 @@ kbd{
 .tile__tag .ico{width:.8rem;height:.8rem}
 .tile__tag--fav{color:#ff8fa3}
 .tile__tag--fav .ico svg{fill:currentColor}
+.tile__tag--qr{color:#7dff9b}
 .tile.is-active .cover__title{font-size:1.02rem}
 .tile.is-active .cover__studio{font-size:.5rem}
 .tile.is-active .cover__glyph{font-size:5.6rem}
@@ -1607,6 +1608,8 @@ input[type=range]::-moz-range-thumb{width:1.1rem;height:1.1rem;border-radius:50%
 .ap__head p{font-size:.78rem;color:var(--muted)}
 .ap__head .iconbtn{margin-left:auto}
 .ap__cats{display:flex;gap:.35rem;flex-wrap:wrap;margin:.7rem 0}
+.ap__upl{cursor:pointer}
+.ap__upl .ico{width:.95rem;height:.95rem}
 .ap__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.2rem,1fr));gap:.7rem;max-height:58vh;overflow:auto;padding:.2rem .3rem .2rem .2rem}
 .ap__item{display:flex;flex-direction:column;gap:.25rem;align-items:flex-start;text-align:left;padding:.3rem;border-radius:.8rem;border:1px solid transparent;background:rgba(255,255,255,.035);transition:background .2s,border-color .2s,transform .2s}
 .ap__item:hover{background:rgba(255,255,255,.08);transform:translateY(-.15rem)}
@@ -2426,6 +2429,60 @@ html,body{overflow-x:hidden}
 .wall-ocean { background: linear-gradient(135deg, #03111a, #00b4d8); }
 .wall-sunset { background: linear-gradient(135deg, #160808, #ff7850); }
 .wall-mono { background: linear-gradient(135deg, #08090c, #9aa4b2); }
+
+.wall-swatch--custom {
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .06);
+  color: #cfe0ff;
+  cursor: pointer;
+  overflow: hidden;
+}
+.wall-swatch--custom .ico { width: 1rem; height: 1rem; }
+
+/* ===== Панель Create ===== */
+.create { width: min(46rem, 92vw); }
+.create__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: .9rem; }
+.create__head h2 { margin: .1rem 0 0; font-size: 1.15rem; }
+.create__head p:not(.eyebrow) { font-size: .74rem; color: var(--muted); }
+.create__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; }
+.ccard {
+  display: flex; flex-direction: column; gap: .35rem; align-items: flex-start; text-align: left;
+  padding: .85rem .8rem; border-radius: 1rem; color: inherit;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09);
+  transition: background .2s, border-color .2s, transform .2s var(--ease);
+}
+.ccard:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); transform: translateY(-2px); }
+.ccard__ico { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: .7rem; background: rgba(90, 162, 255, .18); color: #9cc6ff; }
+.ccard__ico .ico { width: 1.15rem; height: 1.15rem; }
+.ccard b { font-size: .8rem; font-weight: 600; }
+.ccard small { font-size: .66rem; color: var(--muted); }
+.ccard.is-on { border-color: rgba(255, 90, 110, .6); background: rgba(255, 90, 110, .12); }
+.ccard.is-on .ccard__ico { background: rgba(255, 90, 110, .25); color: #ff9aa8; }
+@media (max-width: 760px) { .create__grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* ===== Activity-карточки в Control Center ===== */
+.qma { display: grid; grid-template-columns: 1.7fr 1fr; gap: .6rem; margin: 0 0 .85rem; }
+.qma__card {
+  display: flex; align-items: center; gap: .7rem; padding: .6rem .7rem; border-radius: 1rem;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09);
+  color: inherit; text-align: left; min-width: 0;
+  transition: background .2s, border-color .2s, transform .2s var(--ease);
+}
+.qma__card:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); transform: translateY(-1px); }
+.qma__art { width: 3rem; height: 3.9rem; border-radius: .5rem; overflow: hidden; flex: none; background: #0b1322; }
+.qma__art .cover { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.qma__art .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qma__ico { width: 3rem; height: 3rem; border-radius: .8rem; display: grid; place-items: center; flex: none; background: rgba(255, 255, 255, .08); color: #9cc6ff; }
+.qma__ico .ico { width: 1.3rem; height: 1.3rem; }
+.qma__txt { display: flex; flex-direction: column; gap: .1rem; min-width: 0; flex: 1; }
+.qma__txt small { font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; color: #8fc0ff; }
+.qma__txt b { font-size: .84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qma__txt span { font-size: .66rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qma__go { width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(90, 162, 255, .28); color: #9cc6ff; }
+.qma__go .ico { width: 1rem; height: 1rem; }
+.qma__card--dl .qma__go { background: rgba(255, 255, 255, .1); color: #cfe0ff; }
+@media (max-width: 760px) { .qma { grid-template-columns: 1fr; } }
 
 .quickmenu__grid--quick {
   grid-template-columns: repeat(4, 1fr);
@@ -3647,6 +3704,7 @@ body[data-wallpaper="mono"] #ambient {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 5.4h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.24.6.82 1 1.47 1H21a2 2 0 1 1 0 4h-.1c-.65 0-1.23.4-1.47 1z"/>',
   play: '<path d="M8 5.3v13.4a1 1 0 0 0 1.54.84l10.2-6.7a1 1 0 0 0 0-1.68L9.54 4.46A1 1 0 0 0 8 5.3z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.6" fill="currentColor" stroke="none"/>',
   heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>',
   chevronRight: '<path d="m9 5 7 7-7 7"/>',
   chevronLeft: '<path d="m15 5-7 7 7 7"/>',
@@ -7482,7 +7540,7 @@ function avatarById(id) { return AVATARS.find(a => a.id === id) || null; }
 function avatarSrc(user) {
   if (!user) return '';
   const v = user.avatar || user.id || '';
-  if (v.startsWith('assets/')) return v;
+  if (v.startsWith('assets/') || v.startsWith('data:') || v.startsWith('blob:')) return v;
   const a = avatarById(v);
   return a ? a.src : '';
 }
@@ -7961,6 +8019,26 @@ function artOf(item) {
 function assetUrl(src) {
   if (!src) return '';
   return (typeof ASSET_INLINE !== 'undefined' && ASSET_INLINE[src]) ? ASSET_INLINE[src] : src;
+}
+
+/* Обрезка картинки по центру под размер tw×th → data: URL (для своих аватаров и обоев) */
+function fitImage(src, tw, th, quality, cb) {
+  const img = new Image();
+  img.onload = function () {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = tw; cv.height = th;
+      const ctx = cv.getContext('2d');
+      const sc = Math.max(tw / img.width, th / img.height);
+      const dw = img.width * sc, dh = img.height * sc;
+      ctx.fillStyle = '#0b1322';
+      ctx.fillRect(0, 0, tw, th);
+      ctx.drawImage(img, (tw - dw) / 2, (th - dh) / 2, dw, dh);
+      cb(cv.toDataURL('image/jpeg', quality || 0.85));
+    } catch (e) { cb(''); }
+  };
+  img.onerror = function () { cb(''); };
+  img.src = src;
 }
 
 function coverArt(item, opts = {}) {
@@ -9356,6 +9434,37 @@ const Power = {
     Layer.close();
     if (window.Sfx) Sfx.ps();
     const rest = state.settings.restMode;
+    /* Activity-карточки: последняя игра (Quick Resume) и активные загрузки */
+    const activityHTML = (() => {
+      const ids = Object.keys(state.lastPlayed || {}).sort((a, b) => state.lastPlayed[b] - state.lastPlayed[a]);
+      const g = ids.length ? getGame(ids[0]) : null;
+      const dl = window.Downloads ? Downloads.activeCount() : 0;
+      if (!g && !dl) return '';
+      const mins = +(state.playtime && state.playtime[g ? g.id : ''] || 0);
+      const hrs = mins >= 60 ? (mins / 60).toFixed(1).replace('.', ',') + ' ч' : mins + ' мин';
+      const ts = g ? state.lastPlayed[g.id] : 0;
+      const d = ts ? Date.now() - ts : 0;
+      const ago = !ts ? '' : d < 60000 ? 'только что'
+        : d < 3600000 ? Math.round(d / 60000) + ' мин назад'
+        : d < 86400000 ? Math.round(d / 3600000) + ' ч назад'
+        : Math.round(d / 86400000) + ' дн назад';
+      let html = '<div class="qma">';
+      if (g) {
+        html += `<button class="qma__card qma__card--game" data-qmresume="${g.id}">
+          <span class="qma__art">${coverArt(g, { compact: true, plain: true })}</span>
+          <span class="qma__txt"><small>Quick Resume</small><b>${g.title}</b><span>Пройдено ${g.progress || 0}% · ${hrs} · ${ago}</span></span>
+          <span class="qma__go">${icon('play')}</span>
+        </button>`;
+      }
+      if (dl) {
+        html += `<button class="qma__card qma__card--dl" data-qmdl>
+          <span class="qma__ico">${icon('download')}</span>
+          <span class="qma__txt"><small>Сейчас</small><b>Загрузки</b><span>${dl} в работе</span></span>
+          <span class="qma__go">${icon('chevronRight')}</span>
+        </button>`;
+      }
+      return html + '</div>';
+    })();
     Layer.open(`
       <div class="quickmenu">
         <div class="quickmenu__head">
@@ -9363,6 +9472,7 @@ const Power = {
           <div><strong id="quickName">${SESSION.name}</strong><small>${SESSION.guest ? 'Гостевой профиль' : 'Уровень ' + SESSION.level}</small></div>
           <span class="quickmenu__net">${icon('wifi')} Wi-Fi</span>
         </div>
+        ${activityHTML}
         <div class="quickmenu__grid quickmenu__grid--quick">
           <button class="quickitem" data-quick="downloads">
             <span class="quickitem__ico">${icon('download')}</span><span>Загрузки</span><small>${window.Downloads ? Downloads.activeCount() + ' в работе' : 'нет'}</small>
@@ -9383,7 +9493,7 @@ const Power = {
             <span class="quickitem__ico">${icon('bell')}</span><span>Уведомления</span><small>${unreadCount()} новых</small>
           </button>
           <button class="quickitem" data-quick="capture">
-            <span class="quickitem__ico">${icon('camera')}</span><span>Снимок экрана</span><small>${state.captures || 0} в галерее</small>
+            <span class="quickitem__ico">${icon('camera')}</span><span>Создать</span><small>${state.captures || 0} снимков</small>
           </button>
           <button class="quickitem" data-quick="trophies">
             <span class="quickitem__ico">${icon('trophy')}</span><span>Трофеи</span><small>последняя игра</small>
@@ -9456,11 +9566,7 @@ const Power = {
           if (st) st.textContent = Perf.on ? 'FPS включён' : 'FPS выключен';
         }
         else if (q === 'trophies') { Layer.close(); if (window.Extras) Extras.openTrophiesForLast(); }
-        else if (q === 'capture') {
-          state.captures = (state.captures || 0) + 1; save();
-          btn.querySelector('small').textContent = state.captures + ' в галерее';
-          toast('Снимок сохранён в галерею', 'camera');
-        } else if (q === 'music') {
+        else if (q === 'capture') { Layer.close(); if (window.Create) Create.open(); } else if (q === 'music') {
           state.settings.musicPlaying = state.settings.musicPlaying === false; save();
           btn.querySelector('small').textContent = state.settings.musicPlaying ? 'играет' : 'пауза';
           btn.querySelector('.quickitem__ico').innerHTML = icon(state.settings.musicPlaying ? 'pause' : 'play');
@@ -9471,6 +9577,20 @@ const Power = {
           toast(state.settings.micMuted ? 'Микрофон выключен' : 'Микрофон включён', 'controller');
         }
       });
+    });
+    layer.querySelectorAll('[data-qmresume]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.qmresume;
+        Layer.close();
+        setTimeout(() => {
+          if (window.GameBoot && GameBoot.resume) GameBoot.resume(id);
+          else Launch.start(id);
+        }, 120);
+      });
+    });
+    layer.querySelector('[data-qmdl]')?.addEventListener('click', () => {
+      Layer.close();
+      if (window.Downloads) Downloads.openManager();
     });
     const slider = layer.querySelector('[data-volslider]');
     slider?.addEventListener('click', (e) => {
@@ -9685,7 +9805,7 @@ const Launch = {
     const g = this.game;
     this.game = null;
     setTimeout(() => toast(`${g ? g.title : 'Игра'} — приложение закрыто`, 'x'), 250);
-    if (window.Home) Home.focusSelected();
+    if (window.Home) { Home.refresh(); Home.focusSelected(); }
   }
 };
 
@@ -9747,9 +9867,10 @@ window.Boot = Boot; window.Router = Router; window.Lock = Lock; window.Power = P
   function tileHTML(item, active) {
     if (mode === 'games') {
       const fav = isFav(item.id);
+      const qr = (state.quickResume || []).some(x => x && x.id === item.id);
       return `<button class="tile ${active ? 'is-active' : ''}" data-game="${item.id}" role="option" aria-selected="${active}" aria-label="${item.title}">
         <span class="tile__frame">${coverArt(item)}
-          ${fav ? `<span class="tile__badge"><span class="tile__tag tile__tag--fav">${icon('heart')}</span></span>` : ''}
+          ${fav || qr ? `<span class="tile__badge">${fav ? `<span class="tile__tag tile__tag--fav">${icon('heart')}</span>` : ''}${qr ? `<span class="tile__tag tile__tag--qr" title="Quick Resume">${icon('play')}</span>` : ''}</span>` : ''}
         </span>
       </button>`;
     }
@@ -11222,7 +11343,7 @@ root.querySelector('[data-speed]')?.addEventListener('click', () => toast('Ск�
     const cats = [['all', 'Все'], ['fantasy', 'Фэнтези'], ['anime', 'Аниме'], ['game', 'Игры'], ['animals', 'Животные'], ['abstract', 'Абстракция'], ['minimal', 'Минимализм'], ['art', 'Арт']];
     Layer.open(`<div class="ap">
       <div class="ap__head"><div><p class="eyebrow">Профиль</p><h2>Коллекция аватаров</h2><p>${AVATARS.length} образов для вашего профиля и друзей.</p></div><button class="iconbtn" data-apclose>${icon('x')}</button></div>
-      <div class="ap__cats">${cats.map(([id, label], i) => `<button class="segchip ${i === 0 ? 'is-on' : ''}" data-apcat="${id}">${label}</button>`).join('')}</div>
+      <div class="ap__cats">${cats.map(([id, label], i) => `<button class="segchip ${i === 0 ? 'is-on' : ''}" data-apcat="${id}">${label}</button>`).join('')}<label class="segchip ap__upl">${icon('camera')} Своё фото<input type="file" accept="image/*" hidden data-apfile></label></div>
       <div class="ap__grid" data-apgrid></div>
     </div>`, { cls: 'layer--center layer--wide', onMount(el) {
       let cat = 'all';
@@ -11246,6 +11367,24 @@ root.querySelector('[data-speed]')?.addEventListener('click', () => toast('Ск�
         toast('Аватар обновлён', 'check');
       });
       el.querySelector('[data-apclose]').addEventListener('click', () => Layer.close());
+      const fileInput = el.querySelector('[data-apfile]');
+      fileInput?.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          fitImage(rd.result, 256, 256, 0.85, (url) => {
+            if (!url) { toast('Не удалось обработать изображение', 'info'); return; }
+            state.user.avatar = url;
+            SESSION.avatar = url;
+            save(); Home.refresh();
+            if (Router.stack.some(x => x.name === 'profile')) Router.render();
+            Layer.close();
+            toast('Аватар обновлён', 'check');
+          });
+        };
+        rd.readAsDataURL(f);
+      });
       render();
       paintIcons(el);
     } });
@@ -12480,6 +12619,8 @@ window.Downloads = Downloads;
       e.preventDefault(); Power.menu();
     } else if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault(); Home.setMode(Home.mode === 'games' ? 'media' : 'games', { focus: true });
+    } else if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault(); if (window.Create) Create.open();
     }
   });
 
@@ -13851,7 +13992,11 @@ window.Downloads = Downloads;
     baseClose();
   };
 
+  let pendingFast = false;
+
   Launch.start = function (id) {
+    const fast = pendingFast;
+    pendingFast = false;
     const g = getGame(id);
     if (!g) return;
     ensureRoot();
@@ -13868,10 +14013,24 @@ window.Downloads = Downloads;
     OS.classList.remove('has-view');
     OS.classList.remove('is-paused');
     root.classList.add('is-on');
-    showOsLaunch(g);
+    if (fast) {
+      /* Quick Resume: мимо экранов загрузки PS5 — сразу в игру */
+      if (isGtaStyle(g)) startGtaFlow(g);
+      else runLoading(g, 1.8);
+    } else {
+      showOsLaunch(g);
+    }
   };
 
   window.GameBoot = {
+    /* быстрый вход в недавнюю сессию (Quick Resume) */
+    resume(id) {
+      const g = getGame(id);
+      if (!g) return;
+      pendingFast = true;
+      Launch.start(id);
+      toast('Quick Resume · ' + g.title, 'play');
+    },
     navRoot() {
       if (!Launch.active) return null;
       if (phase === 'menu') return document.getElementById('gbMenu');
@@ -13936,15 +14095,27 @@ window.PS5_DOCS = {
     'netflix:Stranger Things': { app: 'netflix', title: 'Stranger Things', pct: 67 },
     'spotify:Night Drive': { app: 'spotify', title: 'Night Drive', pct: 23 }
   };
-  state.user.wallpaper = state.user.wallpaper && WALLPAPERS[state.user.wallpaper] ? state.user.wallpaper : 'aurora';
+  state.user.wallpaper = state.user.wallpaper && (WALLPAPERS[state.user.wallpaper] || (state.user.wallpaper === 'custom' && state.user.wallpaperCustom)) ? state.user.wallpaper : 'aurora';
   if (typeof state.settings.uiSounds === 'undefined') state.settings.uiSounds = true;
   if (typeof state.settings.gamepad === 'undefined') state.settings.gamepad = true;
   if (typeof state.settings.musicPlaying === 'undefined') state.settings.musicPlaying = true;
   if (typeof state.settings.micMuted === 'undefined') state.settings.micMuted = false;
   state.captures = state.captures || 0;
+  state.quickResume = Array.isArray(state.quickResume) ? state.quickResume.filter(x => x && x.id) : [];
+  state.recording = state.recording || 0;
+  state.streaming = !!state.streaming;
 
   function applyWallpaper() {
-    document.body.dataset.wallpaper = state.user.wallpaper || 'aurora';
+    const w = state.user.wallpaper || 'aurora';
+    document.body.dataset.wallpaper = w;
+    const amb = document.getElementById('ambient');
+    if (amb) {
+      if (w === 'custom' && state.user.wallpaperCustom) {
+        amb.style.background = `center / cover no-repeat url(${state.user.wallpaperCustom})`;
+      } else {
+        amb.style.background = '';
+      }
+    }
   }
   applyWallpaper();
 
@@ -13962,6 +14133,10 @@ window.PS5_DOCS = {
     endSession();
     session = { id, at: Date.now() };
     state.lastPlayed[id] = Date.now();
+    /* Quick Resume: недавняя сессия доступна для быстрого входа */
+    state.quickResume = (state.quickResume || []).filter(x => x && x.id !== id);
+    state.quickResume.unshift({ id, at: Date.now() });
+    state.quickResume = state.quickResume.slice(0, 5);
     save();
   }
 
@@ -14296,7 +14471,7 @@ window.PS5_DOCS = {
     const group = document.createElement('div');
     group.dataset.extraAppearance = '1';
     group.innerHTML = `<div class="set-group extra-appearance"><h3>Оформление и управление</h3>
-      <div class="setrow"><div class="setrow__txt"><b>Обои главного экрана</b><span>Фон интерфейса</span></div><div class="wallpapers">${Object.entries(WALLPAPERS).map(([k]) => `<button class="wall-swatch wall-${k} ${state.user.wallpaper === k ? 'is-on' : ''}" data-extra-wall="${k}" title="${k}"></button>`).join('')}</div></div>
+      <div class="setrow"><div class="setrow__txt"><b>Обои главного экрана</b><span>Фон интерфейса</span></div><div class="wallpapers">${Object.entries(WALLPAPERS).map(([k]) => `<button class="wall-swatch wall-${k} ${state.user.wallpaper === k ? 'is-on' : ''}" data-extra-wall="${k}" title="${k}"></button>`).join('')}<label class="wall-swatch wall-swatch--custom ${state.user.wallpaper === 'custom' ? 'is-on' : ''}" title="Свои обои">${icon('plus')}<input type="file" accept="image/*" hidden data-extra-wallfile></label></div></div>
       <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
@@ -14315,8 +14490,27 @@ window.PS5_DOCS = {
       save();
       applyWallpaper();
       group.querySelectorAll('[data-extra-wall]').forEach(x => x.classList.toggle('is-on', x === b));
+      group.querySelector('.wall-swatch--custom')?.classList.remove('is-on');
       toast('Обои изменены', 'display', 1600);
     }));
+    group.querySelector('[data-extra-wallfile]')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        fitImage(rd.result, 1280, 720, 0.8, (url) => {
+          if (!url) { toast('Не удалось обработать изображение', 'info'); return; }
+          state.user.wallpaperCustom = url;
+          state.user.wallpaper = 'custom';
+          save();
+          applyWallpaper();
+          group.querySelectorAll('[data-extra-wall]').forEach(x => x.classList.remove('is-on'));
+          group.querySelector('.wall-swatch--custom')?.classList.add('is-on');
+          toast('Свои обои применены', 'display', 1800);
+        });
+      };
+      rd.readAsDataURL(f);
+    });
     group.querySelector('[data-extra-sounds]')?.addEventListener('click', (e) => {
       state.settings.uiSounds = !state.settings.uiSounds;
       save();
@@ -14716,7 +14910,100 @@ window.PS5_DOCS = {
 
 window.Extras = Extras;
 </script>
- <script>(() => {
+ <script>/* ===== Панель Create: снимок, запись клипа, трансляция, музыка, галерея ===== */
+const Create = (() => {
+
+  function shot() {
+    state.captures = (state.captures || 0) + 1;
+    save();
+    toast('Снимок сохранён в галерею', 'screenshot');
+  }
+
+  function recordToggle() {
+    if (state.recording) {
+      const sec = Math.max(1, Math.round((Date.now() - state.recording) / 1000));
+      state.recording = 0;
+      state.captures = (state.captures || 0) + 1;
+      save();
+      toast(`Клип сохранён · ${sec} с`, 'film');
+    } else {
+      state.recording = Date.now();
+      save();
+      toast('Запись клипа началась', 'film');
+    }
+  }
+
+  function streamToggle() {
+    state.streaming = !state.streaming;
+    save();
+    toast(state.streaming ? 'Трансляция началась' : 'Трансляция завершена', 'tv');
+  }
+
+  function musicToggle() {
+    state.settings.musicPlaying = state.settings.musicPlaying === false;
+    save();
+    toast(state.settings.musicPlaying ? 'Музыка играет' : 'Музыка на паузе', 'music');
+  }
+
+  function openGallery() {
+    Layer.close();
+    setTimeout(() => {
+      if (window.AppHost && typeof getApp === 'function' && getApp('gallery')) AppHost.open('gallery');
+      else if (window.Router) Router.open('apps');
+    }, 120);
+  }
+
+  function open() {
+    const rec = state.recording ? Math.max(1, Math.round((Date.now() - state.recording) / 1000)) : 0;
+    Layer.open(`<div class="create">
+      <div class="create__head">
+        <div><p class="eyebrow">Быстрое действие</p><h2>Create</h2></div>
+        <button class="iconbtn" data-cclose aria-label="Закрыть">${icon('x')}</button>
+      </div>
+      <div class="create__grid">
+        <button class="ccard" data-cact="shot">
+          <span class="ccard__ico">${icon('screenshot')}</span>
+          <b>Снимок экрана</b><small>${state.captures || 0} в галерее</small>
+        </button>
+        <button class="ccard ${state.recording ? 'is-on' : ''}" data-cact="rec">
+          <span class="ccard__ico">${icon(state.recording ? 'stop' : 'film')}</span>
+          <b>${state.recording ? 'Остановить запись' : 'Записать клип'}</b>
+          <small>${state.recording ? 'запись ' + rec + ' с' : 'последние 30 секунд'}</small>
+        </button>
+        <button class="ccard ${state.streaming ? 'is-on' : ''}" data-cact="stream">
+          <span class="ccard__ico">${icon('tv')}</span>
+          <b>Трансляция</b><small>${state.streaming ? 'в эфире' : 'начать эфир'}</small>
+        </button>
+        <button class="ccard" data-cact="music">
+          <span class="ccard__ico">${icon(state.settings.musicPlaying === false ? 'play' : 'pause')}</span>
+          <b>Музыка</b><small>${state.settings.musicPlaying === false ? 'на паузе' : 'играет'}</small>
+        </button>
+        <button class="ccard" data-cact="gallery">
+          <span class="ccard__ico">${icon('film')}</span>
+          <b>Недавние снимки</b><small>открыть галерею</small>
+        </button>
+      </div>
+    </div>`, {
+      cls: 'layer--quick',
+      onMount(el) {
+        el.querySelector('[data-cclose]')?.addEventListener('click', () => Layer.close());
+        el.querySelectorAll('[data-cact]').forEach(b => b.addEventListener('click', () => {
+          const a = b.dataset.cact;
+          if (a === 'shot') { shot(); Layer.close(); }
+          else if (a === 'rec') { recordToggle(); Layer.close(); }
+          else if (a === 'stream') { streamToggle(); Layer.close(); }
+          else if (a === 'music') { musicToggle(); Layer.close(); }
+          else if (a === 'gallery') openGallery();
+        }));
+      }
+    });
+  }
+
+  return { open, shot, recordToggle };
+})();
+window.Create = Create;
+</script>
+<script>(() => {
   if (!window.__PS5_DESKTOP__) return;
 
   function start() {
@@ -14971,8 +15258,7 @@ window.Extras = Extras;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
-</script>
-<script>/* ===== Экранный джойстик для телефона (перенос touch-controls.js с grandtheftgta.com)
+</script><script>/* ===== Экранный джойстик для телефона (перенос touch-controls.js с grandtheftgta.com)
    Панель строит DOM сама; кнопки отправляют те же keydown-события, которые
    обрабатывает весь интерфейс (main.js / extras.js / gameboot.js). ===== */
 (function () {

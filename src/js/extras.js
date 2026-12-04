@@ -40,15 +40,27 @@ const Extras = (() => {
     'netflix:Stranger Things': { app: 'netflix', title: 'Stranger Things', pct: 67 },
     'spotify:Night Drive': { app: 'spotify', title: 'Night Drive', pct: 23 }
   };
-  state.user.wallpaper = state.user.wallpaper && WALLPAPERS[state.user.wallpaper] ? state.user.wallpaper : 'aurora';
+  state.user.wallpaper = state.user.wallpaper && (WALLPAPERS[state.user.wallpaper] || (state.user.wallpaper === 'custom' && state.user.wallpaperCustom)) ? state.user.wallpaper : 'aurora';
   if (typeof state.settings.uiSounds === 'undefined') state.settings.uiSounds = true;
   if (typeof state.settings.gamepad === 'undefined') state.settings.gamepad = true;
   if (typeof state.settings.musicPlaying === 'undefined') state.settings.musicPlaying = true;
   if (typeof state.settings.micMuted === 'undefined') state.settings.micMuted = false;
   state.captures = state.captures || 0;
+  state.quickResume = Array.isArray(state.quickResume) ? state.quickResume.filter(x => x && x.id) : [];
+  state.recording = state.recording || 0;
+  state.streaming = !!state.streaming;
 
   function applyWallpaper() {
-    document.body.dataset.wallpaper = state.user.wallpaper || 'aurora';
+    const w = state.user.wallpaper || 'aurora';
+    document.body.dataset.wallpaper = w;
+    const amb = document.getElementById('ambient');
+    if (amb) {
+      if (w === 'custom' && state.user.wallpaperCustom) {
+        amb.style.background = `center / cover no-repeat url(${state.user.wallpaperCustom})`;
+      } else {
+        amb.style.background = '';
+      }
+    }
   }
   applyWallpaper();
 
@@ -66,6 +78,10 @@ const Extras = (() => {
     endSession();
     session = { id, at: Date.now() };
     state.lastPlayed[id] = Date.now();
+    /* Quick Resume: недавняя сессия доступна для быстрого входа */
+    state.quickResume = (state.quickResume || []).filter(x => x && x.id !== id);
+    state.quickResume.unshift({ id, at: Date.now() });
+    state.quickResume = state.quickResume.slice(0, 5);
     save();
   }
 
@@ -400,7 +416,7 @@ const Extras = (() => {
     const group = document.createElement('div');
     group.dataset.extraAppearance = '1';
     group.innerHTML = `<div class="set-group extra-appearance"><h3>Оформление и управление</h3>
-      <div class="setrow"><div class="setrow__txt"><b>Обои главного экрана</b><span>Фон интерфейса</span></div><div class="wallpapers">${Object.entries(WALLPAPERS).map(([k]) => `<button class="wall-swatch wall-${k} ${state.user.wallpaper === k ? 'is-on' : ''}" data-extra-wall="${k}" title="${k}"></button>`).join('')}</div></div>
+      <div class="setrow"><div class="setrow__txt"><b>Обои главного экрана</b><span>Фон интерфейса</span></div><div class="wallpapers">${Object.entries(WALLPAPERS).map(([k]) => `<button class="wall-swatch wall-${k} ${state.user.wallpaper === k ? 'is-on' : ''}" data-extra-wall="${k}" title="${k}"></button>`).join('')}<label class="wall-swatch wall-swatch--custom ${state.user.wallpaper === 'custom' ? 'is-on' : ''}" title="Свои обои">${icon('plus')}<input type="file" accept="image/*" hidden data-extra-wallfile></label></div></div>
       <div class="setrow"><div class="setrow__txt"><b>Акцент интерфейса</b><span>Цвет кнопок и подсветки меню</span></div><div class="accswatches">${ACCENTS.map(a => `<button class="accsw ${((state.settings.accent || 'blue') === a.id) ? 'is-on' : ''}" data-extra-acc="${a.id}" style="--sw:${a.c}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div></div>
       <div class="setrow"><div class="setrow__txt"><b>Звуки интерфейса</b><span>Короткие щелчки при нажатии</span></div><button class="switch ${state.settings.uiSounds ? 'is-on' : ''}" data-extra-sounds role="switch" aria-checked="${state.settings.uiSounds}"></button></div>
       <div class="setrow"><div class="setrow__txt"><b>Геймпад</b><span>Управление контроллером</span></div><button class="switch ${state.settings.gamepad !== false ? 'is-on' : ''}" data-extra-gamepad role="switch" aria-checked="${state.settings.gamepad !== false}"></button></div>
@@ -419,8 +435,27 @@ const Extras = (() => {
       save();
       applyWallpaper();
       group.querySelectorAll('[data-extra-wall]').forEach(x => x.classList.toggle('is-on', x === b));
+      group.querySelector('.wall-swatch--custom')?.classList.remove('is-on');
       toast('Обои изменены', 'display', 1600);
     }));
+    group.querySelector('[data-extra-wallfile]')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        fitImage(rd.result, 1280, 720, 0.8, (url) => {
+          if (!url) { toast('Не удалось обработать изображение', 'info'); return; }
+          state.user.wallpaperCustom = url;
+          state.user.wallpaper = 'custom';
+          save();
+          applyWallpaper();
+          group.querySelectorAll('[data-extra-wall]').forEach(x => x.classList.remove('is-on'));
+          group.querySelector('.wall-swatch--custom')?.classList.add('is-on');
+          toast('Свои обои применены', 'display', 1800);
+        });
+      };
+      rd.readAsDataURL(f);
+    });
     group.querySelector('[data-extra-sounds]')?.addEventListener('click', (e) => {
       state.settings.uiSounds = !state.settings.uiSounds;
       save();

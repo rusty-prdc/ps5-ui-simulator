@@ -553,6 +553,37 @@ const Power = {
     Layer.close();
     if (window.Sfx) Sfx.ps();
     const rest = state.settings.restMode;
+    /* Activity-карточки: последняя игра (Quick Resume) и активные загрузки */
+    const activityHTML = (() => {
+      const ids = Object.keys(state.lastPlayed || {}).sort((a, b) => state.lastPlayed[b] - state.lastPlayed[a]);
+      const g = ids.length ? getGame(ids[0]) : null;
+      const dl = window.Downloads ? Downloads.activeCount() : 0;
+      if (!g && !dl) return '';
+      const mins = +(state.playtime && state.playtime[g ? g.id : ''] || 0);
+      const hrs = mins >= 60 ? (mins / 60).toFixed(1).replace('.', ',') + ' ч' : mins + ' мин';
+      const ts = g ? state.lastPlayed[g.id] : 0;
+      const d = ts ? Date.now() - ts : 0;
+      const ago = !ts ? '' : d < 60000 ? 'только что'
+        : d < 3600000 ? Math.round(d / 60000) + ' мин назад'
+        : d < 86400000 ? Math.round(d / 3600000) + ' ч назад'
+        : Math.round(d / 86400000) + ' дн назад';
+      let html = '<div class="qma">';
+      if (g) {
+        html += `<button class="qma__card qma__card--game" data-qmresume="${g.id}">
+          <span class="qma__art">${coverArt(g, { compact: true, plain: true })}</span>
+          <span class="qma__txt"><small>Quick Resume</small><b>${g.title}</b><span>Пройдено ${g.progress || 0}% · ${hrs} · ${ago}</span></span>
+          <span class="qma__go">${icon('play')}</span>
+        </button>`;
+      }
+      if (dl) {
+        html += `<button class="qma__card qma__card--dl" data-qmdl>
+          <span class="qma__ico">${icon('download')}</span>
+          <span class="qma__txt"><small>Сейчас</small><b>Загрузки</b><span>${dl} в работе</span></span>
+          <span class="qma__go">${icon('chevronRight')}</span>
+        </button>`;
+      }
+      return html + '</div>';
+    })();
     Layer.open(`
       <div class="quickmenu">
         <div class="quickmenu__head">
@@ -560,6 +591,7 @@ const Power = {
           <div><strong id="quickName">${SESSION.name}</strong><small>${SESSION.guest ? 'Гостевой профиль' : 'Уровень ' + SESSION.level}</small></div>
           <span class="quickmenu__net">${icon('wifi')} Wi-Fi</span>
         </div>
+        ${activityHTML}
         <div class="quickmenu__grid quickmenu__grid--quick">
           <button class="quickitem" data-quick="downloads">
             <span class="quickitem__ico">${icon('download')}</span><span>Загрузки</span><small>${window.Downloads ? Downloads.activeCount() + ' в работе' : 'нет'}</small>
@@ -580,7 +612,7 @@ const Power = {
             <span class="quickitem__ico">${icon('bell')}</span><span>Уведомления</span><small>${unreadCount()} новых</small>
           </button>
           <button class="quickitem" data-quick="capture">
-            <span class="quickitem__ico">${icon('camera')}</span><span>Снимок экрана</span><small>${state.captures || 0} в галерее</small>
+            <span class="quickitem__ico">${icon('camera')}</span><span>Создать</span><small>${state.captures || 0} снимков</small>
           </button>
           <button class="quickitem" data-quick="trophies">
             <span class="quickitem__ico">${icon('trophy')}</span><span>Трофеи</span><small>последняя игра</small>
@@ -653,11 +685,7 @@ const Power = {
           if (st) st.textContent = Perf.on ? 'FPS включён' : 'FPS выключен';
         }
         else if (q === 'trophies') { Layer.close(); if (window.Extras) Extras.openTrophiesForLast(); }
-        else if (q === 'capture') {
-          state.captures = (state.captures || 0) + 1; save();
-          btn.querySelector('small').textContent = state.captures + ' в галерее';
-          toast('Снимок сохранён в галерею', 'camera');
-        } else if (q === 'music') {
+        else if (q === 'capture') { Layer.close(); if (window.Create) Create.open(); } else if (q === 'music') {
           state.settings.musicPlaying = state.settings.musicPlaying === false; save();
           btn.querySelector('small').textContent = state.settings.musicPlaying ? 'играет' : 'пауза';
           btn.querySelector('.quickitem__ico').innerHTML = icon(state.settings.musicPlaying ? 'pause' : 'play');
@@ -668,6 +696,20 @@ const Power = {
           toast(state.settings.micMuted ? 'Микрофон выключен' : 'Микрофон включён', 'controller');
         }
       });
+    });
+    layer.querySelectorAll('[data-qmresume]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.qmresume;
+        Layer.close();
+        setTimeout(() => {
+          if (window.GameBoot && GameBoot.resume) GameBoot.resume(id);
+          else Launch.start(id);
+        }, 120);
+      });
+    });
+    layer.querySelector('[data-qmdl]')?.addEventListener('click', () => {
+      Layer.close();
+      if (window.Downloads) Downloads.openManager();
     });
     const slider = layer.querySelector('[data-volslider]');
     slider?.addEventListener('click', (e) => {
@@ -882,7 +924,7 @@ const Launch = {
     const g = this.game;
     this.game = null;
     setTimeout(() => toast(`${g ? g.title : 'Игра'} — приложение закрыто`, 'x'), 250);
-    if (window.Home) Home.focusSelected();
+    if (window.Home) { Home.refresh(); Home.focusSelected(); }
   }
 };
 
