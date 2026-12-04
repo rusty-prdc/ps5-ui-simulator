@@ -384,201 +384,6 @@ kbd{
 @media (max-width:760px) and (orientation:portrait){
   .rotatehint{display:flex;position:fixed;inset:0;z-index:3000;background:#02040a;color:#dfe9ff;align-items:center;justify-content:center;text-align:center;padding:2rem;font-size:1rem;line-height:1.6}
 }
-
-/* ===== Стартовая установка (OOBE): первый запуск прямо в HTML ===== */
-.oobe{
-  position:fixed;inset:0;z-index:4000;overflow:hidden;background:#03060f;color:var(--ink);
-  user-select:none;-webkit-user-select:none;animation:fadeIn .45s var(--ease-out) both;
-}
-.oobe__bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.oobe__blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
-.oobe__blob--a{width:52vmax;height:52vmax;left:-15vmax;top:-18vmax;background:radial-gradient(circle,rgba(47,125,246,.55),transparent 65%);animation:oDriftA 24s var(--ease) infinite alternate}
-.oobe__blob--b{width:46vmax;height:46vmax;right:-13vmax;bottom:-16vmax;background:radial-gradient(circle,rgba(140,80,255,.38),transparent 65%);animation:oDriftB 30s var(--ease) infinite alternate}
-@keyframes oDriftA{to{transform:translate(8vmax,6vmax) scale(1.1)}}
-@keyframes oDriftB{to{transform:translate(-7vmax,-5vmax) scale(.92)}}
-.oobe__grid{
-  position:absolute;inset:0;opacity:.05;
-  background-image:linear-gradient(rgba(255,255,255,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.55) 1px,transparent 1px);
-  background-size:3.5rem 3.5rem;
-  -webkit-mask-image:radial-gradient(78% 68% at 50% 42%,#000 20%,transparent 82%);
-  mask-image:radial-gradient(78% 68% at 50% 42%,#000 20%,transparent 82%);
-}
-.oobe__bar{
-  position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:1rem;
-  padding:calc(.95rem + var(--sa-top,0px)) calc(1.4rem + var(--sa-right,0px)) 0 calc(1.4rem + var(--sa-left,0px));
-  pointer-events:none;
-}
-.oobe__mark{font-weight:800;font-size:1.05rem;letter-spacing:.05em}
-.oobe__mark span{color:var(--blue-2)}
-.oobe__dots{display:flex;gap:.45rem;position:absolute;left:50%;transform:translateX(-50%)}
-.oobe__dots i{width:.45rem;height:.45rem;border-radius:50%;background:rgba(255,255,255,.18);transition:background .3s,transform .3s var(--spring),box-shadow .3s}
-.oobe__dots i.is-done{background:rgba(255,255,255,.45)}
-.oobe__dots i.is-on{background:var(--blue-2);transform:scale(1.4);box-shadow:0 0 .7rem rgba(106,169,255,.85)}
-.oobe__build{
-  font-size:.7rem;color:var(--muted-2);letter-spacing:.05em;font-variant-numeric:tabular-nums;
-  max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;
-}
-.oobe__stage{position:absolute;inset:0}
-.oscreen{
-  position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
-  opacity:0;visibility:hidden;pointer-events:none;
-  transform:translateX(2.6rem) scale(.985);
-  transition:opacity .45s var(--ease),transform .55s var(--ease-out),visibility .45s;
-}
-.oscreen.is-on{opacity:1;visibility:visible;pointer-events:auto;transform:none}
-.oscreen.is-prev{transform:translateX(-2.6rem) scale(.985)}
-.opane{
-  min-height:100%;width:min(33rem,100%);margin:0 auto;
-  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
-  padding:4.4rem 1.3rem 2.2rem;
-}
-.opane--wide{width:min(42rem,100%)}
-.oscreen.is-on .opane>*{animation:fadeUp .55s var(--ease-out) both}
-.oscreen.is-on .opane>*:nth-child(2){animation-delay:.05s}
-.oscreen.is-on .opane>*:nth-child(3){animation-delay:.1s}
-.oscreen.is-on .opane>*:nth-child(4){animation-delay:.15s}
-.oscreen.is-on .opane>*:nth-child(5){animation-delay:.2s}
-.oscreen.is-on .opane>*:nth-child(6){animation-delay:.25s}
-.oobe .eyebrow{color:var(--blue-2);margin-bottom:.5rem}
-.otitle{font-size:clamp(1.5rem,3.6vw,2.15rem);font-weight:750;letter-spacing:-.01em;margin:0 0 .3rem}
-.osub{color:var(--muted);font-size:.92rem;line-height:1.6;margin:.35rem 0 1.3rem;max-width:31rem}
-.osub b{color:var(--ink);font-weight:650}
-/* герой приветствия */
-.ohero{text-align:center;width:100%}
-.ohero__shapes{position:relative;height:2.6rem;margin-bottom:.15rem}
-.oshape{position:absolute;left:50%;top:0;display:block;opacity:.92}
-.oshape--tri{width:0;height:0;margin-left:-4.7rem;border-left:.55rem solid transparent;border-right:.55rem solid transparent;border-bottom:1rem solid var(--blue-2);animation:oFloat 4.6s var(--ease) infinite alternate}
-.oshape--cir{width:1.05rem;height:1.05rem;margin-left:-2.2rem;border-radius:50%;background:#ff5f7a;animation:oFloat 5.4s .4s var(--ease) infinite alternate}
-.oshape--cro{margin-left:.35rem;width:1.05rem;height:1.05rem;animation:oFloat 5s .8s var(--ease) infinite alternate}
-.oshape--cro::before,.oshape--cro::after{content:"";position:absolute;left:.44rem;top:0;width:.22rem;height:1.05rem;background:var(--ok);border-radius:.15rem}
-.oshape--cro::before{transform:rotate(45deg)}
-.oshape--cro::after{transform:rotate(-45deg)}
-.oshape--squ{margin-left:2.9rem;width:.95rem;height:.95rem;border:.2rem solid #b48bff;border-radius:.2rem;animation:oFloat 5.8s .2s var(--ease) infinite alternate}
-@keyframes oFloat{to{transform:translateY(-.85rem) rotate(8deg)}}
-.ohero__logo{
-  font-size:clamp(3.4rem,9vw,5.6rem);font-weight:850;letter-spacing:-.03em;line-height:1;margin-bottom:.55rem;
-  background:linear-gradient(180deg,#fff,#9cc0ff);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 .9rem 2.6rem rgba(47,125,246,.4));
-}
-.ohero__logo span{background:linear-gradient(180deg,var(--blue-2),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
-.ohero__title{font-size:clamp(1.7rem,4.6vw,2.6rem);font-weight:780;letter-spacing:-.02em;margin:.15rem 0 0}
-.obuild{font-size:.76rem;color:var(--muted-2);letter-spacing:.04em;margin:0 0 1.5rem;font-variant-numeric:tabular-nums}
-/* действия */
-.oactions{display:flex;align-items:center;justify-content:space-between;gap:.7rem;width:100%;max-width:31rem;margin-top:1.3rem;flex-wrap:wrap}
-.oactions__l{display:flex;gap:.7rem;flex-wrap:wrap}
-.oactions--center{justify-content:center}
-.oobe .btn--lg{padding:.95rem 1.8rem;font-size:1rem}
-.oobe .btn--wide{width:100%}
-.oerr{margin-top:.9rem;font-size:.84rem;color:var(--danger);line-height:1.55;max-width:31rem}
-/* чеклист интернета */
-.ocheck{list-style:none;display:flex;flex-direction:column;gap:.6rem;text-align:left;width:100%;max-width:31rem;margin:.1rem 0 .2rem}
-.ocheck li{
-  display:flex;align-items:center;gap:.8rem;padding:.85rem 1rem;border-radius:.9rem;
-  background:rgba(255,255,255,.05);border:1px solid var(--line-2);
-  font-size:.9rem;font-weight:550;opacity:.45;transform:translateY(.5rem);
-  transition:opacity .4s var(--ease),transform .45s var(--ease-out),border-color .3s,background .3s;
-}
-.ocheck li.is-run{opacity:1;transform:none;border-color:rgba(106,169,255,.4)}
-.ocheck li.is-ok{opacity:1;transform:none;border-color:rgba(74,214,160,.32);background:rgba(74,214,160,.06)}
-.ocheck li.is-warn{opacity:1;transform:none;border-color:rgba(255,203,94,.35);background:rgba(255,203,94,.06)}
-.ocheck li.is-bad{opacity:1;transform:none;border-color:rgba(255,93,108,.4);background:rgba(255,93,108,.06)}
-.ocheck__box{
-  width:1.35rem;height:1.35rem;border-radius:50%;flex:none;display:grid;place-items:center;
-  background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);transition:background .3s,border-color .3s,color .3s;
-}
-.ocheck__box .ico{width:.8rem;height:.8rem;opacity:0;transform:scale(.4);transition:opacity .25s,transform .35s var(--spring)}
-.ocheck__box .obx{display:none}
-.ocheck li.is-ok .ocheck__box{background:var(--ok);border-color:transparent;color:#052b1b}
-.ocheck li.is-warn .ocheck__box{background:var(--gold);border-color:transparent;color:#3b2a00}
-.ocheck li.is-bad .ocheck__box{background:var(--danger);border-color:transparent;color:#3d0009}
-.ocheck li.is-ok .ocheck__box .obx--ok,
-.ocheck li.is-warn .ocheck__box .obx--warn,
-.ocheck li.is-bad .ocheck__box .obx--bad{display:inline-flex;opacity:1;transform:none}
-.ocheck__i{color:var(--blue-2);width:1.15rem;height:1.15rem}
-.ocheck__val{margin-left:auto;font-weight:650;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
-/* список версий */
-.ovlist{display:flex;flex-direction:column;gap:.6rem;text-align:left;width:100%;max-width:42rem;max-height:46vh;overflow-y:auto;padding:.15rem;margin:.1rem 0 .2rem;scrollbar-width:thin}
-.ovlist::-webkit-scrollbar{width:.45rem}
-.ovlist::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:.3rem}
-.ovrow{
-  display:flex;align-items:center;gap:.9rem;width:100%;padding:.85rem 1rem;border-radius:.95rem;cursor:pointer;
-  background:rgba(255,255,255,.05);border:1px solid var(--line-2);font:inherit;color:var(--ink);text-align:left;
-  transition:transform .18s var(--ease),border-color .2s,background .2s,box-shadow .25s;
-}
-.ovrow:hover{transform:translateY(-2px);background:rgba(255,255,255,.085)}
-.ovrow.is-on{border-color:var(--blue-2);background:rgba(47,125,246,.13);box-shadow:0 0 0 1px rgba(47,125,246,.35),0 .6rem 1.8rem rgba(47,125,246,.16)}
-.ovrow__v{
-  min-width:4.2rem;padding:.4rem .55rem;border-radius:.55rem;text-align:center;flex:none;
-  background:rgba(47,125,246,.18);color:var(--blue-3);font-weight:750;font-size:.85rem;letter-spacing:.03em;font-variant-numeric:tabular-nums;
-}
-.ovrow__txt{flex:1;min-width:0}
-.ovrow__txt b{display:block;font-size:.9rem;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ovrow__txt small{display:block;margin-top:.15rem;font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ovrow__badge{
-  flex:none;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.28rem .6rem;border-radius:999px;
-  background:rgba(74,214,160,.13);color:var(--ok);border:1px solid rgba(74,214,160,.3);
-}
-.ovrow__badge--old{background:rgba(255,255,255,.06);color:var(--muted);border-color:var(--line)}
-.ovrow__radio{width:1.2rem;height:1.2rem;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.3);position:relative;transition:border-color .2s}
-.ovrow.is-on .ovrow__radio{border-color:var(--blue-2)}
-.ovrow.is-on .ovrow__radio::after{content:"";position:absolute;inset:.18rem;border-radius:50%;background:var(--blue-2);animation:oPop .3s var(--spring)}
-@keyframes oPop{from{transform:scale(.2);opacity:0}}
-/* профили */
-.oaccs{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;text-align:left;width:100%;max-width:42rem;margin:.1rem 0 .2rem}
-.oacc{
-  position:relative;display:flex;flex-direction:column;gap:.55rem;padding:1.3rem 1.2rem 1.15rem;border-radius:1.1rem;cursor:pointer;
-  background:rgba(255,255,255,.05);border:1.5px solid var(--line-2);font:inherit;color:var(--ink);text-align:left;
-  transition:transform .2s var(--ease),border-color .2s,background .2s,box-shadow .3s;
-}
-.oacc:hover{transform:translateY(-3px);background:rgba(255,255,255,.085);border-color:rgba(106,169,255,.45);box-shadow:0 1rem 2.6rem rgba(0,0,0,.35)}
-.oacc.is-on{border-color:var(--blue-2);background:rgba(47,125,246,.12);box-shadow:0 0 0 1px rgba(47,125,246,.4),0 1rem 2.6rem rgba(47,125,246,.2)}
-.oacc__ico{
-  width:2.9rem;height:2.9rem;border-radius:.9rem;display:grid;place-items:center;
-  background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--blue-2);
-}
-.oacc__ico .ico{width:1.5rem;height:1.5rem}
-.oacc__ico--new{background:linear-gradient(145deg,rgba(47,125,246,.35),rgba(140,80,255,.25));border-color:rgba(106,169,255,.4)}
-.oacc b{font-size:1.05rem;font-weight:700}
-.oacc small{font-size:.8rem;line-height:1.5;color:var(--muted)}
-.oacc__tag{
-  position:absolute;top:.85rem;right:.85rem;font-size:.6rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
-  padding:.25rem .55rem;border-radius:999px;background:rgba(74,214,160,.13);color:var(--ok);border:1px solid rgba(74,214,160,.3);
-}
-.oacc__tag--mute{background:rgba(255,255,255,.06);color:var(--muted);border-color:var(--line)}
-/* установка */
-.oinst{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:31rem}
-.oinst__disc{
-  width:4.6rem;height:4.6rem;margin-bottom:1.1rem;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 32% 26%,rgba(106,169,255,.4),rgba(47,125,246,.16));
-  border:1.5px solid rgba(106,169,255,.45);color:var(--blue-3);box-shadow:0 .9rem 2.4rem rgba(47,125,246,.3);
-}
-.oinst__disc .ico{width:1.9rem;height:1.9rem}
-.oinst.is-run .oinst__disc{animation:oPulse 1.5s var(--ease) infinite alternate}
-.oinst.is-done .oinst__disc{background:radial-gradient(circle at 32% 26%,rgba(74,214,160,.4),rgba(20,90,50,.2));border-color:rgba(74,214,160,.5);color:var(--ok);box-shadow:0 .9rem 2.4rem rgba(74,214,160,.25)}
-.oinst.is-bad .oinst__disc{background:radial-gradient(circle at 32% 26%,rgba(255,93,108,.35),rgba(90,20,30,.2));border-color:rgba(255,93,108,.5);color:var(--danger);box-shadow:0 .9rem 2.4rem rgba(255,93,108,.22)}
-@keyframes oPulse{to{transform:scale(1.06);box-shadow:0 1.1rem 3rem rgba(47,125,246,.5)}}
-.obar{width:100%;height:.62rem;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);border:1px solid var(--line-2);margin-top:.3rem}
-.obar i{
-  display:block;height:100%;width:0%;border-radius:999px;
-  background:linear-gradient(90deg,var(--blue),var(--blue-2),var(--blue-3));background-size:200% 100%;
-  transition:width .3s var(--ease);animation:oShine 1.4s linear infinite;
-}
-@keyframes oShine{to{background-position:-200% 0}}
-.obar__stat{display:flex;justify-content:space-between;width:100%;margin-top:.5rem;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.oinst__stage{font-size:.8rem;color:var(--muted-2);margin:.55rem 0 0;letter-spacing:.03em;min-height:1.1rem}
-.oinst .oerr{margin-top:.7rem}
-.oinst .oactions{margin-top:1.1rem}
-/* мобильная раскладка */
-@media (max-width:760px){
-  .oaccs{grid-template-columns:1fr}
-  .ovrow__badge{display:none}
-  .oobe__build{display:none}
-}
-@media (max-width:480px){
-  .oactions{flex-direction:column-reverse;align-items:stretch}
-  .oactions__l{justify-content:center}
-  .oactions .btn{flex:1}
-}
 </style>
 <style>/* ================= BOOT ================= */
 .boot{
@@ -3834,143 +3639,6 @@ body[data-wallpaper="mono"] #ambient {
 
 </div>
 <div class="rotatehint">Поверните экран горизонтально, чтобы пользоваться PS5 OS</div>
-
-<!-- ===== Стартовая установка (OOBE): первый запуск прямо в HTML ===== -->
-<div class="oobe" id="oobe" hidden>
-  <div class="oobe__bg" aria-hidden="true">
-    <i class="oobe__blob oobe__blob--a"></i>
-    <i class="oobe__blob oobe__blob--b"></i>
-    <i class="oobe__grid"></i>
-  </div>
-
-  <header class="oobe__bar">
-    <span class="oobe__mark">PS<span>5</span></span>
-    <span class="oobe__dots" id="oobeDots" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span class="oobe__build" id="oobeBuild"></span>
-  </header>
-
-  <main class="oobe__stage">
-
-    <!-- 1. Приветствие -->
-    <section class="oscreen is-on" data-oscreen="welcome">
-      <div class="opane">
-        <div class="ohero">
-          <div class="ohero__shapes" aria-hidden="true">
-            <i class="oshape oshape--tri"></i><i class="oshape oshape--cir"></i><i class="oshape oshape--cro"></i><i class="oshape oshape--squ"></i>
-          </div>
-          <div class="ohero__logo">PS<span>5</span></div>
-          <p class="eyebrow">Первый запуск · Установка</p>
-          <h1 class="ohero__title">Добро пожаловать</h1>
-          <p class="osub">Проверим интернет, выберём версию интерфейса<br>и настроим профиль консоли. Это займёт меньше минуты.</p>
-          <p class="obuild" id="oobeWelcomeBuild">Текущая сборка загружается…</p>
-          <div class="oactions oactions--center">
-            <button class="btn btn--primary btn--lg" id="obGo">Начать установку<span class="ico" data-ico="chevronRight"></span></button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Интернет -->
-    <section class="oscreen" data-oscreen="net">
-      <div class="opane">
-        <p class="eyebrow">Шаг 1 из 4</p>
-        <h2 class="otitle">Подключение к интернету</h2>
-        <p class="osub">Интерфейс и обновления скачиваются из GitHub — без сети установка невозможна.</p>
-        <ul class="ocheck" id="obNetList">
-          <li data-net="1">
-            <span class="ocheck__box"><span class="ico obx obx--ok" data-ico="check"></span><span class="ico obx obx--warn" data-ico="info"></span><span class="ico obx obx--bad" data-ico="x"></span></span>
-            <span class="ico ocheck__i" data-ico="wifi"></span>
-            <b>Доступ в интернет</b><small class="ocheck__val">…</small>
-          </li>
-          <li data-net="2">
-            <span class="ocheck__box"><span class="ico obx obx--ok" data-ico="check"></span><span class="ico obx obx--warn" data-ico="info"></span><span class="ico obx obx--bad" data-ico="x"></span></span>
-            <span class="ico ocheck__i" data-ico="update"></span>
-            <b>Список доступных версий</b><small class="ocheck__val">…</small>
-          </li>
-          <li data-net="3">
-            <span class="ocheck__box"><span class="ico obx obx--ok" data-ico="check"></span><span class="ico obx obx--warn" data-ico="info"></span><span class="ico obx obx--bad" data-ico="x"></span></span>
-            <span class="ico ocheck__i" data-ico="cloud"></span>
-            <b>Каталог интерфейса</b><small class="ocheck__val">…</small>
-          </li>
-        </ul>
-        <p class="oerr" id="obNetErr" hidden></p>
-        <div class="oactions">
-          <div class="oactions__l">
-            <button class="btn btn--ghost" id="obBackWelcome"><span class="ico" data-ico="chevronLeft"></span>Назад</button>
-            <button class="btn btn--ghost" id="obNetRetry" hidden><span class="ico" data-ico="restart"></span>Повторить</button>
-          </div>
-          <button class="btn btn--primary" id="obGoVersions" disabled>Продолжить<span class="ico" data-ico="chevronRight"></span></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Версии -->
-    <section class="oscreen" data-oscreen="versions">
-      <div class="opane opane--wide">
-        <p class="eyebrow">Шаг 2 из 4</p>
-        <h2 class="otitle">Выбор версии</h2>
-        <p class="osub">Текущая версия отмечена по умолчанию — можно выбрать любую прошлую сборку.</p>
-        <div class="ovlist" id="obVlist" role="radiogroup" aria-label="Доступные версии"></div>
-        <div class="oactions">
-          <div class="oactions__l">
-            <button class="btn btn--ghost" id="obBackNet"><span class="ico" data-ico="chevronLeft"></span>Назад</button>
-          </div>
-          <button class="btn btn--primary" id="obGoAccount" disabled>Далее<span class="ico" data-ico="chevronRight"></span></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Аккаунт -->
-    <section class="oscreen" data-oscreen="account">
-      <div class="opane opane--wide">
-        <p class="eyebrow">Шаг 3 из 4</p>
-        <h2 class="otitle">Профиль консоли</h2>
-        <p class="osub">Что запустить после установки?</p>
-        <div class="oaccs">
-          <button class="oacc" data-oacc="fresh">
-            <span class="oacc__ico oacc__ico--new"><span class="ico" data-ico="sparkles"></span></span>
-            <b>Новый PS5</b>
-            <small>Всё с нуля: мастер первого запуска, создание профиля, выбор обоев, пустая библиотека и баланс 0 ₽</small>
-            <span class="oacc__tag">Рекомендуется</span>
-          </button>
-          <button class="oacc" data-oacc="default">
-            <span class="oacc__ico"><span class="ico" data-ico="user"></span></span>
-            <b>Старый профиль</b>
-            <small>Дефолтная консоль: все игры уже в библиотеке, кошелёк 15 000 ₽ — как в классическом режиме</small>
-            <span class="oacc__tag oacc__tag--mute">Классика</span>
-          </button>
-        </div>
-        <div class="oactions">
-          <div class="oactions__l">
-            <button class="btn btn--ghost" id="obBackVersions"><span class="ico" data-ico="chevronLeft"></span>Назад</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Установка -->
-    <section class="oscreen" data-oscreen="install">
-      <div class="opane">
-        <div class="oinst" id="obInst">
-          <div class="oinst__disc"><span class="ico" data-ico="download"></span></div>
-          <p class="eyebrow" id="obInstEyebrow">Шаг 4 из 4 · Установка</p>
-          <h2 class="otitle" id="obInstTitle">Скачивание интерфейса</h2>
-          <p class="osub" id="obInstSub">Версия <b>—</b></p>
-          <div class="obar"><i id="obInstBar"></i></div>
-          <div class="obar__stat"><span id="obInstBytes">0 МБ</span><span id="obInstPct">0%</span></div>
-          <p class="oinst__stage" id="obInstStage">Подготовка…</p>
-          <p class="oerr" id="obInstErr" hidden></p>
-          <div class="oactions oactions--center" id="obInstActions" hidden>
-            <button class="btn btn--ghost" id="obInstBack" hidden><span class="ico" data-ico="chevronLeft"></span>Назад</button>
-            <button class="btn btn--ghost" id="obInstRetry" hidden><span class="ico" data-ico="restart"></span>Повторить</button>
-            <button class="btn btn--primary btn--lg btn--wide" id="obLaunch" hidden><span class="ico" data-ico="play"></span>Запустить PS5</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-</div>
 
 <script>const ICONS = {
   search: '<circle cx="11" cy="11" r="7.2"/><path d="M16.4 16.4 21 21"/>',
@@ -8395,7 +8063,7 @@ function coverColor(item) {
   window.__PS5_OOBE = true;
 
   const css = `
-  #s5root{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#04070f;color:#eaf1ff;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;user-select:none}
+  #s5root{position:fixed;inset:0;z-index:2147483000;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#04070f;color:#eaf1ff;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;user-select:none}
   #s5root *{box-sizing:border-box}
   #s5bg{position:absolute;inset:0;background:radial-gradient(1100px 760px at 78% 12%,rgba(47,125,246,.30),transparent 62%),radial-gradient(900px 640px at 12% 92%,rgba(0,132,255,.20),transparent 64%),linear-gradient(135deg,#04070f 0%,#071528 55%,#040c18 100%)}
   .s5orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:s5float 16s ease-in-out infinite}
@@ -8404,7 +8072,7 @@ function coverColor(item) {
   .s5orb.c{width:320px;height:320px;left:52%;top:58%;background:rgba(120,90,255,.22);animation-delay:-11s}
   @keyframes s5float{0%,100%{transform:translate3d(0,0,0)}33%{transform:translate3d(28px,-24px,0)}66%{transform:translate3d(-22px,18px,0)}}
   #s5grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 78%)}
-  #s5app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:38px 56px 34px}
+  #s5app{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column;padding:38px 56px 34px}
   .s5top{display:flex;align-items:center;justify-content:space-between}
   .s5brand{display:flex;align-items:center;gap:14px;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#9dbdf3}
   .s5mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#2f7df6,#0b3ea8);box-shadow:0 0 26px rgba(47,125,246,.6);position:relative}
@@ -8494,13 +8162,15 @@ function coverColor(item) {
   .s5dm pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:#b9c8e4;overflow:auto;max-height:56vh;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px}
   .s5dm__actions{display:flex;justify-content:flex-end;margin-top:12px}
   .s5hint{color:rgba(190,212,248,.45);font-size:13px;margin-top:14px}
-  #s5launch{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#04070f;opacity:0;pointer-events:none;transition:opacity .5s}
+  #s5launch{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#04070f;opacity:0;pointer-events:none;transition:opacity .5s}
   #s5launch.on{opacity:1;pointer-events:auto}
   .s5ring{width:64px;height:64px;border-radius:50%;border:3px solid rgba(90,162,255,.2);border-top-color:#5aa2ff;animation:s5spin .9s linear infinite}
   @keyframes s5spin{to{transform:rotate(360deg)}}
   .s5ltxt{font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:#9dbdf3;margin-top:18px;text-align:center}
   .s5lwrap{display:flex;flex-direction:column;align-items:center}
   @media (max-width:820px){.s5accs{grid-template-columns:1fr}.s5h1{font-size:36px}.s5panel{padding:34px 30px}.s5step.on{min-height:360px}}
+  /* низкий экран (iPhone в ландшафте, 390px): компактнее, а содержимое прокручивается */
+  @media (max-height:640px){#s5app{padding:16px 20px 14px}.s5panel{min-height:0;padding:24px 22px 22px;border-radius:18px}.s5step.on{min-height:0}.s5h1{font-size:30px}.s5terms__body{max-height:96px}.s5actions{margin-top:20px}}
   @media (prefers-reduced-motion:reduce){#s5root *{animation:none!important;transition-duration:.01ms!important}}
   #s5root :focus-visible{outline:2px solid #6aa8ff;outline-offset:3px;border-radius:12px}
   `;
@@ -8658,6 +8328,16 @@ function coverColor(item) {
 
   const RAW = 'https://raw.githubusercontent.com/rusty-prdc/ps5-ui-simulator/';
   const KNOWN = {
+    'd876297': { v: '2.1.0', title: 'Актуальные треки тем GTA VI, GTA V и San Andreas', date: '2026-12-03' },
+    '6d9332b': { v: '2.0.4', title: 'Загрузка файлов сборки', date: '2026-12-03' },
+    '2b641a1': { v: '2.0.3', title: 'index.html — сама игра вместо редиректа', date: '2026-12-03' },
+    '3aafcb9': { v: '2.0.2', title: 'San Andreas: кадры, запуск и музыка с загрузки', date: '2026-12-03' },
+    '8733519': { v: '2.0.1', title: 'Авторские темы GTA VI, GTA V и San Andreas', date: '2026-12-03' },
+    '4e4f3e1': { v: '2.0.0', title: 'Новая игра: Grand Theft Auto San Andreas', date: '2026-12-03' },
+    '1ba796f': { v: '1.10.0', title: 'Локальное видео заставки GTA VI без интернета', date: '2026-12-03' },
+    'aa318bf': { v: '1.9.0', title: 'Шаги профиля и сети в мастере первого запуска', date: '2026-12-03' },
+    'c60bf53': { v: '1.8.2', title: 'Документы в «О системе» и просмотр файлов в мастере', date: '2026-12-03' },
+    '418c62e': { v: '1.8.1', title: 'Выбор версии сборки в мастере первого запуска', date: '2026-12-03' },
     '26c0e49': { v: '1.8.0', title: 'Документы, реальная установка и мастер после сброса', date: '2026-12-03' },
     '26749b9': { v: '1.7.0', title: 'Соглашение в настройках и переключение Игры/Медиа', date: '2026-12-03' },
     '5a06492': { v: '1.6.0', title: 'Мастер с соглашением и условия использования', date: '2026-12-03' },

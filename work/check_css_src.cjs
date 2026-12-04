@@ -1,7 +1,9 @@
 // Проверяет, совпадают ли блоки <style> в ps5-os.html с файлами src/css/*
 const fs = require('fs');
 const b = fs.readFileSync('ps5-os.html', 'utf8');
-const ms = [...b.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)];
+/* стили только в head: внутри <script> (setup.js) есть ложный '<style>' из строки кода */
+const headEnd = b.indexOf('<script');
+const ms = [...b.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].filter((m) => m.index < headEnd);
 const cssFiles = ['base', 'boot', 'home', 'views', 'real', 'downloads', 'extras', 'gameboot', 'gta', 'touch-controls'];
 console.log('bundle blocks:', ms.length, '| expected:', cssFiles.length);
 const norm = s => s.replace(/\r\n/g, '\n').trim();

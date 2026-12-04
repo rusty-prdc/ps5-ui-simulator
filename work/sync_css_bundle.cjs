@@ -14,7 +14,9 @@ const norm = s => s.replace(/\r\n/g, '\n').trim();
 /* ---------- CSS ---------- */
 {
   const re = /<style[^>]*>([\s\S]*?)<\/style>/g;
-  let blocks = [...html.matchAll(re)];
+  /* стили живут в head; внутри <script> (setup.js) встречается ложный '<style>' из строки кода */
+  const headEnd = html.indexOf('<script');
+  let blocks = [...html.matchAll(re)].filter((m) => m.index < headEnd);
   // вставляем недостающие пустые блоки в конец (порядок в index.html: ... gameboot, gta, touch-controls)
   if (blocks.length < cssFiles.length) {
     let out = '';
@@ -26,7 +28,7 @@ const norm = s => s.replace(/\r\n/g, '\n').trim();
       html.slice(lastBlock.index + lastBlock[0].length);
     html = out;
     console.log('вставлено пустых <style>:', cssFiles.length - blocks.length);
-    blocks = [...html.matchAll(re)];
+    blocks = [...html.matchAll(re)].filter((m) => m.index < html.indexOf('<script'));
   }
   if (blocks.length !== cssFiles.length) {
     console.error('CSS: ожидалось ' + cssFiles.length + ' блоков, найдено ' + blocks.length);

@@ -25,7 +25,7 @@
   window.__PS5_OOBE = true;
 
   const css = `
-  #s5root{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#04070f;color:#eaf1ff;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;user-select:none}
+  #s5root{position:fixed;inset:0;z-index:2147483000;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#04070f;color:#eaf1ff;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;user-select:none}
   #s5root *{box-sizing:border-box}
   #s5bg{position:absolute;inset:0;background:radial-gradient(1100px 760px at 78% 12%,rgba(47,125,246,.30),transparent 62%),radial-gradient(900px 640px at 12% 92%,rgba(0,132,255,.20),transparent 64%),linear-gradient(135deg,#04070f 0%,#071528 55%,#040c18 100%)}
   .s5orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:s5float 16s ease-in-out infinite}
@@ -34,7 +34,7 @@
   .s5orb.c{width:320px;height:320px;left:52%;top:58%;background:rgba(120,90,255,.22);animation-delay:-11s}
   @keyframes s5float{0%,100%{transform:translate3d(0,0,0)}33%{transform:translate3d(28px,-24px,0)}66%{transform:translate3d(-22px,18px,0)}}
   #s5grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 78%)}
-  #s5app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:38px 56px 34px}
+  #s5app{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column;padding:38px 56px 34px}
   .s5top{display:flex;align-items:center;justify-content:space-between}
   .s5brand{display:flex;align-items:center;gap:14px;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#9dbdf3}
   .s5mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#2f7df6,#0b3ea8);box-shadow:0 0 26px rgba(47,125,246,.6);position:relative}
@@ -124,13 +124,15 @@
   .s5dm pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;color:#b9c8e4;overflow:auto;max-height:56vh;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px}
   .s5dm__actions{display:flex;justify-content:flex-end;margin-top:12px}
   .s5hint{color:rgba(190,212,248,.45);font-size:13px;margin-top:14px}
-  #s5launch{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#04070f;opacity:0;pointer-events:none;transition:opacity .5s}
+  #s5launch{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#04070f;opacity:0;pointer-events:none;transition:opacity .5s}
   #s5launch.on{opacity:1;pointer-events:auto}
   .s5ring{width:64px;height:64px;border-radius:50%;border:3px solid rgba(90,162,255,.2);border-top-color:#5aa2ff;animation:s5spin .9s linear infinite}
   @keyframes s5spin{to{transform:rotate(360deg)}}
   .s5ltxt{font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:#9dbdf3;margin-top:18px;text-align:center}
   .s5lwrap{display:flex;flex-direction:column;align-items:center}
   @media (max-width:820px){.s5accs{grid-template-columns:1fr}.s5h1{font-size:36px}.s5panel{padding:34px 30px}.s5step.on{min-height:360px}}
+  /* низкий экран (iPhone в ландшафте, 390px): компактнее, а содержимое прокручивается */
+  @media (max-height:640px){#s5app{padding:16px 20px 14px}.s5panel{min-height:0;padding:24px 22px 22px;border-radius:18px}.s5step.on{min-height:0}.s5h1{font-size:30px}.s5terms__body{max-height:96px}.s5actions{margin-top:20px}}
   @media (prefers-reduced-motion:reduce){#s5root *{animation:none!important;transition-duration:.01ms!important}}
   #s5root :focus-visible{outline:2px solid #6aa8ff;outline-offset:3px;border-radius:12px}
   `;
@@ -288,6 +290,16 @@
 
   const RAW = 'https://raw.githubusercontent.com/rusty-prdc/ps5-ui-simulator/';
   const KNOWN = {
+    'd876297': { v: '2.1.0', title: 'Актуальные треки тем GTA VI, GTA V и San Andreas', date: '2026-12-03' },
+    '6d9332b': { v: '2.0.4', title: 'Загрузка файлов сборки', date: '2026-12-03' },
+    '2b641a1': { v: '2.0.3', title: 'index.html — сама игра вместо редиректа', date: '2026-12-03' },
+    '3aafcb9': { v: '2.0.2', title: 'San Andreas: кадры, запуск и музыка с загрузки', date: '2026-12-03' },
+    '8733519': { v: '2.0.1', title: 'Авторские темы GTA VI, GTA V и San Andreas', date: '2026-12-03' },
+    '4e4f3e1': { v: '2.0.0', title: 'Новая игра: Grand Theft Auto San Andreas', date: '2026-12-03' },
+    '1ba796f': { v: '1.10.0', title: 'Локальное видео заставки GTA VI без интернета', date: '2026-12-03' },
+    'aa318bf': { v: '1.9.0', title: 'Шаги профиля и сети в мастере первого запуска', date: '2026-12-03' },
+    'c60bf53': { v: '1.8.2', title: 'Документы в «О системе» и просмотр файлов в мастере', date: '2026-12-03' },
+    '418c62e': { v: '1.8.1', title: 'Выбор версии сборки в мастере первого запуска', date: '2026-12-03' },
     '26c0e49': { v: '1.8.0', title: 'Документы, реальная установка и мастер после сброса', date: '2026-12-03' },
     '26749b9': { v: '1.7.0', title: 'Соглашение в настройках и переключение Игры/Медиа', date: '2026-12-03' },
     '5a06492': { v: '1.6.0', title: 'Мастер с соглашением и условия использования', date: '2026-12-03' },
