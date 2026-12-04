@@ -208,7 +208,8 @@
   function startTheme(g) {
     stopTheme();
     try {
-      const key = 'assets/audio/' + (g && g.id ? g.id : '') + '.mp3';
+      const id = g && g.id ? g.id : '';
+      const key = 'assets/audio/' + ({ gta: 'gta5' }[id] || id) + '.mp3';
       const src = (typeof ASSET_INLINE !== 'undefined' && ASSET_INLINE[key]) ? ASSET_INLINE[key] : '';
       if (!src) return;
       themeAudio = new Audio(src);
