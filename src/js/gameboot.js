@@ -397,6 +397,24 @@
       const p = art.play();
       if (p && p.catch) p.catch(() => {});
     }
+    if (gtaIsV) {
+      /* ротация кадров GTA V во время загрузки (hero + скриншоты магазина) */
+      const img = stage.querySelector('img.loading-art');
+      const frames = ['assets/heroes/gta.jpg'].concat((g.screenshots || []).filter(s => s && s !== 'assets/heroes/gta.jpg'));
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (img && frames.length > 1 && !reduce) {
+        let fi = 0;
+        const rot = setInterval(() => {
+          if (phase !== 'gta-loading') { clearInterval(rot); return; }
+          fi = (fi + 1) % frames.length;
+          img.src = assetUrl(frames[fi]);
+          img.style.animation = 'none';
+          void img.offsetWidth; /* перезапуск кроссфейда */
+          img.style.animation = '';
+        }, Math.max(4000, Math.round(60000 / frames.length)));
+        loadIntervals.push(rot);
+      }
+    }
     const pctEl = stage.querySelector('#gtaPct');
     const bar = stage.querySelector('#gtaBar');
     const detail = stage.querySelector('#gtaDetail');

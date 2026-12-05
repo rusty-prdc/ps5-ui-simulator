@@ -114,7 +114,7 @@
     if (!g) return shell({ k: 'Магазин', t: 'Игра не найдена', body: '<div class="empty glass">Игра не найдена</div>' });
     const owned = ownedState(g), inst = installedState(g);
     const p = priceOf(g);
-    const shots = ((g.screenshots && g.screenshots.length) ? g.screenshots : [g.hero || g.cover, g.cover]).filter(Boolean).slice(0, 3);
+    const shots = ((g.screenshots && g.screenshots.length) ? g.screenshots : [g.hero || g.cover, g.cover]).filter(Boolean).slice(0, 6);
     const editions = (g.editions || []).length ? g.editions : [{ id: 'standard', name: 'Standard Edition', price: p.now, old: p.old }];
     const body = `<div class="gamepage2">
       <div class="gp2hero">${coverArt(g, { hero: true, plain: true })}<div class="gp2shade"></div>

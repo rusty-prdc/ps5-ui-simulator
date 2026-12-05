@@ -3396,7 +3396,13 @@ const STORE_EXISTING = {
     "id": "gta",
     "age": 18,
     "best": true,
-    "screenshots": [],
+    "screenshots": [
+      "assets/store/shots/gta-1.jpg",
+      "assets/store/shots/gta-2.jpg",
+      "assets/store/shots/gta-3.jpg",
+      "assets/store/shots/gta-4.jpg",
+      "assets/store/shots/gta-5.jpg"
+    ],
     "categories": [],
     "store": true
   },
@@ -3513,4 +3519,4 @@ const STORE_EXISTING = {
     "store": true
   }
 };
-Object.keys(STORE_EXISTING).forEach(id => { const g = GAME_MAP[id]; if (!g) return; const m = STORE_EXISTING[id]; g.store = true; g.age = m.age; g.screenshots = [g.hero || g.cover, g.cover].filter(Boolean); g.editions = g.editions || (g.price === 0 ? [{ id:'standard', name:'Standard Edition', price:0, old:0 }] : [{ id:'standard', name:'Standard Edition', price:g.price, old:0 }, { id:'deluxe', name:'Deluxe Edition', price:Math.round(g.price*1.35/100)*100, old:0 }, { id:'ultimate', name:'Ultimate Edition', price:Math.round(g.price*1.65/100)*100, old:0 }]); const genre=(g.genre||'').toLowerCase(); g.categories = [ ...(g.year>=2025?['new']:[]), ...(g.rating>=4.5?['popular']:[]), ...(m.best?['best']:[]), ...(g.price===0?['free']:[]), ...(g.discount>0?['discount']:[]), ...(['gta','spiderman2','gow','tlou2','gt7','astro','ratchet','returnal','sackboy','uncharted','ghosttsushima','spidermiles','spidermanremastered','horizonfw','daysgone','ghostyotei','deathstranding2','demonssouls'].includes(id)?['exclusive']:[]), ...(genre.includes('экшен')||genre.includes('шутер')?['action']:[]), ...(genre.includes('приключ')||genre.includes('открыт')?['adventure']:[]), ...(genre.includes('гонк')?['racing']:[]), ...(genre.includes('спорт')?['sport']:[]), ...(genre.includes('хоррор')?['horror']:[]), ...(genre.includes('rpg')?['rpg']:[]), ...(g.price===0||genre.includes('мультиплеер')?['multiplayer']:[]) ]; });
+Object.keys(STORE_EXISTING).forEach(id => { const g = GAME_MAP[id]; if (!g) return; const m = STORE_EXISTING[id]; g.store = true; g.age = m.age; g.screenshots = (m.screenshots && m.screenshots.length ? m.screenshots : [g.hero || g.cover, g.cover]).filter(Boolean); g.editions = g.editions || (g.price === 0 ? [{ id:'standard', name:'Standard Edition', price:0, old:0 }] : [{ id:'standard', name:'Standard Edition', price:g.price, old:0 }, { id:'deluxe', name:'Deluxe Edition', price:Math.round(g.price*1.35/100)*100, old:0 }, { id:'ultimate', name:'Ultimate Edition', price:Math.round(g.price*1.65/100)*100, old:0 }]); const genre=(g.genre||'').toLowerCase(); g.categories = [ ...(g.year>=2025?['new']:[]), ...(g.rating>=4.5?['popular']:[]), ...(m.best?['best']:[]), ...(g.price===0?['free']:[]), ...(g.discount>0?['discount']:[]), ...(['gta','spiderman2','gow','tlou2','gt7','astro','ratchet','returnal','sackboy','uncharted','ghosttsushima','spidermiles','spidermanremastered','horizonfw','daysgone','ghostyotei','deathstranding2','demonssouls'].includes(id)?['exclusive']:[]), ...(genre.includes('экшен')||genre.includes('шутер')?['action']:[]), ...(genre.includes('приключ')||genre.includes('открыт')?['adventure']:[]), ...(genre.includes('гонк')?['racing']:[]), ...(genre.includes('спорт')?['sport']:[]), ...(genre.includes('хоррор')?['horror']:[]), ...(genre.includes('rpg')?['rpg']:[]), ...(g.price===0||genre.includes('мультиплеер')?['multiplayer']:[]) ]; });

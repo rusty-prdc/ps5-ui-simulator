@@ -186,12 +186,13 @@
 /* загрузка GTA V */
 #gb .gta-load.is-v{background:#141019}
 #gb .gta-v-logo{position:absolute;left:max(clamp(24px,4vw,80px),env(safe-area-inset-left));top:max(clamp(24px,5vh,72px),env(safe-area-inset-top));z-index:2;font:500 clamp(34px,4.6vw,86px)/1 var(--gta-cond);text-transform:uppercase;letter-spacing:.04em;color:#fff;text-shadow:0 4px 34px rgba(0,0,0,.75);pointer-events:none;animation:gtaFade .6s ease both}
-#gb .gta-load.is-v .loading-art{object-position:center 30%;filter:saturate(1.05) contrast(1.03)}
+#gb .gta-load.is-v .loading-art{object-position:center 30%;filter:saturate(1.05) contrast(1.03);animation:gtaFade .9s ease both}
 
 /* масштаб и reduced-motion */
 @media (prefers-reduced-motion:reduce){
   #gb .loading-spinner{animation:none}
   #gb .loading-track>div{transition:none}
   #gb .launch-strip,#gb .gta-cover,#gb .gta-film,#gb .gta-menu,#gb .download-start{animation:none}
+  #gb .gta-load.is-v .loading-art{animation:none}
   #gb .notice-progress{animation:none;display:none}
 }
