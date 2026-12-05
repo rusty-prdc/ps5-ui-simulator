@@ -3260,9 +3260,39 @@ body[data-wallpaper="mono"] #ambient {
 #gb .gta-menu .control-row.is-active .set-value{opacity:1}
 
 /* загрузка GTA V */
-#gb .gta-load.is-v{background:#141019}
+#gb .gta-load.is-v{background:#0f0f0f}
 #gb .gta-v-logo{position:absolute;left:max(clamp(24px,4vw,80px),env(safe-area-inset-left));top:max(clamp(24px,5vh,72px),env(safe-area-inset-top));z-index:2;font:500 clamp(34px,4.6vw,86px)/1 var(--gta-cond);text-transform:uppercase;letter-spacing:.04em;color:#fff;text-shadow:0 4px 34px rgba(0,0,0,.75);pointer-events:none;animation:gtaFade .6s ease both}
-#gb .gta-load.is-v .loading-art{object-position:center 30%;filter:saturate(1.05) contrast(1.03);animation:gtaFade .9s ease both}
+#gb .gta-load.is-v .loading-art{object-position:center 30%;filter:saturate(1.05) contrast(1.03);animation:gtaFade .9s ease both;background:#0f0f0f}
+#gb .gta-load.is-v .loading-progress{background:linear-gradient(transparent,rgba(6,6,6,.82))}
+#gb .gta-load.is-v .download-mark{color:rgba(220,220,222,.72)}
+
+/* GTA V: собственная сдержанная тема — графит/белый, без розово-фиолетовой палитры GTA 6 */
+#gb .gta-menu[data-theme="v"]:not([data-page="brightness"]){background:linear-gradient(180deg,#1e1e21 0%,#161618 55%,#101011 100%);color:#f4f4f5}
+#gb .gta-menu[data-theme="v"] .choices::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent)}
+#gb .gta-menu[data-theme="v"] .arrow b{background:rgba(36,36,39,.92);border-color:#17171a}
+#gb .gta-menu[data-theme="v"] .dot::before{box-shadow:0 0 0 2px #2a2a2e}
+#gb .gta-menu[data-theme="v"] .minimap{border-color:rgba(255,255,255,.36);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+#gb .gta-menu[data-theme="v"] .control-row,#gb .gta-menu[data-theme="v"] .next-row{border-bottom-color:rgba(255,255,255,.15)}
+#gb .gta-menu[data-theme="v"] .next-row{border-color:#dcdcdf}
+#gb .gta-menu[data-theme="v"] .section-title{border-top-color:rgba(255,255,255,.16)}
+#gb .gta-menu[data-theme="v"] .checkbox{background:rgba(0,0,0,.32)}
+#gb .gta-menu[data-theme="v"] .control-row:is(.is-active,:active) .checkbox.checked{background:#3a3a3e}
+#gb .gta-menu[data-theme="v"] .notice-lock::after{background:#17171a}
+#gb .gta-menu[data-theme="v"] .reading{scrollbar-color:#6a6a6e transparent}
+#gb .gta-menu[data-theme="v"] .reading h2::before{background:rgba(255,255,255,.18);mix-blend-mode:normal}
+#gb .gta-menu[data-theme="v"] .reading h2::after{background:#ececee}
+#gb .gta-menu[data-theme="v"] .notice-progress{background:#e6e6e8}
+#gb .gta-menu[data-theme="v"] .gta-rotate{background:#1a1a1c}
+#gb .gta-menu[data-theme="v"] .brightness-box{background:linear-gradient(120deg,rgba(26,26,28,.92),rgba(44,44,48,.9))}
+#gb .gta-menu[data-theme="v"] input[type="range"]{background:linear-gradient(to right,#e6e6e8 0 var(--fill,50%),#8d8d91 var(--fill,50%) 100%);border-color:#55555a}
+#gb .gta-menu[data-theme="v"] input[type="range"]::-webkit-slider-thumb{background:#c9c9cd}
+#gb .gta-menu[data-theme="v"] input[type="range"]::-moz-range-thumb{background:#c9c9cd;border-radius:0}
+#gb .gta-menu[data-theme="v"] .set-tab{border-color:rgba(255,255,255,.3)}
+#gb .gta-menu[data-theme="v"] .set-tab:focus-visible{outline-color:#fff}
+#gb .gta-menu[data-theme="v"] .finish-copy h1::after{background:linear-gradient(90deg,rgba(255,255,255,.3),transparent)}
+#gb .gta-cover.is-v .launch-strip{background:linear-gradient(to top,rgba(6,6,7,.82),transparent 165px)}
+#gb .gta-cover.is-v .gta-play:hover{background:#26262a}
+#gb .gta-cover.is-v .gta-affil{-webkit-text-stroke-color:#0a0a0b}
 
 /* масштаб и reduced-motion */
 @media (prefers-reduced-motion:reduce){
@@ -13116,7 +13146,7 @@ window.Downloads = Downloads;
     phase = 'gta-cover';
     const coverSrc = gtaIsV ? 'assets/covers/gta.jpg' : 'assets/gta/cover.webp';
     const playLabel = gtaIsV ? 'PLAY GTA V' : 'PLAY GTGTA';
-    stage.innerHTML = `<div class="gta-cover">
+    stage.innerHTML = `<div class="gta-cover${gtaIsV ? ' is-v' : ''}">
       <img class="key-art" src="${coverSrc}" alt="">
       <div class="launch-strip">
         <span>${gtaIsV ? 'PlayStation 5 Edition' : 'Reverse-engineered browser port'}</span>
@@ -13328,7 +13358,7 @@ window.Downloads = Downloads;
     if (!menu) return;
     const key = GTA_STEPS[gtaStep];
     menu.dataset.page = key;
-    menu.dataset.theme = ({ finish: 'pool', legal: 'boulevard', terms: 'waterway' })[key] || 'violet';
+    menu.dataset.theme = gtaIsV ? 'v' : (({ finish: 'pool', legal: 'boulevard', terms: 'waterway' })[key] || 'violet');
     const content = GTA_OPTIONS[key] ? gtaOptionScreen(key)
       : key === 'brightness' ? gtaBrightnessScreen()
       : key === 'finish' ? gtaFinishScreen()
@@ -13516,7 +13546,7 @@ window.Downloads = Downloads;
     const menu = document.getElementById('gtaMenu');
     if (!menu) return;
     menu.dataset.page = 'settings';
-    menu.dataset.theme = 'violet';
+    menu.dataset.theme = gtaIsV ? 'v' : 'violet';
     const tabs = GTA_SET_TABS.map((t, i) =>
       `<button type="button" class="set-tab${i === gtaSetTab ? ' is-active' : ''}" data-gta="settab" data-i="${i}"${i === gtaSetTab ? ' aria-current="true"' : ''}>${t.name}</button>`).join('');
     const rows = GTA_SET_TABS[gtaSetTab].rows.map((r, i) => {

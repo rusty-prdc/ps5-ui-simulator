@@ -451,7 +451,7 @@
     phase = 'gta-cover';
     const coverSrc = gtaIsV ? 'assets/covers/gta.jpg' : 'assets/gta/cover.webp';
     const playLabel = gtaIsV ? 'PLAY GTA V' : 'PLAY GTGTA';
-    stage.innerHTML = `<div class="gta-cover">
+    stage.innerHTML = `<div class="gta-cover${gtaIsV ? ' is-v' : ''}">
       <img class="key-art" src="${coverSrc}" alt="">
       <div class="launch-strip">
         <span>${gtaIsV ? 'PlayStation 5 Edition' : 'Reverse-engineered browser port'}</span>
@@ -663,7 +663,7 @@
     if (!menu) return;
     const key = GTA_STEPS[gtaStep];
     menu.dataset.page = key;
-    menu.dataset.theme = ({ finish: 'pool', legal: 'boulevard', terms: 'waterway' })[key] || 'violet';
+    menu.dataset.theme = gtaIsV ? 'v' : (({ finish: 'pool', legal: 'boulevard', terms: 'waterway' })[key] || 'violet');
     const content = GTA_OPTIONS[key] ? gtaOptionScreen(key)
       : key === 'brightness' ? gtaBrightnessScreen()
       : key === 'finish' ? gtaFinishScreen()
@@ -851,7 +851,7 @@
     const menu = document.getElementById('gtaMenu');
     if (!menu) return;
     menu.dataset.page = 'settings';
-    menu.dataset.theme = 'violet';
+    menu.dataset.theme = gtaIsV ? 'v' : 'violet';
     const tabs = GTA_SET_TABS.map((t, i) =>
       `<button type="button" class="set-tab${i === gtaSetTab ? ' is-active' : ''}" data-gta="settab" data-i="${i}"${i === gtaSetTab ? ' aria-current="true"' : ''}>${t.name}</button>`).join('');
     const rows = GTA_SET_TABS[gtaSetTab].rows.map((r, i) => {
